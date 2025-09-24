@@ -1,0 +1,22 @@
+# Cybersecurity
+Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento di Ingegneria Civile, Informatica e delle Tecnologie Aeronautiche.  
+
+## Contenuti:
+ - [Appunti](Cybersecurity.pdf) delle lezioni, tenute l'anno accademico 2025/26 dal professore Maurizio Pizzonia;
+
+## Contenuti del Corso
+ - Introduzione e terminologia;
+ - Vulnerabilità e minacce: software, malware, reti, social, esercitazioni pratiche;
+ - Aspetti gestionali: pianificazione, normativa;
+ - Contromisure: principi, modelli, sicurezza dei sistemi, sicurezza delle reti, metodi crittografici;
+ - Blockchain e strutture dati autenticate;
+ - Governance, tools for governance, software security, etc. 
+
+## Materiale Aggiuntivo
+ - Testi di riferimento: M. Bishop, "Computer Security: Art and Science", Addison-Weslesy; C. Kaufman, R. Perlman, M. Speciner, "Network Security: Private Comunication in a Public World (second edition)", Prentice Hall; C. Pfleeger, S. Pfleeger, "Sicurezza in informatica", Pearson - Prentice Hall; A. Antonopoulos, Mastering Bitcoin, 2nd Edition, O'Reilly, 2017:
+ - [secureflag](https://secureflag.com) sistema on-line di e-learning per secure programming. Utilizzabile con le credenziali di ateneo;
+ - [Sito del corso](https://cysec.pizzonia.it/cysec2526/), con i lucidi delle lezioni, esercizi, esoneri ed esami passati.
+
+
+#
+Per segnalare eventuali refusi, correzioni o integrazioni aprite una [nuova issue](https://github.com/00Darxk/Cybersecurity/issues/new/choose) o [pull request](https://github.com/00Darxk/Cybersecurity/pulls), con le relative modifiche, nella repository.
