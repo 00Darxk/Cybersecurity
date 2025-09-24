@@ -1,0 +1,199 @@
+\documentclass{article}
+
+\usepackage{cancel}
+\usepackage{amsmath,amssymb}
+\usepackage[includehead,nomarginpar]{geometry}
+\usepackage{graphicx}
+\usepackage{amsfonts} 
+\usepackage{verbatim}
+\usepackage{mathrsfs}  
+\usepackage{lmodern}
+\usepackage{braket}
+\usepackage{bookmark}
+\usepackage{fancyhdr}
+\usepackage{romanbarpagenumber}
+\usepackage{minted}
+%\usepackage{subfig}
+\usepackage[italian]{babel}
+\usepackage{float}
+%\usepackage{wrapfig}
+%\usepackage[export]{adjustbox}
+\usepackage{contour}
+\usepackage[normalem]{ulem}
+\usepackage{svg} % to include svg images
+\allowdisplaybreaks
+
+\setlength{\headheight}{12.0pt}
+\addtolength{\topmargin}{-12.0pt}
+\graphicspath{ {./Immagini/} }
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    pdftitle={Appunti di Cybersecurity},
+    pdfauthor={Giacomo Sturm},
+    pdfsubject={Cybersecurity},
+    pdfkeywords={}
+}
+
+\newsavebox{\tempbox} %{\raisebox{\dimexpr.5\ht\tempbox-.5\height\relax}}
+
+
+\makeatother
+\renewcommand{\contentsname}{Indice}
+\numberwithin{equation}{subsection}
+\newcommand{\tageq}{\tag{\stepcounter{equation}\theequation}}
+\AtBeginDocument{%
+    \renewcommand{\figurename}{Fig.}
+}
+\renewcommand{\ULdepth}{1.8pt}
+\contourlength{0.6pt}
+\newcommand{\myuline}[1]{%
+    \uline{\phantom{#1}}%
+    \llap{\contour{white}{#1}}%
+}
+\fancypagestyle{link}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{Sorgente del file \LaTeX\space ed ultima versione del testo disponibile al link: \url{https://github.com/00Darxk/Cybersecurity/}}}
+
+\begin{document}
+
+\title{%
+    \textbf{Cybersecurity}  \\ 
+    \large Appunti delle Lezioni di Cybersecurity \\
+    \textit{Anno Accademico: 2025/26}}
+\author{\textit{Giacomo Sturm}}
+\date{\textit{Dipartimento di Ingegneria Civile, Informatica e delle Tecnologie Aeronautiche \\
+Università degli Studi ``Roma Tre"}}
+
+\maketitle
+\thispagestyle{link}
+
+\clearpage
+
+
+\pagestyle{fancy}
+\fancyhead{}\fancyfoot{}
+\fancyhead[C]{\textit{Cybersecurity - Università degli Studi ``Roma Tre"}}
+\fancyfoot[C]{\thepage}
+\pagenumbering{Roman}
+
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduzione e Terminologia}
+
+
+La cybersecurity è l'insieme di pratiche che mirano a proteggere le risorse informatiche eventi avversi, non necessariamente attori malevoli come hacker. 
+Per i dati sono modifiche o accessi malevoli o perdita dei dati; per sistemi hardware o software sono infezioni da malware; per reti sono intrusioni o l'uso della rete per scopi malevoli. 
+
+La sicurezza non dipende dalle specifiche tecnologie utilizzate, ma dai metodi in cui viene gestito un sistema. 
+Quindi aspetti metodologici rimangono anche se la tecnologia evolve. 
+
+La sicurezza informatica è di interesse per evitare di incorrere in danni economici e per conformarsi alle leggi e normative, come il GDPR, NIS2, etc. 
+
+I soggetti a cui le normative si riferiscono normalmente sono imprese, pubbliche amministrazioni ed enti pubblici, per questi è di interesse la sicurezza informatica. 
+
+
+
+Gli obiettivi della sicurezza sono confidenzialità, integrità e disponibilità. Per ogni aspetto della sicurezza si determinerà a quale di questi tre obiettivi appartiene. 
+
+La confidenzialità rappresenta la segretezza o riservatezza dei dati. L'integrità dei dati indica che i dati non sono stati modificati, dell'origine indica che la loro origine è certa, dei sistemi, indica che questi non sono stati compromessi. La disponibilità indica se dati o servizi sono disponibili per l'accesso o l'uso. 
+
+
+Comprendono strumenti tecnologi per il non ripudio, alcuni la considerano una forma di integrità. La privacy dal punto di vista normativo non si tratta semplicemente di confidenzialità, ma la cybersecurity completa dei dati personali. 
+
+
+Un hacker identifica un esperto di vulnerabilità, non necessariamente malevolo. Più di hacker si parla di vulnerabilità e minacce. Una vulnerabilità è un problema che rende possibile un uso improprio di dati o sistemi. 
+Non necessariamente una vulnerabilità è un problema, quando si ha una vulnerabilità su un insieme di circostanze potenzialmente pericolose, rappresenta una minaccia. 
+
+Per \textit{exploit} si intende la procedura per sfrutta una vulnerabilità. Un attacco è un tentativo di violazione di una delle tre caratteristiche della sicurezza, tramite lo sfruttamento di una vulnerabilità. 
+Un incidente è un attacco riuscito. 
+
+
+La \textit{privilege escalation} è un azione dell'attaccante per guadagnare accesso a risorse normalmente precluse. Quando si tratta dell'amministratore si parla di \textit{root compromise}.
+
+
+
+Il modello di minaccia o \textit{threat model} specifica in maniera formale cosa significa attacco andato a buon fine e che cosa può fare l'attaccante. 
+
+
+Una contromisura rispetto ad una minaccia è una procedura, installazione o configurazione che diminuisce la probabilità che una minaccia diventi un attacco, o ne diminuisce le conseguenze. 
+
+
+Soggetto oggetto e diretto permettono di parlare di cybersecurity senza specificare la tecnologia. Un soggetto è chi o cosa accede ad una risorsa in modo lecito o illecito. 
+Un oggetto è la risorsa da proteggere. 
+I diritti sono operazione che il soggetto può compiere riguardo l'oggetto, privilegi. Dal punto di vista dell'oggetto sono detti permessi. 
+
+Questa terminologia ricorda l'OOP, nella chiamata di un metodo il chiamante è il soggetto, il chiamato è l'oggetto ed il metodo è l'operazione. Ma nell'OOP non ci sono diritti. Un certo numero di varianti hanno chiamate con diritti, ed assomigliano al modello di chiamante, chiamato ed operazione. 
+
+
+
+Una policy è un'insieme di regole che determinano quali soggetti hanno diritti su quali oggetti. 
+In certi contesti ha un significato più ampio, definisce il concetto di sicurezza in un certo contesto. 
+
+Può essere espressa in linguaggio naturale, come modello matematico o un linguaggio ad hoc. 
+
+Un meccanismo è l'oggetto che mette in pratica la policy. 
+
+
+Quando si parla di sicurezza si può parlare di prevenzione, azioni prima di un evento avverso, rilevazione, l'azione di accertare se un evento avverso è in corso. 
+Contrasto, è l'azione per fronteggiare un evento avverso. Recupero è il ripristino della normale operatività del sistema dopo un evento avverso. Caratteristiche importanti di questa azione sono tempo e costo. 
+
+
+La resilienza è la capacità di un sistema di continuare a funzionare in presenza di problemi, spesso si implementa con la ridondanza. Inoltre è importante l'intervento umano per risolvere questo problema, poiché un fallimento potrebbe provocare la perdita di resilienza del problema, e questa deve essere ripristinata il prima possibile. 
+
+Per \textit{fail-over} si intende la capacità ed i meccanismi automatici per recuperare un problema. 
+
+Spesso la prevenzione è meglio, ma potrebbe non essere percorribile per il costo o non sostenibile dal punto di vista del sistema. 
+
+La pianificazione prevede una valutazione dei rischi e dei costi e la scelta di eventuali contromisure, ed un piano di attuazione delle contromisure. 
+
+
+La fiducia è un contesto importante, qualsiasi azione di sicurezza si basa sulla fiducia, per garantire che i sistemi si comportino correttamente e siano adeguati. 
+La fiducia non è esplicita, ma pervasiva in moltissime situazioni. 
+%% smt fiducia
+
+Una zona è un perimetro fisico o logico che identifica un insieme di soggetti. 
+Tendenzialmente questa classificazione non è formale ed è implicita. 
+Si definisce una \textit{trusted zone} una zona fidata dove si assume non siano presenti attaccanti. 
+
+
+%% assurance or smt
+
+Quando si parla di certificazione di software, lo standard è il \textit{Common Criteria for Information Technology Security Evaluation} o CC. 
+Per certificare un sistema si producono una serie di documenti, il \textit{Target of Evaluation} (ToE), che definisce cosa si sta valutando. Il \textit{Security Target} (ST), descrive le funzionalità di sicurezza da valutare, in base al ToE. Il \textit{Protection Profile} (PP), specifica caratteristiche di sicurezza per una specifica classe di ToE. 
+Il livello di sicurezza viene valutato dal \textit{Evaluation Assurance Level} (EAL), descrive quanto si è sicuri che il ToE soddisfa il ST. 
+
+
+\textit{Security} è relativa ad eventi intenzionali, mentre \textit{safety} è relativa ad eventi accidentali. 
+
+
+
+%% bored
+
+
+Sistemi \textit{cyberphysical} sono sistemi che integrano caratteristiche informatiche e fisiche, il primo attacco relativo a questo tipo di sistemi è stuxnet nel 2010, l'uso di malware come armi per danneggiare il progresso nucleare iraniano. 
+
+\clearpage
+
+\section{Vulnerabilità del Software}
+
+È normale procurare software scaricandolo da internet, ma non è garantita la fonte, bisogna determinare se ci si fida del fornitore del software. 
+
+L'esecuzione diretta di software proveniente da una fonte non fidata è una grave minaccia. 
+Il software può contenere errori logici o non gestire casi limite, se viene usato male può provocare risultati inaspettati. 
+
+Un programma è corretto se per qualsiasi input che verifica le precondizioni, l'output soddisfa le postcondizioni. 
+
+% 
+
+
+Una situazione grave è causata da una mancata verifica degli input, un programma corretto di questo tipo si dice vulnerabile, esiste quindi un input malformato per cui non c'è una verifica ed una gestione degli errori adeguata. Tipicamente la verifica c'è, ma non rileva tutti gli input malformati e non funziona correttamente. 
+
+Esistono due approcci di sviluppo, un approccio \textit{by contract} e \textit{defensive}. Per il primo si ha un contratto e quindi si suppone che gli input siano formati correttamente, questo è efficiente e tipicamente adottato per i rilasci ufficiali. Alternativamente l'approccio di \textit{defensive programming} viene utilizzato sopratutto in fase di \textit{debugging} per verificare le precondizioni, questo inoltre è fondamentale per la sicurezza, ma solamente quando si sa che l'input non è fidato. 
+
+
+
+
+\end{document}
