@@ -14,6 +14,7 @@ Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento
 
 ## Materiale Aggiuntivo
  - Testi di riferimento: M. Bishop, "Computer Security: Art and Science", Addison-Weslesy; C. Kaufman, R. Perlman, M. Speciner, "Network Security: Private Comunication in a Public World (second edition)", Prentice Hall; C. Pfleeger, S. Pfleeger, "Sicurezza in informatica", Pearson - Prentice Hall; A. Antonopoulos, Mastering Bitcoin, 2nd Edition, O'Reilly, 2017:
+ - [Olicyber](https://training.olicyber.it) sito di allenamento per attacchi di tipo CTF;
  - [secureflag](https://secureflag.com) sistema on-line di e-learning per secure programming. Utilizzabile con le credenziali di ateneo;
  - [Sito del corso](https://cysec.pizzonia.it/cysec2526/), con i lucidi delle lezioni, esercizi, esoneri ed esami passati.
 

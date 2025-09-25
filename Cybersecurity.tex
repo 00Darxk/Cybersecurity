@@ -194,6 +194,78 @@ Una situazione grave è causata da una mancata verifica degli input, un programm
 Esistono due approcci di sviluppo, un approccio \textit{by contract} e \textit{defensive}. Per il primo si ha un contratto e quindi si suppone che gli input siano formati correttamente, questo è efficiente e tipicamente adottato per i rilasci ufficiali. Alternativamente l'approccio di \textit{defensive programming} viene utilizzato sopratutto in fase di \textit{debugging} per verificare le precondizioni, questo inoltre è fondamentale per la sicurezza, ma solamente quando si sa che l'input non è fidato. 
 
 
+In questo contesto si può definire il concetto di fiducia, per indicare se un input è fidato o non fidato. Ciascun dato di input ha una sorgente. 
+Dato un processo $P$, con vari input ciascuno proveniente da una sorgente $S$, si dice che $S$ è non fidata se $P$ ha qualche diritto che $S$ non ha. Se $S$ è fidata invece, $P$ ha tutti i diritti uguali o minori di $S$. 
+Se si ha qualche vantaggio nel manipolare dei dati, rispetto ad una sorgente, allora non si può considerare fidato.
+
+Un programma vulnerabile diventa una minaccia quando il suo input proviene da sorgente non fidata. 
+Secondo questa definizione fonti non fidate sono pagine web per il browser, richieste http per un web server, email per il MUA, parametri del comando \texttt{passwd} per lo stesso comando. 
+
+
+
+Se l'input non è validato il comportamento può essere imprevedibile, tipicamente viene causato un crash, se l'errore è innocuo, nel caso peggiore il programma può eseguire operazioni arbitrarie, determinate da chi ha costruito l'input. 
+Programmi in cui una vulnerabilità può rappresentare una minaccia, quando l'input proviene da sorgenti non fidate, sono suite di produttività, viewer ed anche interpreti definiti sicuri, eseguiti in ambienti di sandbox o virtualizzazione. 
+Questa modalità di esecuzione permette di eseguire software in modo da evitare effetti collaterali, mantenendo l'esecuzione isolata dal resto dell'ambiente. 
+
+Per determinare la presenza di una vulnerabilità si possono verificare comportamenti anomali, crash, errori provenienti da database o interpreti. 
+
+Spesso si parla di vulnerabilità in relazione alla loro difficoltà d'uso. Da parte dell'utente non è necessario considerare se una vulnerabilità è troppo difficile da utilizzare. Bisogna supporre che sia sempre possibile realizzare un attacco da parte di una vulnerabilità. 
+
+In caso di una vulnerabilità il CERT, \textit{Computer Emergency Response Team} o CSIRT, \textit{Computer Security Incident Response Team}, verifica l'esistenza della vulnerabilità, avverte il produttore e dopo un certo periodo di tempo divulga il \textit{security advisor} ovvero la vulnerabilità. 
+Il produttore ha un periodo per aggiustare la vulnerabilità dopo essere stato informato dal CERT, non sarebbe motivato se il tempo non fosse finito, per questo viene divulgata pubblicamente la vulnerabilità dopo un certo periodo di tempo. 
+
+
+Il rischio di una vulnerabilità diminuisce nel tempo dopo il picco dovuto alla divulgazione pubblica della vulnerabilità, fino a quando le patch non vengono installate da tutte i sistemi coinvolti. 
+
+
+Alternativamente è presenta una strada diversamente legale, le vulnerabilità non note sono dette \textit{zero-day}. Questi sono informazioni preziose per chi sviluppa malware. Possono essere venduti su mercati illeciti nel \textit{dark web}. 
+Oltre a questi esiste una filiera produttiva da chi trova una vulnerabilità fino a prodotti e semilavorati come exploit, virus, \textit{zombies} ovvero macchine compromesse, \textit{botnet} un insieme di zombies comandati in maniera coordinata spesso venduti come \textit{as a Service}, credenziali di autenticazione per vari servizi, numeri di carte di credito e dati personali. 
+
+
+I CERT/CSIRT svolgono anche funzioni di coordinamento, divulgazione e supporto alla risposta degli incidenti, dovrebbero collaborare ma raramente avviene. Sono associati presso organizzazioni. 
+Sono presenti fonti e database di vulnerabilità, tra i più famosi il NVD, \textit{National Vulnerability Database}, \url{http://nvd.nist.gov} e CVE, \textit{Common Vulnerability Exposure}, \url{http://cve.mitre.org}. 
+
+\clearpage
+
+\section{Il Protocollo HTTP}
+
+Quando si parla di sicurezza è di interesse capire anche come si sono evolute le varie tecnologie di interesse. 
+
+L'idea dietro a questa tecnologia era la condivisione di documenti. Oltre alla condivisione di documenti statici con l'avanzare degli anni i browser hanno dovuto implementare funzionalità diverse, senza una standardizzazione, siti diversi non erano compatibili con certi browser. La continua competizione ha portato ad ignorare l'aspetto di sicurezza. 
+Questo sviluppo concorrente ha portato ad usare tag HTML diversi per ogni sito, la creazione di JavaScript e plugin come Java/Flash. 
+Al giorno d'oggi si sono standardizzate queste caratteristiche, e recuperate qualità di sicurezza. 
+
+\subsection{URL Encoding}
+
+Negli URL alcuni caratteri hanno significati speciali. Si incontra il meccanismo di encoding, utilizzando protocolli testuali, alcuni caratteri hanno un significato speciale. 
+Il carattere ``\texttt{\#}'' è usato per segmenti, ``\texttt{\&}'' è usato per separare variabili. Ma se si volessero usare questi caratteri come parametri si può usare la codifica ASCII Per codificare questi caratteri, con ``\texttt{\%}'' seguito dal numero ASCII corrispondente. 
+Spazi si possono codificare con \texttt{\%20} oppure \texttt{+}. 
+
+
+\subsection{Richieste e Risposte}
+
+Ogni linea in un messaggio di richiesta o risposta, viene terminata da \texttt{CR;LF} la sequenza \texttt{\\r\\n} su Windows e solo \texttt{\\n} per sistemi UNIX. La riga vuota inoltre separa l'header dal corpo del messaggio. 
+
+Una richiesta è composta dal metodo, ce ne sono tanti e non sono formalizzati, in teoria è possibile utilizzare una qualsiasi stringa come metodo. 
+La risorsa ed la versione del protocollo. Questo serve per accordare il client ed il server sul protocollo da utilizzare. 
+
+Gli header sono necessari per inviare metadata al server o al client. Alcuni header sono obbligatori come l'host e la lunghezza del corpo ed il tipo di codifica. 
+Alcuni header opzionali sono cookie, referer, user-agent, quest'ultimo informazioni sul client, il sistema operativo, le versioni delle varie tecnologie, il browser, etc. 
+
+Il corpo della richiesta contiene dati generici e possono essere codificati in vari modi, e possono essere creati ad hoc. 
+
+
+La risposta è molto simile, contiene il codice di risposta, il nome della risposta, l'host che ha risposto. 
+Codici di risposta sono numeri a tre cifre, e possono cominciare per 1 se sono codici di attesa, per 2 codici di conferma, per 3 codici per cambiamento di posizione, per 4 errori del client e per 5 errori del server. 
+
+
+I cookie possono essere di gestione della sessione, personalizzazione o preferenze e tracciamento. 
+I cookie vengono generati da una lunga stringa di caratteri casuali che vengono associati a certe informazioni e salvate dal client ed inviati al server ad ogni richiesta e risposta HTTP. 
+
+I cookie hanno un origine, una data di scadenza e alcune policy di sicurezza, ovvero a chi rimandare indietro il cookie. 
+Alcuni cookie in seconda della policy devono o non devono essere rimandati. 
+
+
 
 
 \end{document}
