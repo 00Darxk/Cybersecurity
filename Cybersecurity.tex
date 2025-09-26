@@ -265,7 +265,214 @@ I cookie vengono generati da una lunga stringa di caratteri casuali che vengono 
 I cookie hanno un origine, una data di scadenza e alcune policy di sicurezza, ovvero a chi rimandare indietro il cookie. 
 Alcuni cookie in seconda della policy devono o non devono essere rimandati. 
 
+\clearpage
 
+\section{Vulnerabilità delle Reti}
+
+
+Gli apparati della rete che utilizzano firmware, che è comunque software, possono contenere vulnerabilità. 
+Tipicamente il firmware è scritto in linguaggi compilato, soprattutto il linguaggio C, e può essere vulnerabile a \textit{buffer overflow}. 
+
+Ci si concentra su vulnerabilità non legate al software, ma specifiche della rete e delle sue caratteristiche. 
+Gran parte delle vulnerabilità delle reti sono vulnerabilità dei protocolli di rete. 
+Dato che inserire sicurezza nello standard è costoso, poiché non è sempre necessaria, in ambienti fidati non sono richieste caratteristiche di sicurezza. 
+Per non ridurre l'applicabilità dei protocolli si inserisce di evitare funzioni di sicurezza. 
+
+Su protocolli sono inviati in chiaro e non autenticati, con uno sniffer come Wireshark (Ethereal) è possibile ricostruire sessioni TPC e trovare password, esistono strumenti più sofisticati come \textit{ettercap} e \textit{dsniff}. 
+Protocolli come HTTP vengono inviati su TCP in chiaro, la versione HTTPS implementa il protocollo di sicurezza SSL/TLS. 
+Risulta semplice inviare pacchetti sulla rete, facendo credere che il mittente sia una macchina arbitraria. 
+
+Queste vulnerabilità sono una minaccia solo se è presente un hacker sulla LAN su cui passa il traffico vulnerabile. Questa presenza può essere fisica, su una macchina direttamente collegata alla rete o in controllo remoto di una macchina. 
+
+Le zone critiche sono la LAN dell'utente, di una server farm o di un ISP intermedio. 
+Sono minacce se non ci si fida dell'ambiente ed il traffico è visible. 
+Sniffare su una LAN è facile su reti vecchie, inerentemente broadcast, utilizzando protocolli 10base2, 10baseT e hubs. Questi sono tecnologie utilizzate in reti principalmente ethernet, sono dei cavi fisici adattati per mitigare conflitti e riflessioni. 
+In queste reti con hub è facile sniffare il traffico, con degli switch è leggermente più complesso, ma altrettanto facile. 
+
+Bisogna costringere lo switch ad operare come un hub, quando uno switch satura la sua tabella degli indirizzi si comporta come un hub, non avendo informazioni su uno specifico indirizzo MAC. Il consumo di spazio non è direttamente proporzionale alla grande quantità di traffico. 
+Normalmente queste tabelle sono nell'ordine di decine di migliaia, ed è facilmente saturarla, in questo modo un attaccante può costringere uno switch a cancellare le entry più vecchie, di bassa priorità. Lo switch che si comporta come un hub invia tutti i pacchetti che non sono presenti nella tabella in broadcast, ed in questo modo apprende l'indirizzo MAC di questi pacchetti, e l'attaccante deve continuare ad inviare pacchetti per saturare la tabella. 
+Questa tecnica è molto invasiva, e su ambienti semplici è possibile, mentre in reti più complesse questo può diventare un \textit{Denial of Service} (DoS), non potendo gli switch gestire una quantità così elevata di pacchetti. 
+
+Per \textit{spoofing} o \textit{forgery} si denotano cambiamenti illeciti di dati, tipicamente in rete, di pacchetti o messaggi, come l'indirizzo sorgente. 
+Per \textit{poisoning} si indica l'alterazione di una cache o altro stato, poiché questi apparati invece di controllare se il dato in cache è valido lo usano direttamente, per motivi di efficienza. 
+
+Un famoso tipo di poisoning è l'ARP poisoning, o spoofing. Questa è una vulnerabilità tipica della LAN. 
+Il protocollo ARP è stateless, permette di ottenere l'indirizzo MAC associato ad un certo indirizzo IP, quindi non avendo uno stato, ad ogni ARP reply aggiorna la sua cache senza aver inviato alcuna ARP request. 
+Questa vulnerabilità è \textit{by design}, ed è facilmente visibile dalla macchina avvelenata con un comando \verb|arp -a|. 
+Si potrebbe risolvere con entry statiche, ma questo è il motivo per cui è stato creato il protocollo ARP. 
+Nell'industria si utilizzano entry statiche solamente su IXP, per configurare i router scegliendo solo quelli con cui vuole comunicare. Poiché se almeno una macchina nella rete dell'IXP è compromessa sarebbe facile avvelenare ler arp cache di tutte le altre macchine. 
+
+\subsection{Man in the Middle}
+
+ARP è implementato a livello del kernel, e se questo non funziona l'intera macchina non può funzionare, quindi è necessaria efficienza elevata. 
+Esiste un protocollo chiamato \textit{Virtual Routing Redundancy Protocol} (VRRP) per modificare il default gateway al volo utilizzando ARP replay forgiate. 
+
+In un attacco \textit{Main in the Middle} (MitM), su una LAN un attore avvelena le arp cache degli apparati che vuole sniffare, e questi per comunicare inviano i pacchetti alla macchina del MITM, questi vengono analizzati ed inoltrati alla macchina destinazione. 
+Questo viene realizzato automaticamente dal kernel, abilitando un'impostazione di router. Lo strato IP vede un indirizzo IP diverso, e quindi lo invia alla macchina direttamente connessa. 
+
+Poiché sono finiti gli indirizzi IPv4, ARP è un protocollo che prima o poi verrà sostituito. IPv6 utilizza un protocollo \textit{Neighbor Discovery} (ND), da RFC 4861. Ha lo stesso comportamento di ARP, è stateless quindi vulnerabile allo stesso tipo di attacchi, ma presenta uno standard per la sicurezza \textit{Secure ND} (SeND), che verifica la provenienza dei pacchetti con certificati appartenenti alle macchine interessate. 
+
+
+
+Attacchi MitM possono essere passivi, per leggere il contenuto dei pacchetti che passano sulla rete, effettuando solo sniffing. Un MitM attivo modifica anche i dati provenienti nei pacchetti. 
+
+Il protocollo FTP, \textit{File Transfer Protocol}, usa degli attacchi di tipo MitM attivo per poter condividere file tra due indirizzi IP, questi indirizzi non sono i veri indirizzi delle macchine, poiché in una LAN solo il router lo conosce con la NAT, e quindi deve modificare l'indirizzo ed i numeri di sequenza. 
+Quindi questo attacco viene effettuato dai router quando utilizzano NAT, e macchine nella LAN utilizzano FTP. Questo ormai non è un attacco ma una feature. 
+
+
+Un attacco di tipo MitM può essere attivo o passivo su livelli diversi della pila protocollare. 
+
+L'ARP poisoning avviene al livello uno e due attivo, poiché ha un effetto sugli indirizzi MAC, mentre al livello 3 non modifica i dati, potrebbe modificare i dati del TTL e della checksum del pacchetto IP, ma non modifica i dati sugli indirizzi. È attivo in una modalità non malevola, poiché applica il protocollo. Potrebbe potenzialmente non applicare il protocollo ed inviare il pacchetto così come lo riceve. Mentre al livello quattro si può usare per sniffare il traffico di pacchetti UDP. 
+
+
+\subsection{Denial of Service}
+
+
+Quando si parla di attacchi DoS, tipicamente si parla di saturare le risorse, questa potrebbe essere la banda della rete, ma ormai questo non è più possibile in LAN, avendo risorse estremamente elevate. Quindi l'atteggiamene tipico è cambiato a saturare le risorse delle singole macchine in una rete. 
+Questo può essere realizzato con un \textit{broadcast storm}, inviando pacchetti a tutte le macchine della LAN, continuamente, poiché ogni broadcast ricevuto è un interrupt da parte del processore. 
+Questo spesso non è causato da un'attaccante, ma da uno switch che è connesso a sé stesso, soprattutto per switch economici che non hanno spanning tree, quindi rappresenta un incidente non intenzionale. 
+
+Altrimenti si potrebbe inibire una singola macchina avvelenando le ARP cache delle macchine nella LAN dirottando tutto il traffico, senza instradarlo a destinazione, oppure si potrebbe applicare un DoS solo su specifici indirizzi o siti. 
+
+
+\subsection{IP Spoofing}
+
+L'indirizzo IP è facile da modificare per impersonare un'altra macchina. 
+Mentre il MitM in LAN è facile da effettuare, questo non è altrettanto in internet, invece l'IP spoofing è molto semplice da realizzare sulla rete. 
+
+%% TODO
+
+\subsection{DoS con Ping Smurf}
+
+%% TODO
+
+\subsection{TCP DoS: TCP Reset}
+
+Una sessione TCP attiva può essere chiusa forgiando uno specifico pacchetto TCP con il campo RST attivo, scegliendo opportunamente un numero di sequenza. Questo è un problema critico, poiché può essere realizzato anche su internet, non avendo bisogno di una risposta. 
+
+Le sessioni più critiche sono quelle su BGP, la versione esterna EBGP, \textit{External BGP}, una contromisura blanda impone il TTL pari ad numero arbitrario. E rappresenta un altro campo da verificare per resettare la sessione. 
+Un'altra contromisura consiste nell'avere sessioni su indirizzi IP privati, non instradati. La best practice afferma di usare IPSec. 
+
+L'estensione MD5 di Cisco permette di autenticare l'header di TCP, metodo generale usato però solamente su BGP. 
+
+\subsection{TCP Session Hijacking}
+
+Questo attacco prima sniffa il traffico tra due macchine, modificando i pacchetti TCP, attuando ARP poisoning su una delle due macchine, e sostituendola nella comunicazione TCP. 
+
+%% TODO
+
+\subsection{TCP MitM Attivo}
+
+In questo attacco l'attaccante deve tenere traccia di tutti i cambiamenti ai campi che ha creato, e non può staccarsi, altrimenti i numeri di sequenza delle due macchine sarebbero differenti. 
+
+Se sono stati immessi nuovi caratteri, devono andare persi certi caratteri. 
+Nelle primissime implementazioni di TCP si poteva mandare un TCP SYN durante la sessione, e la macchina ricevente resettava i numeri di sequenza. 
+
+%% TODO
+
+\subsection{Vulnerabilità del DNS}
+
+Il DNS è un protocollo non autenticato, ed è possibile fare spoofing. I messaggi sono tipicamente molto lenti, ed è facile intercettare delle richieste, ma solo su reti locali, su reti non fidate non ci si può fidare del suo DNS. 
+Rappresenta una delle minacce più pericolose per il web. 
+
+Dentro il pacchetto \texttt{dsniff} sono presenti tool per effettuare spoofing di DNS. 
+
+Se non ci si può fidare del DNS, è importante autenticare il web server, con protocolli SSL/TLS e HTTPS, oppure autenticando il DNS stesso con DNSSec, poco utilizzato, dato che non è utile nel web. La prassi è l'autenticazione del sito web. 
+
+
+Le nuovi versione dei browser prima di mostrare un sito che non è autenticato mostrando vari avvertimenti. 
+
+Un \textit{resolver} è un pezzo di una libreria nell'user space, questo fa riferimento ad un \textit{name server}. 
+
+\subsubsection{DNS Cache Poisoning}
+
+Analogamente all'ARP è possibile modificare la cache di un DNS da un punto qualsiasi di internet, tuttavia questo non rappresenta più un problema critico. 
+
+\subsubsection{DNS Pharming}
+
+Alcuni NS mettevano i record della sezione \textit{additional records} co un contenuto arbitrario, anche se non relativo alle richieste. 
+Questi dovrebbero contenere risoluzioni per nomi citati nelle altre sezioni. Una volta i DNS mettevano in cache qualsiasi cosa fosse presente in questa sezione. 
+
+Questo è relativamente facile da implementare, comprando un dominio, gestendolo dal punto di vista del server. 
+
+Ormai i NS eseguono verifiche di consistenza, ma è comunque possibile raggiare un NS. Questa vulnerabilità venne scoperta da Kaminsky. L'attaccante potrebbe impersonare il NS inserendo un indirizzo malevolo nella risposta che il NS registra in cache. 
+
+I DNS mettono in cache solo ciò che è relativo alla query, quindi l'attacco deve avvenire nella query. Ma il NS ha un serie di criteri di sicurezza, questo accetta la risposta quando l'IP sorgente, l'ID della richiesta, il resource record e la porta di destinazione e sorgente siano corrette. 
+
+L'attacco funziona se la probabilità di indovinare questi campi sia relativamente alta. 
+Dan Kaminsky nel Febbraio-Luglio del 2008 ha dimostrato come un attacco su un NS ricorsivo sia molto facile se non si prendono adeguate contromisure. 
+L'IP sorgente ed il resource record vengono forgiati o richiesti dall'attaccante. 
+L'ID della richiesta è predicibile, avendo uno spazio degli ID piccoli di 16 bit. 
+Una contromisura standard è di usare la porta sorgente come un'estensione dell'ID. 
+La porta sorgente è fissa, quindi rimane vulnerabile, e deve essere scelta casualmente come l'ID per rendere l'attacco più difficile. 
+
+
+Usare la porta come estensione dell'ID non è ovvio, bisogna avere un sistema operativo che scala sui bind, deve essere in grado di allocare e fare bind alla velocità della rete, per impedire di intasare il traffico in entrata. Si può realizzare ma ha bisogno di sistemi operativi creati appositamente. 
+
+\subsection{Distributed DoS}
+
+Normalmente si parla di DoS distribuiti, poiché questi attacchi derivano da vari punti, questi punti generalmente fanno parte di una botnet. 
+
+Il server ha potenzialmente più di due risorse saturabili, la banda della rete e risorse computazionali, tipicamente la RAM. 
+Un server ha un limite alle sessioni TCP che può servire, deve allocare una certa quantità di RAM per ogni sessione. 
+
+\subsubsection{SYN Flood}
+
+Con un attacco di tipo SYN flood, vengono inviati al server molte SYN allocando buffer per sessioni TCP lasciate vuote, saturando lo spazio. Questo è difficile da evitare, poiché non sono note a priori le risorse necessarie per una data sessione TCP, fino al timeout della sessione. Alcune tecniche permettono di distribuire le risorse in modo adeguato alla ricezione di un SYN. 
+
+\subsubsection{DNS Amplification}
+
+Questo tipo di attacco mira a saturare la banda, e quanto grande possa essere una botnet, difficilmente riesce a saturare la banda di un server. 
+È possibile utilizzare l'infrastruttura dei DNS per amplificare il numero dei pacchetti da inviare ad una vittima. SI possono inviare pacchetti di qualsiasi tipo, basta che siano tanti e grandi. Esiste una tecnica che utilizza il DNS per amplificare i pacchetti, utilizzando un indirizzo IP forgiato, quello della vittima, a cui arriveranno le risposte. 
+La query è creata in modo da avere una risposta grande. Un  DNS ha un massimo di 512 byte per risposta, ma un meccanismo di estensione, da RFC 6891, permette di aumentare fino a 4096 byte, questo viene usato da DNSSec. 
+
+I DNS sono anycast, quindi più di uno rispondono allo stesso IP, si utilizzano strumenti di routing, annunciando quella rotta a vari posti, e solo il più vicino in termini di routing risponde. 
+
+
+\subsection{Route Hijacking}
+
+
+Questo attacco consiste nell'annunciare nel protocollo di routing da un certo router sotto il controllo dell'attaccante, una rotta che non dovrebbe essere annunciata. 
+In questo modo si crea un bacino di attrazione per raccogliere il traffico destinato ad un router sano. 
+
+QUesto viene effettuato dai router secondo lo standard per distribuire il traffico della rete. 
+
+%% TODO
+
+
+Questo viene utilizzato da ISP per contrastare il DDoS, con una tecnica chiamata \textit{Blackholing}. Tutto il traffico e non solo quello legittimo viene scartato. 
+Questo meccanismo non ha un'autorità centrale che possa agire, spesso sono errori di configurazione o usato legittimamente per supportare anycast. 
+Sono osservati spesso con indirizzi non assegnati a rotte molto generiche, usate per inviare spam e poi ritirate molto velocemente. 
+
+
+Non tutti gli ISP sono gestiti con moralità ineccepibile. 
+
+
+Un hijacking su BGP si potrebbe contrastare considerando il prefisso compromesso appartenente ad un ISP. L'ISP può annunciare due indirizzi più specifici che coprono completamente l'indirizzo annunciato dall'attore malevolo. Per le regole di best matching da parte dei router automaticamente vengono ridistribuiti su questi indirizzi più specifici. 
+
+
+% quando telecom pakistan ha tentato di fare black holing su youtube quando il governo ha bannato youtube per contenere vignette satiriche contro la religione islamica. per bgp questo indirizzo viene inoltrato su tutto l'internet e quindi tutto il traffico verso youtube venne ridirezionato verso telecom pakistan. 
+% messa una toppa utilizzando questa tecnica
+
+\subsection{Internet Biggest Security Hole}
+
+Nell'Agosto del 2008 Tony Kapela e Alex Pilosov hanno dimostrto attacchi MitM inter-dominio. Ed è stato successivamente osservato anche nella rete, da attacchi presumibilmente governativi. 
+
+
+In questo attacco l'attaccante controlla un router BGP collegato ad internet. Ne routing hijacking tradizionale questo router non può effettuare il MitM poiché dovrebbe rimandare i pacchetti alla vittima, ma questo non può avvenire dato che ritornerebbe allo stesso attaccante usando route hijacking. 
+
+L'attacco consiste più bacini di collisione per avere lasciare un canale libero per arrivare alla vittima. 
+BGP ha il concetto di \textit{loop avoidance} per impedire la creazione di cicli. Per inoltrare i pacchetti alla vittima, questo passa per la rotta lasciata libera, dopo essere stato raccolto dal router compromesso. 
+
+Il loop avoidance viene integrato nel protocollo inserisce nei pacchetti un percorso per raggiungere una destinazione, in modo che se un router si trova in questo cammino non inoltra il messaggio. 
+In questo modo gli AS da proteggere sono inseriti nell'AS-path. 
+
+Quando il router compromesso manda l'annuncio, inserisce nell'AP-path il percorso che collega questo router compromesso al router vittima, in questo modo le richieste che indirizzate al router vittima passano per questo router compromesso. 
+Per determinare questi AP il router compromesso effettua un traceroute prima di cominciare un attacco, impostando una rotta statica verso la vittima. 
+
+Si considera la macchina dell'attaccante un router, ma in realtà si tratta di un AS. 
+
+Esiste un software chiamato \texttt{mtr} per effettuare un traceroute con i numeri degli AS voluti per raggiungere la destinazione. 
 
 
 \end{document}
