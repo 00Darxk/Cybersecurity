@@ -475,4 +475,89 @@ Si considera la macchina dell'attaccante un router, ma in realtà si tratta di u
 Esiste un software chiamato \texttt{mtr} per effettuare un traceroute con i numeri degli AS voluti per raggiungere la destinazione. 
 
 
+\subsection{Introduzione a PHP}
+
+PHP è un linguaggio ispirato dalla sintassi di C e perl, e può essere utilizzato per espandere HTML con segmenti di PHP nel file stesso. 
+
+La filosofia per la creazione di PHP, assume di essere usato programmatori esperti che sanno quello che fanno, e lascia molta libertà al programmatore in termini di flessibilità della sintassi. 
+Quando produce errori, può fallire silenziosamente. 
+
+PHP si scrive tra tag HTML, \texttt{<?PHP...?>}, le variabili cominciano con \texttt{\$} riprendendo la sintassi di perl. 
+Quando un codice viene restituito con \texttt{echo}, diventa codice HTML a tutti gli effetti. In HTML non si va a capo con \texttt{\\n}, ma serve un tag apposito. 
+Da PHP8 hanno aggiunto le classi. 
+
+I nomi delle variabili iniziano per \texttt{\$} seguito da una lettera o un \texttt{\_}, e sono case-sensitive. 
+
+
+In PHP gli array sono associativi, equivalenti di dizionari o mappe. Si distinguono variabili e stringhe che condividono il loro nome, eccetto per il simbolo del dollaro. 
+Su PHP non ci sono tipi di dato e quindi controlli sui tipi di dati. 
+Non è fortemente tipato, è presente il concetto di tipo, ma è essenzialmente rilevante nella programmazione. I tipi vengono assegnati non alle variabili, ma ai contenuti delle variabili. 
+
+
+Un trucco di PHP è la funzione \texttt{var\_dump} che stampa ricorsivamente tutto il contenuto della variabile fornita come argomento, permette di analizzare le variabili di istanza del dato oggetto. 
+
+Le stringhe si identificano come in Java, si concatenano con il carattere \texttt{.} e non \texttt{+}, questo infatti effettua solo somme algebriche. In stringhe con doppio apici si può andare a capo ed il sistema stampa correttamente. Con i doppi apici le variabili vengono espanse, con le singole no. Si possono inserire doppi apici dentro una stringa a singoli apici. 
+
+
+I commenti si possono creare nella notazione in stile C e perl. 
+Oltre ad operatori classici di incremento e decremento, esistono operatori di uguaglianza e identità. Mentre l'identità controlla anche il tipo, l'uguaglianza controlla solo il casting. 
+
+
+% c = 4 -> 4.\overline{6}
+% d = 137.25
+% e = 9 -> 8
+% f = "sam"  + 25 -> 25
+% g = sam25
+
+%% TODO esercizi python request
+
+
+\subsection{Web Security}
+
+La maggior parte degli attacchi informatici ad oggi avviene tramite il web, per cui è di vitale importante studiare la sicurezza di questi protocolli. 
+I siti web sono esposti a tutti quindi hanno una superficie di attacco molto vasta, inoltre essendo HTTP è stateless, molto fragile. Per permettere di aggirare questa scelta è stato necessario introdurre stringhe di autenticazione, i cookie, è possibile sostituire questi cookie per impersonare altri. Proprio perché queste misure sono state aggiunte successivamente e non implementate direttamente sono vulnerabili. 
+
+
+Ci sono due grandi famiglie di attacco, lato server e lato cliente. Nel primo si attacca direttamente il sito web, per accedere alle informazioni presenti nel sito web stesso. I secondi sono mirati ad una specifica macchina o utente. 
+
+% L'attacco lato client
+
+Gli attacchi lato server sono i più diffusi. Dei tool utili da utilizzare sono il browser con strumenti di sviluppatore. Curl e wget, strumenti per la linea di comando per creare richieste HTTP. La libreria python requests. Test server creati con php:
+\begin{quote}
+    \texttt{php -S 127.0.0.1:5000}
+\end{quote}
+Server di webhook. 
+
+%% TODO fix fix fix vorp
+
+\subsection{Command and Code Injections}
+
+Queste due tipologie di attacchi si distinguono per cosa iniettano all'interno del web server, i code injection inviano porzioni di codice in cui è stato scritto il web server, mentre con iniezioni di comandi si inviano comandi da interpretare sulla shell della macchina, per attaccare il server. 
+
+Questi fenomeni sono delle vulnerabilità che permettono l'invio, interpretazione ed esecuzione da parte dell'applicazione di input non fidati e non sicuri. 
+
+Il comando \texttt{system} esiste nella maggior parte dei linguaggi di programmazione, ed fa eseguire al sistema ciò che viene passato come variabile. 
+
+In PHP variabili scritte da \texttt{\_} seguito da una sequenza di lettere maiuscole sono variabili interne del sistema che non possono essere modificate. 
+
+Se un programma scritto in PHP esegue un input dell'utente, all'interno di una \texttt{system}, si possono iniettare dei comandi, dopo la variabile inserita utilizzando dei separatori \texttt{...;...}. In bash ci sono molti caratteri che permettono di iniettare comandi. 
+Oltre alla concatenazione dei comandi, si possono eseguire comandi all'interno di altri comandi, utilizzando la sintassi di bash \texttt{\$(...)}, oppure utilizzare \texttt{`}. 
+
+Bisogna valutare due ambienti blackbox, dove non si conosce il codice, e nella modalità whitebox si conosce il codice esatto. In questo modo si possono cercare direttamente le possibili vulnerabilità. 
+Per la modalità blackbox si potrebbe cercare di capire come utilizza sistemi esterni o logica applicativo. 
+%% ping usa l'userid
+
+Alternativamente per cercare vulnerabilità si inseriscono caratteri speciali, per vedere come vengono gestiti. 
+
+Iniettando comandi \texttt{ls} e simili si possono rubare dei dati dal server. 
+
+
+Se il programmatore del sito ha bloccato l'output di questi comandi, si può re-direzionare l'output su un file accessibile direttamente, scaricabili dal web server o statici. 
+
+Attacchi di tipo Revers Shell, fanno creare una shell al serer, verso una macchina. Esiste un eseguibile chiamato netcat che lavora solo sul livello quattro. Si può impostare la propria  macchina ad ascoltare su una specifica porta, e si può iniettare al server un comando per aprire una shell sulla nostra macchina. Non è necessario che nel server sia installato netcat. 
+%% TODO add comandi etc etc
+
+L'attacco chiamato PingBack è la re-direzione del'output di comandi verso un sito esterno, accessibile. 
+
+
 \end{document}
