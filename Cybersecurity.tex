@@ -560,4 +560,72 @@ Attacchi di tipo Revers Shell, fanno creare una shell al serer, verso una macchi
 L'attacco chiamato PingBack è la re-direzione del'output di comandi verso un sito esterno, accessibile. 
 
 
+%% TODO EX WolfrAlpha
+
+Per \textit{code injection} si intende la possibilità di iniettare codice, eseguito dall'interprete del sito. È necessario che il linguaggio sia interpretato ed è necessari conoscere il linguaggio specifico. 
+Questo potrebbe anche avvenire in linguaggi di programmazione compilati, ma bisogna sfruttare strutture realizzate dal programmatore, come la valutazione di codice a tempo dinamico, come la riflessione. Solitamente sono funzioni di \texttt{evaluate} p \texttt{assert}, le principali in PHP per poter eseguire stringhe come codice. 
+
+Bisogna utilizzare caratteri speciali di un linguaggio di programmazione. Quasi tutti i linguaggi di programmazione condividono caratteri come \texttt{;}, \texttt{()} e \texttt{{}}. 
+Altri caratteri possono essere apici singoli e doppi, backtick o dollaro, e caratteri di escape. 
+
+
+Per iniezione di codice di PHP, alcune pratiche comuni che possono essere vulnerabili sono l'inclusione di di file con li comando \texttt{include}. 
+In questo modo si possono effettuare attacchi di tipo \texttt{Local File Inclusion} (LFI), caricando un file nel filesystem del server stesso, modificando la stringa utilizzata per il percorso del file. 
+
+\begin{minted}{php}
+    include 'path/to/file';
+\end{minted}
+
+Supponendo di poter caricare file arbitrari nel server remoto, modificando questo codice si vuole caricare un file proprio malevolo ed in seguito eseguirlo. 
+La maggior parte dei siti permettono di caricare file, dopo averlo caricato con una \texttt{POST}, si utilizza questa tecnica per eseguirlo. 
+Se questo non è disponibile da parte del sito, si possono sfruttare i file di log. Quando un server fallisce sollevando un eccezione, riporta le informazioni in un file di log. Generalmente inserisce l'URL completo, se in fondo a questo URL si inserisce una porzione di codice PHP funzionante. 
+Se venisse incluso, essendo un file di log un file testuale, il compilatore ignora tutto ciò che è esterno ai tag PHP, eseguendo solamente il codice che è stato iniettato. 
+Nei server Linux i log si trovano nella cartella \texttt{/var/log}. 
+
+
+Il bravo programmatore evitare che siano presenti include dinamici, e soprattutto sanificare i file di log. Con librerie opportune in automatico non è possibile inserire tag specifici, questi vengono sanificati, inserendo gli opportuni escape code. 
+Analogamente si potrebbe utilizzare la cache e file di cache, ma questo è più complesso. 
+
+
+Per trovare questo tipo di vulnerabilità, in un ambiente whitebox, bisogna cercare le istruzioni che permettono di eseguire codice sulla base di una variabile. 
+Se il codice del sito utilizza direttamente variabili come argomenti di \texttt{eval} rappresenta una vulnerabilità, poiché sarebbe possibile inserire codice all'interno per essere eseguito. 
+
+
+Gli attacchi sono progressivi, aumentando di complessità. Si può cominciare con istruzioni che si è certi di avere. L'amministratore di sistema potrebbe aver disabilitato alcune funzioni del sistema. Una tattica è controllare quali funzioni sono abilitate. 
+
+Le regole per evitare queste problematiche sono non usare funzioni come \texttt{eval} e \texttt{system}, non eseguire direttamente variabili, e soprattutto sanificare gli input. 
+Se è strettamente necessario usare \texttt{eval}, si utilizzano whitelist quando possibile e funzioni di escaping opportune. L'escaping deve essere opportuno per l'ambiente dove viene eseguito. 
+Non si consiglia utilizzare una blacklist, poiché è facile dimenticare di includere certe funzioni. 
+L'ultima opzione consiste nell'utilizzare una sandbox, un ambiente che è chiuso. Una sandbox nativa di Linux è \texttt{chroot}, comando che permette di creare un filesystem virtuale, questo ambiente si chiama \textit{chroot-jail}. 
+
+
+\clearpage
+
+\section{File Disclosure}
+
+
+Ci sono vari classi di attacchi che possono cadere nella categoria di file disclosure. 
+Alcuni file hanno un impatto critico sulle vulnerabilità, consiste nell'abilità di divulgare file dall'interno di un server. Questi file sono le credenziali ssh, o di autenticazione per i database, per rubare le password degli utenti del sistema. 
+% /etc/passwd /etc/shadow
+% after covid 
+% campagna "anti-pezzotto"
+% società possono caricare indirizzi IP e li caricano su questo portale letto in diretta dagli operatori di telco ed il traffico verso quelli indirizzi venga direttamente bloccato. dal punto di visto da cui il possessore di diretti carica l'indirizzo IP viene bloccato in 30 min. 
+% i detentori di diritti possono bloccare indirizzi IP arbitrari
+% questa piattaforma è stata sviluppata utilizzando git, e chi ha messo online la piattaforma ha servito la cartella .git, e si è ottenuto il codice sorgente e tutta la storia di sviluppo del programma
+
+Modificando i percorsi utilizzando quest'attacco è possibile leggere file in posizioni arbitraria, se il server permette di caricare ed aprire file, come servizi per modificare immagini. 
+
+È possibile rubare file da servizi web utilizzando la tecnica della code injection. Non solo si ha il problema di avere una cartella pubblica sul web server, insieme all'apertura arbitraria di file, inoltre su PHP sono presenti molte funzioni per aprire file. 
+Se si riesce a modificare il parametro di un cURL all'interno del codice PHP si possono aprire file interne del file system. 
+
+% ripasso come sono fatti i path
+I percorsi possono essere assoluti o relativi, relativi a dove ci si trova attualmente. I path sono composti da una parte che parla della cartella, \textit{dirname} e finiscono con un file \textit{basenme}, questo può essere un ulteriore cartella oppure un file vero e proprio. Due cartelle sono sempre presenti in tutte le cartelle Linux, create dal Kernel \texttt{.}, la cartella stessa, e \texttt{..}, la cartella superiore. 
+I path possono essere normalizzati, componendolo nella sua forma più breve, risolvendo tutti i riferimenti a \texttt{.} e \texttt{..}. 
+
+
+Si arriva agli attacchi di tipo \textit{path traversal}, questi sfruttano questa vulnerabilità per girare sul filesystem. 
+
+
+
+
 \end{document}
