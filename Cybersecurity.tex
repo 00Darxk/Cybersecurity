@@ -324,7 +324,6 @@ Un attacco di tipo MitM può essere attivo o passivo su livelli diversi della pi
 
 L'ARP poisoning avviene al livello uno e due attivo, poiché ha un effetto sugli indirizzi MAC, mentre al livello 3 non modifica i dati, potrebbe modificare i dati del TTL e della checksum del pacchetto IP, ma non modifica i dati sugli indirizzi. È attivo in una modalità non malevola, poiché applica il protocollo. Potrebbe potenzialmente non applicare il protocollo ed inviare il pacchetto così come lo riceve. Mentre al livello quattro si può usare per sniffare il traffico di pacchetti UDP. 
 
-
 \subsection{Denial of Service}
 
 
@@ -333,7 +332,6 @@ Questo può essere realizzato con un \textit{broadcast storm}, inviando pacchett
 Questo spesso non è causato da un'attaccante, ma da uno switch che è connesso a sé stesso, soprattutto per switch economici che non hanno spanning tree, quindi rappresenta un incidente non intenzionale. 
 
 Altrimenti si potrebbe inibire una singola macchina avvelenando le ARP cache delle macchine nella LAN dirottando tutto il traffico, senza instradarlo a destinazione, oppure si potrebbe applicare un DoS solo su specifici indirizzi o siti. 
-
 
 \subsection{IP Spoofing}
 
@@ -428,7 +426,6 @@ La query è creata in modo da avere una risposta grande. Un  DNS ha un massimo d
 
 I DNS sono anycast, quindi più di uno rispondono allo stesso IP, si utilizzano strumenti di routing, annunciando quella rotta a vari posti, e solo il più vicino in termini di routing risponde. 
 
-
 \subsection{Route Hijacking}
 
 
@@ -474,7 +471,6 @@ Si considera la macchina dell'attaccante un router, ma in realtà si tratta di u
 
 Esiste un software chiamato \texttt{mtr} per effettuare un traceroute con i numeri degli AS voluti per raggiungere la destinazione. 
 
-
 \subsection{Introduzione a PHP}
 
 PHP è un linguaggio ispirato dalla sintassi di C e perl, e può essere utilizzato per espandere HTML con segmenti di PHP nel file stesso. 
@@ -510,7 +506,6 @@ Oltre ad operatori classici di incremento e decremento, esistono operatori di ug
 % g = sam25
 
 %% TODO esercizi python request
-
 
 \subsection{Web Security}
 
@@ -598,10 +593,7 @@ Se è strettamente necessario usare \texttt{eval}, si utilizzano whitelist quand
 Non si consiglia utilizzare una blacklist, poiché è facile dimenticare di includere certe funzioni. 
 L'ultima opzione consiste nell'utilizzare una sandbox, un ambiente che è chiuso. Una sandbox nativa di Linux è \texttt{chroot}, comando che permette di creare un filesystem virtuale, questo ambiente si chiama \textit{chroot-jail}. 
 
-
-\clearpage
-
-\section{File Disclosure}
+\subsection{File Disclosure}
 
 
 Ci sono vari classi di attacchi che possono cadere nella categoria di file disclosure. 
@@ -625,6 +617,49 @@ I path possono essere normalizzati, componendolo nella sua forma più breve, ris
 
 Si arriva agli attacchi di tipo \textit{path traversal}, questi sfruttano questa vulnerabilità per girare sul filesystem. 
 
+\subsection{Server-Side Request Forgery}
+
+Si suppone di essere un attaccante che vuole attaccare un'impresa o azienda. Queste mantengono nella loro rete informazioni sensibili. Questa rete interna utilizza un firewall per impedire di avere connessioni dirette tra l'internet e le macchine nella rete. Alcune di queste macchine non hanno connessioni dirette, mentre quelle che hanno interfacce su queste due reti. 
+Se si riesce ad utilizzare uno di questi server o macchine, e se non sono presenti firewall interni alla rete, è possibile inviare richieste, considerate sicure poiché provenienti dall'interno della rete, per realizzare attacchi. 
+
+Questa famiglia di attacchi presenta diverse opzioni. 
+Si possono controllare interi pacchetti TPC o richieste HTTP. Si possono controllare solo porte o host a cui è effettuata la richiesta. 
+
+Per esempio se questa rete è realizzata all'interno di AWS, si può accedere al metadata API \url{http://168.254.169.254/}. Da questo si può controllare l'intera gestione delle macchine virtuali, distruggere o creare macchine virtuali. 
+
+
+Per trovare un SSRF si possono cercare URL in parametri controllati dall'utente, oppure provare ad inserire hostname locali in variabili, \texttt{192.168.0.0/16}, \texttt{172.16.0.0/20}, \texttt{10.0.0.0/8}. 
+È utile controllare il tempo di risposta, il sistema prova a connettersi, se l'host non esiste, la risposta ritorna dopo un tempo di timeout configurati. In questo modo si possono individuare gli host connessi o accessibili alla macchina compromessa. 
+
+
+Ogni porzione di codice che ha connessioni può avere vulnerabilità. 
+Non dovrebbe essere possibile ad un server di effettuare richieste verso la rete. Si potrebbe segmentare la rete. Il modo più efficiente richiede una whitelist. Un altre metodo consiste nel mantenere isolati gli host contenenti informazioni sensibili. 
+Utilizzando i micro-servizi è possibile separare questi host. 
+Si potrebbero utilizzare host statici. 
+
+\subsection{SQL Injection}
+
+Moltissimi server utilizzano database relazioni con SQL. 
+Esistono degli ORM, librerie che permettono di interagire con un database, senza scrivere manualmente una query. Se queste query vengono scritte a mano, molto probabilmente sono vulnerabili. 
+Logicamente è di tipo code injection. 
+
+Una delle più grandi vulnerabilità si chiama \textit{Login Bypass}. 
+Se si possono modificare variabili utilizzate nella query, si possono inserire commenti SQL, ``\texttt{ -- }'', per impedire l'esecuzione del resto della query. 
+
+Altrimenti si possono inserire condizioni sempre vere, non esistono parole chiave  true o false. Esiste la logica booleana e non gli elementi booleani. 
+Nella maggior parte dei casi il primo utente di un sito è l'amministratore, e se si utilizza questa tecnica, generando una lista di email viene restituita la prima e si riesce a loggare come admin. 
+
+Il sistema non può distinguere ciò che è stato inserito dal programmatore o dall'utente malintenzionato. 
+
+\begin{minted}{php}
+    $userQuery = mysqli_query("SELECT * from users 
+        WHERE email = '"    .$_POST['email']    . "'
+        AND password = '"   .$_POST['password'] . "'"
+    );
+\end{minted}
+
+Inserendo una join si possono restituire tutte le tabelle. Generalmente si usano funzioni apposite per effettuare l'escaping secondo la sintassi SQL. 
+Per comprendere se l'input non è sanificato, si utilizzano caratteri che l'interprete riconosce come caratteri speciali, producendo un errore. 
 
 
 
