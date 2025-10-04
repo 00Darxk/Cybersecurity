@@ -4,8 +4,8 @@ if(isset($_GET['source'])){
     return;
 }
 // error_reporting(0);
-// $flag = getenv('FLAG');
-$flag = "you-got-me";
+putenv('FLAG=you-got-me');
+$flag = getenv('FLAG');
 ?>
 <html>
 <head>
@@ -51,6 +51,26 @@ $flag = "you-got-me";
             <pre class="has-background-white">
 <?php 
 
+/** 
+ * create_ref_function
+ * Create an anonymous (lambda-style) function
+ * which returns a reference
+ * see http://php.net/create_function
+ */
+function create_ref_function( $args, $code )
+{
+    static $n = 0;
+
+    $functionName = sprintf('ref_lambda_%d',++$n);
+    
+    $declaration = sprintf('function &%s(%s) {%s}',$functionName,$args,$body);
+    
+    eval($declaration);
+    
+    return $functionName;
+}
+
+
 function create_function_php8($args, $code) {
 
     // try to infer "byref"
@@ -74,15 +94,8 @@ function create_function_php8($args, $code) {
     return $func;
 }
 
-function is_autoload_working() {
-    true;
-}
-
 
 if(isset($_POST['code'])){
-    
-    echo "Flag: " . $flag . '<br>';
-
     $code = $_POST['code'];
     // I <3 blacklists
     $characters = ['\`', '\[', '\*', '\.', '\\\\', '\='];
@@ -106,23 +119,26 @@ if(isset($_POST['code'])){
     // echo $dump;
 
     if(!isset($output)){
+
         // !! CONTROLLI
-        $my_function_php8 = create_function_php8('',$code);
-        // echo 'Name: ' . $my_function . '<br>';
+        echo "Flag: " . $flag . '<br>';
+        // $my_function_php8 = create_function_php8('',$code);
+        // $my_function_ref  = create_ref_function('', $code);
+
         echo 'Code: ' . $code . '<br>';
         $args = '';
         echo 'Args: ' . $args . '<br>';
-        $declaration = sprintf('function &%s(%s) {%s}',$functionName,$args,$code);
+
+        $declaration = sprintf('function &lambda_n(%s) {%s}',$args,$code);
         echo 'Declaration: ' . $declaration . '<br>';
-        echo 'Eval Code: --------------'  . '<br>';
-        $eval = eval($code);
+        echo 'Eval Declaration: --------------'  . '<br>';
+        $evalDeclaration = eval($declaration);
         echo '<br>';
-        echo 'Eval\'d Code. ------------' . '<br>';
-        echo 'Eval: ' . $eval . '<br>';
+        echo 'Eval\'d Declaration. ------------' . '<br>';
 
+        echo '<br>' . 'Original Output: ' . '<br><br>';
 
-        // !!
-
+        
         $my_function = create_function('', $code);
         echo 'Name: ' . $my_function . '<br>';
         // $output = $my_function(); // I don't trust you
