@@ -1,5 +1,8 @@
 # Plotty Boy
 
+
+Estrarre la chiave contenuta in ```/flag.txt```, dal sito https://plottyboy.challs.cyberchallenge.it. 
+
 Inserendo una funzione matematica questo crea un'immagine. 
 Bisogna individuare le informazioni riguardo il server da parte degli header. 
 Browser diversi si comportano in modo diverso, e mostrano informazioni diverse. 
