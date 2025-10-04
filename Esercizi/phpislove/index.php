@@ -1,10 +1,11 @@
 <?php
-    if(isset($_GET['source'])){
-        highlight_file(__FILE__);
-        return;
-    }
-    // $flag = getenv('FLAG');
-    $flag = "you-got-me";
+if(isset($_GET['source'])){
+    highlight_file(__FILE__);
+    return;
+}
+// error_reporting(0);
+// $flag = getenv('FLAG');
+$flag = "you-got-me";
 ?>
 <html>
 <head>
@@ -49,7 +50,39 @@
             <div class="box">
             <pre class="has-background-white">
 <?php 
-if(isset($_POST['code'])){    
+
+function create_function_php8($args, $code) {
+
+    // try to infer "byref"
+    $byref = false;
+    if (strpos($args, "&") !== false) {
+        $byref = true;
+    }
+
+    if ($byref === true) {
+        $func = function (&...$runtimeArgs) use ($args, $code, $byref) {
+            echo "eval'd";
+            return eval($code);
+        };
+    } else {
+        $func = function (...$runtimeArgs) use ($args, $code, $byref) {
+            echo "eval'd";
+            return eval($code);
+        };
+    }
+
+    return $func;
+}
+
+function is_autoload_working() {
+    true;
+}
+
+
+if(isset($_POST['code'])){
+    
+    echo "Flag: " . $flag . '<br>';
+
     $code = $_POST['code'];
     // I <3 blacklists
     $characters = ['\`', '\[', '\*', '\.', '\\\\', '\='];
@@ -62,21 +95,37 @@ if(isset($_POST['code'])){
     
     // $dump = '';
     foreach ($blacklist as $blacklisted) {
-        // $dump = $dump . '/' . $blacklisted . '/im'.' \\\n';
-        try{
-            if (preg_match ('/' . $blacklisted . '/im', $code)) {
-                $output = 'No hacks pls';
-            }
-        }catch (Exception $e){
-            // $dump = $dump .  'Error or Warning'.'/' . $blacklisted . '/im'.' \\\n';
+        
+        // $dump = $dump . $blacklisted . '<br>';
+
+        if (preg_match ('/' . $blacklisted . '/im', $code)) {
+            
+            $output = 'No hacks pls';
         }
     }
-    // system("echo $dump > dump.log");
-    
+    // echo $dump;
+
     if(!isset($output)){
-        // $my_function = create_function('',$code);
-        // $output = $my_function;
-        eval($code);
+        // !! CONTROLLI
+        $my_function_php8 = create_function_php8('',$code);
+        // echo 'Name: ' . $my_function . '<br>';
+        echo 'Code: ' . $code . '<br>';
+        $args = '';
+        echo 'Args: ' . $args . '<br>';
+        $declaration = sprintf('function &%s(%s) {%s}',$functionName,$args,$code);
+        echo 'Declaration: ' . $declaration . '<br>';
+        echo 'Eval Code: --------------'  . '<br>';
+        $eval = eval($code);
+        echo '<br>';
+        echo 'Eval\'d Code. ------------' . '<br>';
+        echo 'Eval: ' . $eval . '<br>';
+
+
+        // !!
+
+        $my_function = create_function('', $code);
+        echo 'Name: ' . $my_function . '<br>';
+        // $output = $my_function(); // I don't trust you
         $output = 'This function is disabled.';
     }
     echo $output;
