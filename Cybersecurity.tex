@@ -175,9 +175,7 @@ Il livello di sicurezza viene valutato dal \textit{Evaluation Assurance Level} (
 
 Sistemi \textit{cyberphysical} sono sistemi che integrano caratteristiche informatiche e fisiche, il primo attacco relativo a questo tipo di sistemi è stuxnet nel 2010, l'uso di malware come armi per danneggiare il progresso nucleare iraniano. 
 
-\clearpage
-
-\section{Vulnerabilità del Software}
+\subsection{Vulnerabilità del Software}
 
 È normale procurare software scaricandolo da internet, ma non è garantita la fonte, bisogna determinare se ci si fida del fornitore del software. 
 
@@ -225,9 +223,7 @@ Oltre a questi esiste una filiera produttiva da chi trova una vulnerabilità fin
 I CERT/CSIRT svolgono anche funzioni di coordinamento, divulgazione e supporto alla risposta degli incidenti, dovrebbero collaborare ma raramente avviene. Sono associati presso organizzazioni. 
 Sono presenti fonti e database di vulnerabilità, tra i più famosi il NVD, \textit{National Vulnerability Database}, \url{http://nvd.nist.gov} e CVE, \textit{Common Vulnerability Exposure}, \url{http://cve.mitre.org}. 
 
-\clearpage
-
-\section{Il Protocollo HTTP}
+\subsection{Il Protocollo HTTP}
 
 Quando si parla di sicurezza è di interesse capire anche come si sono evolute le varie tecnologie di interesse. 
 
@@ -235,14 +231,13 @@ L'idea dietro a questa tecnologia era la condivisione di documenti. Oltre alla c
 Questo sviluppo concorrente ha portato ad usare tag HTML diversi per ogni sito, la creazione di JavaScript e plugin come Java/Flash. 
 Al giorno d'oggi si sono standardizzate queste caratteristiche, e recuperate qualità di sicurezza. 
 
-\subsection{URL Encoding}
+\subsubsection{URL Encoding}
 
 Negli URL alcuni caratteri hanno significati speciali. Si incontra il meccanismo di encoding, utilizzando protocolli testuali, alcuni caratteri hanno un significato speciale. 
 Il carattere ``\texttt{\#}'' è usato per segmenti, ``\texttt{\&}'' è usato per separare variabili. Ma se si volessero usare questi caratteri come parametri si può usare la codifica ASCII Per codificare questi caratteri, con ``\texttt{\%}'' seguito dal numero ASCII corrispondente. 
 Spazi si possono codificare con \texttt{\%20} oppure \texttt{+}. 
 
-
-\subsection{Richieste e Risposte}
+\subsubsection{Richieste e Risposte}
 
 Ogni linea in un messaggio di richiesta o risposta, viene terminata da \texttt{CR;LF} la sequenza \texttt{\\r\\n} su Windows e solo \texttt{\\n} per sistemi UNIX. La riga vuota inoltre separa l'header dal corpo del messaggio. 
 
@@ -661,6 +656,57 @@ Il sistema non può distinguere ciò che è stato inserito dal programmatore o d
 Inserendo una join si possono restituire tutte le tabelle. Generalmente si usano funzioni apposite per effettuare l'escaping secondo la sintassi SQL. 
 Per comprendere se l'input non è sanificato, si utilizzano caratteri che l'interprete riconosce come caratteri speciali, producendo un errore. 
 
+\clearpage
 
+\section{Buffer Overflow}
+
+Un \textit{buffer overflow} o \textit{overrun} è un fenomeno che avviene durante l'esecuzione di un programma, quando vengono scritti più dati di quanti possa contenere. 
+La zona di memoria successiva al buffer viene modificata creando uno stato inconsistente. Questo può essere poco dannoso, un crash o un comportamento anomalo. 
+
+Questa è una vulnerabilità molto comune, molte tecnologie hanno controlli automatici, come tutti i linguaggi interpretati, mentre C/C++, assembly ed in genere linguaggi mirati alle prestazioni ed all'efficienza questi controlli automatici non sono inclusi. Su C++ sono necessari librerie apposite per realizzare queste vulnerabilità. 
+La maggior parte del software di base è scritto in C, e ci si aspetta che abbia input fidati su cui sono già stati effettuati i controlli necessari. 
+Rust è un linguaggio che dice di mantenere la stessa efficienza di C, rimuovendo tutta una serie di problemi, tra cui questa gestione della memoria vulnerabile. Ma sono presenti molti più vincoli e restrizioni che rendono la scrittura di codice funzionalmente equivalente a C molto complesso all'inizio. Ormai l'ambiente di sviluppo sta passando a rust. 
+
+Spesso il software contiene i meccanismi per realizzare le politiche di sicurezza, quindi riceve direttamente input non fidati. 
+
+In certi casi ci potrebbero essere comportamenti anomali senza crash, solo se il programma va in crash è presente una vulnerabilità. 
+
+Gli attacchi di tipo buffer overflow si possono distinguere in numerosi tipi, \textit{stack based}, \textit{heap based}, \textit{Return Oriented Programming} (ROP) e molti altri. 
+
+L'attacco prevede l'esecuzione di codice macchina scelto dall'attaccante, tramite un opportuno input. 
+Ci si concentra sulla variante stack based in ambiente linux. 
+
+Un esempio di programma vulnerabile è la seguente:
+\begin{minted}[breaklines, breakanywhere, escapeinside=||]{c}
+    #include <stdio.h>
+    int main(int argc, char** argv)
+    {
+        f();
+    }
+    void f()
+    { 
+        char buffer[16];
+        int i;
+        printf(“input> ”);
+        fflush(stdout); /*svuota il buffer*/
+        |\color{red}|scanf("%s", buffer);|\color{black}|
+        i=0;
+        while ( buffer[i]!=0 )
+        {
+            fputc(buffer[i]+1, stdout);
+            i++;
+        }
+    printf("\n");
+    }
+\end{minted}
+Quando viene invocata la funzione \texttt{scanf}, e viene memorizzato un input su un buffer, questa non controlla, se non viene specificato, la lunghezza degli input. Quindi è possibile che provi ad inserire un input più lungo della lunghezza massima del buffer \texttt{buffer}. 
+
+La memoria di un processo è divisa in, almeno, tre parti: il programma leggibile ed eseguibile (r-x), i dati leggibili, scrivibili ed eseguibili (rwx) e lo stack (rwx), proprio per questa vulnerabilità si è offerta la possibilità di rendere lo stack non eseguibile, questa è una delle maggiori contromisure per questo tipo di attacco. 
+
+Ciascuna regione di memoria viene allocata dinamicamente, ed ogni processo vede solo la sua zona di memoria virtuale, un insieme di pagine continue. Il processo di allocazione di una regione si effettua con una syscall chiamata \texttt{mmap}. 
+
+Quando un'applicazione deve gestire una grande quantità di dati invoca molto frequentemente questa funzione, tra queste sono i DNS, gli editor grafici, ecc. 
+
+Nello stack sono presenti le librerie utilizzate dal programma, in formato \texttt{.so} linkate a tempo di compilazione. 
 
 \end{document}
