@@ -723,6 +723,114 @@ Si usano istruzioni SQL per unire tutti i risultati in un'unica cella, per legge
 
 Avendo le tabelle e le colonne, si può scegliere cosa da estrarre dal database, generalmente gli username e le password. 
 
+\subsubsection{Blind Injection}
+
+Un requisito fondamentale per far funzionare gli attacchi sono la necessità di vedere l'output, in qualche modo deve essere visualizzato il risultato a schermo. 
+Se una pagina non produce un output, allora è impossibile effettuare il tipo di attacco descritto precedentemente. 
+
+I tipi di attacchi che non producono in alcun modo un output visibile, si dicono \textit{blind}, come per command e code, si può effettuare anche per SQL injection. 
+Per le precedenti blind si inviano file e connessioni a server remoti. Tuttavia questo non è possibile con SQL. 
+
+Si può effettuare un altro tipo di \textit{login bypass}, senza bisogno di un risultato visibile. 
+Le informazioni per la query andata a buon fine sono comunque visibili, se l'autenticazione ha buon fine o meno, questo viene mostrato all'utente. 
+
+Si possono creare degli indici nel database per cercare i valori di username e password dell'utente per un accesso. 
+La query ha risultato positivo se esiste un utente con quel username e password, altrimenti se non esiste username o password da risultato negativo. 
+
+Invece di avere un output si può usare la risposta booleana di login o nessun login per estrarre le informazioni. 
+L'informazione si può estrarre bit per bit, ci sono metodi per estrarla più velocemente, ma comunque è pezzo per pezzo.
+
+In questo modo si possono strutturare query per identificare la password andando per tentativi. Questo metodo però cresce esponenzialmente rispetto al numero di caratteri dell'alfabeto e la lunghezza della stringa. 
+
+Si considera la seguente query:
+\begin{minted}[escapeinside=||,breaklines,breakanywhere]{sql}
+    SELECT * FROM posts WHERE id = |\color{red}|1 AND (select 1 where expression) = 1|\color{black}|
+\end{minted}
+
+Normalmente l'id di numero uno è sempre presente, e si seleziona solo se questo rispetta una certa condizione ipotetica. Solo se quest'ultima è verificata la query avrà un risultato positivo. 
+
+Si utilizzano due operatori SQL \texttt{LIKE} e \texttt{SUBSTR}. La prima cerca un pattern fornito come input, utilizzando i caratteri \texttt{\%} per rappresentare uno o più caratteri qualsiasi, mentre \texttt{?} e \texttt{\_} per rappresentare un solo carattere:
+\begin{minted}[breaklines,breakanywhere]{sql}
+    SELECT * FROM posts WHERE id = 1 AND (SELECT 1 FROM users WHERE id=1 AND password LIKE '...') = 1
+\end{minted}
+A differenza del DBMS questa può essere o non essere case sensitivi, quindi bisogna effettuare successive verifiche per determinare quali caratteri sono maiuscoli e minuscoli. 
+La password è finita solo se dopo aver provato tutti i caratteri dell'alfabeto restituisce sempre un risultato negativo. 
+
+Esiste un modo migliore per ottenere direttamente la password, maiuscole, minuscole, aumentando leggermente i tentativi. Utilizzando la funzione \texttt{HEX()} in SQL si possono effettuare confronti di caratteri convertiti in esadecimale, per identificare univocamente un carattere. In questo modo al caso peggiore per ogni carattere si impiegano 32 tentativi:
+\begin{minted}[breaklines,breakanywhere]{sql}
+    SELECT * FROM posts WHERE id = 1 AND (SELECT 1 FROM users WHERE id=1 AND HEX(password) LIKE '...') = 1
+\end{minted}
+
+\subsubsection{Time Based}
+
+I requisiti fondamentali per la blind sono un campo per una query ed un modo per ottenere un risultato booleano. 
+Togliendo dai requisiti il risultato booleano non si può ottenere un risultato dalla query stessa, e quindi bisogna determinare il comportamento del server tramite altre metriche.
+Si può usare per esempio il tempo. Si può collegare il booleano al tempo di risposta. 
+Si può effettuare utilizzando la funzione \texttt{sleep()}, per ricevere la risposta positiva ritardata di un tempo arbitrario, generalmente un paio di secondi:
+\begin{minted}[breaklines]{sql}
+    SELECT sleep(1) FROM secrets WHERE secret LIKE 'a%' LIMIT 1
+\end{minted}
+
+Per implementare quest'attacco bisogna valutare correttamente i parametri ed usare un numero adeguato affinché l'output della pagina sia abbastanza distante da una possibile latenza di rete. 
+
+\subsubsection{Prevenzione}
+
+Per prevenire un attacco di tipo SQL injection, valgono le stesse considerazioni per prevenire ad un utente di inserire input direttamente. Quindi è consigliato usare l'escaping per i linguaggio SQL. 
+Le funzioni di escape sono dipendenti dal linguaggio, poiché hanno escape code diversi. 
+Ci sono dei casi dove la funzione stessa del linguaggio è vulnerabile, nel 2017 un bug nella funzione di escaping di PHP ha portato ad una vulnerabilità. 
+
+Il secondo metodo è di usare i \textit{prepared statements}, ovvero si inviano al database la query ed i dati separatamente. In questo modo non è possibile che un parametro contenga delle porzioni di codice SQL. Sapendo la differenza tra input e query il server non si confonde e non esegue query arbitrarie dell'utente. Queste è una regola generale per l'interazione con i backend, indipendentemente dalla tecnologia usata per il database o altri servizi o sistemi di backend. 
+
+Il terzo metodo è il più moderno è usare gli ORM \textit{Object-relational mapping}. Questo metodo mappa direttamente gli oggetti del sistema, senza scrivere query SQL, queste vengono generate automaticamente dalla libreria ORM scelta. Bisogna comunque conoscere come interagire con la libreria, ma in questo modo si chiede direttamente quali sono i parametri che si vuole sapere, con riferimento alla struttura delle classi del sistema. 
+
+\subsection{XSS e CSRF}
+
+Questi tipi di attacchi sono lato client, non si prendono dei dati relativi ad un determinato sito web, ma solo relativi ad una persona. 
+
+Generalmente l'attaccante invia un link ad un utente, che, cliccandolo, viene attacco. La prevenzione è mirata non al singolo utente ma alla piattaforma utilizzata dall'attaccante per creare il link.  
+
+
+Un primo tipo è chiamata \textit{Cross-Site Scripting} (XSS), questo attacco consiste nell'inserire linguaggio JavaScript dentro una pagina. Ha una sintassi tanto flessibile quanto PHP, ed una comprensione simile a Java o C. 
+
+Si potrebbero rubare cookie di sessione, per autenticarsi come un altro utente su un certo sito. Oltre a rubare cookie si potrebbero effettuare azioni a nome della vittima. 
+
+XSS può accadere in due condizioni, quando il backend riflette un input non sicuro sulla pagina, oppure se la pagina accetta un input esterno non fidato in maniera non controllata.
+
+
+Il primo tipo di attacco XSS è \textit{Reflected XSS}. Generalmente il parametro di una form di tipo GET viene stampato dentro una pagina web. 
+Un esempio semplice in PHP è il seguente:
+\begin{minted}{php}
+    <?php
+    echo 'hello ' . $_GET['name'];
+\end{minted}
+Le variabili GET sono contenute nell'URL, quindi creando un URL si possono inserire variabili specifiche per creare una porzione di codice, invocata dal server usato come tramite. Le variabili definite nell'URL vengono riflesse nella pagina stessa. 
+Si utilizza la funzione \texttt{alert} di JavaScript, è il modo migliore per valutare se il contenuto di un campo viene gestito come codice JavaScript e quindi la pagina è suscettibile a XSS. Testando su sé stessi si verifica questa condizione. 
+
+Questo attacco funziona solamente con le richieste GET, per questo sono poco usate. 
+
+
+Un altro tipo di attacco è \textit{Stored XSS}, che attacca tutti gli utenti del sito, salvando in qualche modo il codice malevolo sul sito stesso. 
+Questo è un attacco potenziale a tutti gli utenti del sito che riescono ad innescare quel codice. 
+Non serve un'interazione con l'utente, il sito è diventato malevolo, non per colpa del sito, ma di un utente malevolo. 
+
+Questi attacchi si evitano sanificando i dati. 
+I caratteri pericolosi sono le parentesi angolate, per definire i tag HTML per inserire codice JavaScript \texttt{<...>}. L'encoding HTML è molto leggibile. In PHP la funzione di escaping HTML si chiama \texttt{htmlspecialchar}. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 \clearpage
 
