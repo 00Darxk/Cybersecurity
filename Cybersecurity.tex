@@ -656,6 +656,74 @@ Il sistema non può distinguere ciò che è stato inserito dal programmatore o d
 Inserendo una join si possono restituire tutte le tabelle. Generalmente si usano funzioni apposite per effettuare l'escaping secondo la sintassi SQL. 
 Per comprendere se l'input non è sanificato, si utilizzano caratteri che l'interprete riconosce come caratteri speciali, producendo un errore. 
 
+\subsubsection{Union Based}
+
+Il costrutto \texttt{UNION} permette di effettuare attacchi più complessi, per chiedere al sito un qualsiasi valore e stamparlo a schermo, se è presente una query e la risposta è mostrata nella pagina. 
+
+In alcuni casi quando si effettua il login su una pagina, il sito saluta l'utente stampando a schermo il suo nome. Spesso viene riutilizzata la stessa query, e quindi è vulnerabile ad un attacco. 
+
+La sintassi della union è la seguente:
+\begin{minted}{sql}
+    SELECT column_1,column_2 FROM table_1
+        UNION
+    SELECT column_3,column_4 FROM table_2;
+\end{minted}
+Dove queste due tabelle non sono correlate tra di loro. Questa \texttt{UNION} prende i risultati delle due sotto-query ed unisce il risultato. 
+\'{E} importante che il numero di colonne delle due query sia lo stesso, altrimenti non sarebbe possibile unire le due risposte. Inoltre è importante considerare i tipi di dato delle colonne. 
+La parte difficile è la prima, poiché non è nota la query scritta dal programmatore, in un ambiente black box. 
+
+Per determinare il numero di colonne si possono utilizzare due approcci diversi, si può tentare iterativamente con un numero sempre maggiore di colonne, ma bisogna conoscere lo schema del database per sapere quali tabelle da aggiungere, che abbiano un certo numero di colonne. Inoltre bisogna verificare che il tipo delle colonne sia conforme. 
+
+Si può realizzare una query contenente solamente \texttt{SELECT 1}, questa restituisce una tabella contenente una sola colonna ed una sola riga contenente il valore 1. Analogamente per \texttt{SELECT 1,2}, ora con due colonne. 
+Si può testare così iterativamente fino a quando la query non ha successo per capire quali sono le colonne. 
+Nella maggior parte dei casi questo viene accettato, solamente con le date non può effettuare casting diretto. 
+
+L'altra tattica consiste nell'utilizzare \texttt{ORDER BY}, ed è più efficiente. Questo viene inserito alla fine della query per ordinare il risultato sulla base del numero della colonna specificato. Se viene inserito un numero di colonne maggiore di quelle presenti, la query non funziona. Si realizza una ricerca telescopica, per individuare il numero di colonne in un tempo $O(\log n)$. 
+
+Tuttavia raramente le tabelle superano le 50~100 colonne, quindi entrambi i metodi sono equivalenti. 
+
+Normalmente la query restituisce solo il primo risultato, e se viene inserita un'altra query tramite union questo risultato viene sovrascritto. Si può utilizzare una variante dell'attacco iniziale, mettendo in and la query inserita con una condizione falsa, in modo che non venga restituita \texttt{AND 1=0 UNION SELECT ...}. 
+
+Adesso bisogna individuare dove sono finite nella pagina vengono stampati i risultati. Questo è il primo punto in cui si può verificare che il funzionamento dell'attacco. 
+
+
+Ogni DBMS ha un suo schema speciale, in MySQL questo è \texttt{INFORMATION\_SCHEMA}, e da qui in avanti si parlerà solamente per database utilizzanti MySQL, e non necessariamente potranno funzionare su altri tipi di database. 
+
+Sulla documentazione è descritta dettagliatamente la sua struttura. In questo modo si può usare per creare attacchi union-based ed ottenere la struttura del database. 
+
+In questo schema sono presenti tre tabelle di interesse, \texttt{schemata}, contiene la lista di tutti gli schemi presenti nel database, \texttt{tables}, la lista di tabelle e \texttt{columns}, la lista delle colonne. 
+
+
+La prima query quindi richiede la \texttt{schemata}:
+\begin{minted}{sql}
+    SELECT schema_name FROM information_schema.schemata
+\end{minted}
+
+Questo accesso funziona correttamente solo se si hanno i permessi per accedere all'information schema, sicuramente li abbiamo poiché sono necessari anche al database per funzionare. 
+\begin{minted}{sql}
+    SELECT table_name FROM information_schema.tables    
+\end{minted}
+Esiste una funzione \texttt{DATABASE()} che restituisce lo schema corrente. 
+A volte è possibile accedere a database di altri siti offerti dalla stessa organizzazione, poiché è sotto licenze molto costose. 
+
+
+Per conoscere i nomi delle colonne si accede a \texttt{columns}, e si possono cercare le colonne di una specifica tabella:
+\begin{minted}{sql}
+    SELECT column_name FROM information_schema.columns WHERE
+    table_name = 'sometable'    
+\end{minted}
+Oppure dell'intero schema:
+\begin{minted}{sql}
+    SELECT table_name,column_name FROM
+    information_schema.columns WHERE table_schema = DATABASE()    
+\end{minted}
+
+Questa query stamperà un numero molto elevato di righe, ma normalmente si ha un numero basso di righe stampate. 
+Si usano istruzioni SQL per unire tutti i risultati in un'unica cella, per leggere tutte le informazioni, in MySQL questo è realizzato dalla funzione \texttt{group\_concat()}. 
+
+Avendo le tabelle e le colonne, si può scegliere cosa da estrarre dal database, generalmente gli username e le password. 
+
+
 \clearpage
 
 \section{Buffer Overflow}
