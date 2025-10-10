@@ -17,6 +17,12 @@ La porzione di codice dentro ```create_function``` importante per questo eserciz
 $declaration = sprintf('function &%s(%s) {%s}',$functionName,$args,$body);
 eval($declaration);
 ```
+
+Inserendo una parentesi graffa ```};```, allora viene chiusa la definizione della funzione. Tutto ciò che viene scritto dopo questa parentesi graffa viene eseguito dalla chiamata ad ```eval```. Questo va seguito da un commento ```//``` o ```#``` per eliminare la parentesi graffa finale inserita nella ```sprintf```. Inserendo ```}; print 'hello world';//```, quando viene creata la funzione, viene eseguito questa porzione di codice e stampata a schermo la stringa ```hello world```:
+```php
+eval('function &...(...) {};print 'hello world';//}');
+```
+
 Si può indicizzare un'array usando parentesi graffe e non quadre, nella blacklist. 
 Per cui inserendo il seguente ```};print $strings{4};//```, è possibile indicizzare e stampare un qualsiasi elemento degli array definiti:
 ```php
