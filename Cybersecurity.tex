@@ -885,4 +885,58 @@ Quando un'applicazione deve gestire una grande quantità di dati invoca molto fr
 
 Nello stack sono presenti le librerie utilizzate dal programma, in formato \texttt{.so} linkate a tempo di compilazione. 
 
+
+%% !! fixing stuff
+% sito dell'anno scorso con script (asm) e slide su buffer overflow
+
+% netcat si può attaccare ad una socket come client, listener, o come server. si può attaccare allo stdin o stdout di un web server. 
+% telnet parla il protocollo telnet e potrebbero essere interpretate ...
+% netcat non parla alcun protocollo, invia tutto quello che viene scritto sulla tastiere sulla sessione, e scrive tutto quello che riceve in stdout 
+% mettendo una shell in attesa, attaccando un processo a netcat, quando ci si connette, viene avviata la shell. questo rappresenta una semplice backdoor
+
+A seconda di come si configurano i parametri di \texttt{mmap} il risultato è diverso. Può creare zone di memoria che non hanno controparti sul disco. 
+Se un processo cerca di leggere su di una pagina su cui non ha ancora scritto può leggere informazioni scritte da processi precedenti, e questo è un problema importante di sicurezza. Per alcune applicazioni è richiesto che per allocare una pagina è necessario pulire la zona di memoria da tutto ciò che è stato scritto precedentemente. 
+
+Quando parte un processo, il sistema operativo avvia un linker dinamico, su linux chiamato \texttt{ld.so}. Questo conosce tutti i parametri sulla riga di comando e si trova in user space già dentro al processo, prende il primo parametro e vedendo che è un eseguibile lo cerca sul disco e molto probabilmente è lui che lo cerca nel path. Dopo averlo trovato lo mappa in memoria, se l'eseguibile richiede delle librerie dinamiche o \textit{shared object}, le mappa in memoria, con \texttt{mmap} si può condividere memoria in lettura tra vari processi. In seguito alloca lo stack e l'heap, e comincia ad eseguire l'eseguibile. Si effettua un page fault poiché ancora non è stato caricato codice, e viene caricata la prima porzione del codice e si avvia il processo. 
+
+Si possono caricare ulteriori librerie con \texttt{syscall}, quando queste non sono note a livello di compilazione, tra le principali che si vedrà c'è \texttt{pan}. 
+
+
+
+Ciascuno stack frame viene creato quando si chiama una funzione e viene deallocato quando si termina l'esecuzione. 
+Uno stack frame contiene i parametri attuali della funzione, gli indirizzi di ritorno e le variabili locali, questi possono essere usati come buffer. 
+
+Se si prova a scrivere su di un buffer, oltre la sua capacità massima si sovrascrivono certe porzioni di memoria. Conoscendo la struttura dello stack frame è possibile determinare cosa si sovrascrive per effettuare un attacco. 
+L'ordine di questi elementi è uguale per ogni linguaggio imperativo, si trovano in questo ordine poiché quando si effettua un return, tutto ciò che è stato allocato dopo viene deallocato, quindi tutte le variabili locali, quindi la variabile per il valore di ritorno deve essere allocato prima di questo return pointer. 
+L'ordine delle variabili locali è invece scelto dal compilatore. Ogni funzione chiamata ha il suo stack frame. 
+
+Il compilatore non conosce che \texttt{main} è la funzione che parte per prima, semplicemente un altro programma viene linkato contenente l'entry point, e quindi indica al programma di partire da \texttt{main}, ed inizializza l'heap. 
+
+
+Questo attacco inietta del codice macchina arbitraria all'interno della memoria. 
+O nel buffer o in zone limitrofe. Per cambiare il flusso di esecuzione bisogna sovrascrivere il return pointer contenuto nello stack. I buffer per convenzione si riempono verso l'alto, mentre lo stack si riempie verso il basso. Quindi andando oltre il limite del buffer si possono sovrascrivere elementi precedenti al buffer nello stack. 
+
+Per verificare se un programma è vulnerabile è sufficiente inserire un numero arbitrario di carattere in input, e controllare se il processo termina l'esecuzione. 
+Questo può avvenire per due motivi. Se il buffer sovrascrivendo verso l'alto, cambia il return pointer, al termine di questa funzione in base a cosa viene scritto ci sono due alternative. Se questa stringa è abbastanza lunga da uscire fuori dallo stack, il processo viene terminato. C'è una zona di memoria alla fine della memoria allocata per un processo che avverte il kernel in caso sia acceduta, per avvertire il kernel di terminare il processo. Altrimenti se termina l'esecuzione della funzione e viene sovrascritto il return pointer, questo indirizza una zona di memoria arbitraria. Se questo indirizzo non è accessibile dal processo, viene terminato, altrimenti se è accessibile questo comincia ad eseguire il codice in questa zona di memoria. Il programma potrebbe eventualmente terminare oppure entrare in un loop infinito oppure ritorna, trovando un'istruzione di \texttt{return}, come se tutto fosse normale. 
+
+Il payload dell'attacco è un indirizzo da inserire nel return pointer. L'entry point dipende da dove è stato allocato il buffer. Quando la funzione dov'è presente il buffer ritorna al chiamante, viene eseguito il codice arbitrario all'indirizzo iniettato. 
+
+Normalmente non è noto dov'è presente il return pointer. Dopo aver risolto il problema di sovrascrivere il buffer, bisogna capire fino a dove bisogna sovrascrivere. 
+Si possono fare delle ipotesi, si potrebbe analizzare il modo in cui il compilatore alloca delle variabili locali. Normalmente il codice viene ottimizzato per il tempo non per lo spazio, quindi per essere veloci nell'accesso a memoria, si allocano le variabili in modo che siano allineate a multipli delle parole di quell'architettura. 
+Sicuramente l'indirizzo del return pointer è allineato. In alcune architetture se si prova ad accedere ad un indirizzo non allineato il programma termina invocando un errore. Questo avviene poiché in un ciclo di memoria non può leggere sezioni disallineate, queste possono essere lette solo con più cicli. 
+Se è allineato si inseriscono varie copie del finto valore di ritorno nel buffer, fino a quando non si ottiene un risultato verificabile. 
+Avendo il codice eseguibile ed un debugger, in locale è possibile ricostruire tutto lo stack frame, ma ancora non è nota la posizione in memoria assoluta. 
+
+Dopo aver individuato dove si trova il return pointer, bisogna scegliere cosa inserire. Nota la distanza relativa dall'inizio del buffer, non è noto l'indirizzo del buffer. Questo dipende anche dalle variabili di ambiente, in certe architettura, come linux, si trovano ad una certa profondità nello stack. In molti casi non è noto l'ambiente di un server, quindi non è possibile ricostruirlo completamente in locale. Inoltre anche gli argomenti passati alla riga di comando vengono allocati allo stesso modo. 
+
+
+Si possono effettuare prove automatizzate con tanti valori diversi per cercare l'entry point giusto. Ogni tentativo fallito provoca un crash del processo. Per questo si usano le istruzioni NOP, \textit{No Operation}, comandi che utilizzano un ciclo macchina senza svolgere alcun comando. 
+Questi sono utili ai processori per allinearsi con coprocessori. 
+% Si può utilizzare per poter fare meno prove 
+%% TODO this, fix idk
+%% !!
+
+
+
+
 \end{document}
