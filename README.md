@@ -15,6 +15,7 @@ Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento
 
 ## Materiale Aggiuntivo
  - Testi di riferimento: M. Bishop, "Computer Security: Art and Science", Addison-Weslesy; C. Kaufman, R. Perlman, M. Speciner, "Network Security: Private Comunication in a Public World (second edition)", Prentice Hall; C. Pfleeger, S. Pfleeger, "Sicurezza in informatica", Pearson - Prentice Hall; A. Antonopoulos, Mastering Bitcoin, 2nd Edition, O'Reilly, 2017:
+ - [Metasploit](http://www.metasploit.com), strumento open-source di sviluppo malware per ethical-hacking; 
  - [Olicyber](https://training.olicyber.it) sito di allenamento per attacchi di tipo CTF;
  - [Cyberchef](https://gchq.github.io/CyberChef/) servizio web per codificare, decodificare, comprimere ed analizzare dati;
  - [secureflag](https://secureflag.com) sistema on-line di e-learning per secure programming. Utilizzabile con le credenziali di ateneo;
