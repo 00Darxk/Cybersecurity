@@ -850,7 +850,7 @@ In certi casi ci potrebbero essere comportamenti anomali senza crash, solo se il
 Gli attacchi di tipo buffer overflow si possono distinguere in numerosi tipi, \textit{stack based}, \textit{heap based}, \textit{Return Oriented Programming} (ROP) e molti altri. 
 
 L'attacco prevede l'esecuzione di codice macchina scelto dall'attaccante, tramite un opportuno input. 
-Ci si concentra sulla variante stack based in ambiente linux. 
+Ci si concentra sulla variante stack based in ambiente Linux. 
 
 Un esempio di programma vulnerabile è la seguente:
 \begin{minted}[breaklines, breakanywhere, escapeinside=||]{c}
@@ -897,7 +897,7 @@ Nello stack sono presenti le librerie utilizzate dal programma, in formato \text
 A seconda di come si configurano i parametri di \texttt{mmap} il risultato è diverso. Può creare zone di memoria che non hanno controparti sul disco. 
 Se un processo cerca di leggere su di una pagina su cui non ha ancora scritto può leggere informazioni scritte da processi precedenti, e questo è un problema importante di sicurezza. Per alcune applicazioni è richiesto che per allocare una pagina è necessario pulire la zona di memoria da tutto ciò che è stato scritto precedentemente. 
 
-Quando parte un processo, il sistema operativo avvia un linker dinamico, su linux chiamato \texttt{ld.so}. Questo conosce tutti i parametri sulla riga di comando e si trova in user space già dentro al processo, prende il primo parametro e vedendo che è un eseguibile lo cerca sul disco e molto probabilmente è lui che lo cerca nel path. Dopo averlo trovato lo mappa in memoria, se l'eseguibile richiede delle librerie dinamiche o \textit{shared object}, le mappa in memoria, con \texttt{mmap} si può condividere memoria in lettura tra vari processi. In seguito alloca lo stack e l'heap, e comincia ad eseguire l'eseguibile. Si effettua un page fault poiché ancora non è stato caricato codice, e viene caricata la prima porzione del codice e si avvia il processo. 
+Quando parte un processo, il sistema operativo avvia un linker dinamico, su Linux chiamato \texttt{ld.so}. Questo conosce tutti i parametri sulla riga di comando e si trova in user space già dentro al processo, prende il primo parametro e vedendo che è un eseguibile lo cerca sul disco e molto probabilmente è lui che lo cerca nel path. Dopo averlo trovato lo mappa in memoria, se l'eseguibile richiede delle librerie dinamiche o \textit{shared object}, le mappa in memoria, con \texttt{mmap} si può condividere memoria in lettura tra vari processi. In seguito alloca lo stack e l'heap, e comincia ad eseguire l'eseguibile. Si effettua un page fault poiché ancora non è stato caricato codice, e viene caricata la prima porzione del codice e si avvia il processo. 
 
 Si possono caricare ulteriori librerie con \texttt{syscall}, quando queste non sono note a livello di compilazione, tra le principali che si vedrà c'è \texttt{pan}. 
 
@@ -927,16 +927,141 @@ Sicuramente l'indirizzo del return pointer è allineato. In alcune architetture 
 Se è allineato si inseriscono varie copie del finto valore di ritorno nel buffer, fino a quando non si ottiene un risultato verificabile. 
 Avendo il codice eseguibile ed un debugger, in locale è possibile ricostruire tutto lo stack frame, ma ancora non è nota la posizione in memoria assoluta. 
 
-Dopo aver individuato dove si trova il return pointer, bisogna scegliere cosa inserire. Nota la distanza relativa dall'inizio del buffer, non è noto l'indirizzo del buffer. Questo dipende anche dalle variabili di ambiente, in certe architettura, come linux, si trovano ad una certa profondità nello stack. In molti casi non è noto l'ambiente di un server, quindi non è possibile ricostruirlo completamente in locale. Inoltre anche gli argomenti passati alla riga di comando vengono allocati allo stesso modo. 
+Dopo aver individuato dove si trova il return pointer, bisogna scegliere cosa inserire. Nota la distanza relativa dall'inizio del buffer, non è noto l'indirizzo del buffer. Questo dipende anche dalle variabili di ambiente, in certe architettura, come Linux, si trovano ad una certa profondità nello stack. In molti casi non è noto l'ambiente di un server, quindi non è possibile ricostruirlo completamente in locale. Inoltre anche gli argomenti passati alla riga di comando vengono allocati allo stesso modo. 
 
 
 Si possono effettuare prove automatizzate con tanti valori diversi per cercare l'entry point giusto. Ogni tentativo fallito provoca un crash del processo. Per questo si usano le istruzioni NOP, \textit{No Operation}, comandi che utilizzano un ciclo macchina senza svolgere alcun comando. 
-Questi sono utili ai processori per allinearsi con coprocessori. 
-% Si può utilizzare per poter fare meno prove 
+Questi sono utili ai processori per allinearsi con coprocessori.
 %% TODO this, fix idk
 %% !!
 
+All'inizio della payload si inseriscono un grande numero di istruzioni NOP, per avere un range di entry point validi per eseguire la payload. 
+Inserendo questi payload si può non sapere l'indirizzo preciso da iniettare nel return pointer per eseguire il codice. Poiché avendo il numero di NOP eseguiti prima di cominciare ad eseguire il codice è irrilevante. In questo modo si può testare invece che per ogni possibile entry point, ad intervalli regolari definiti dal numero di NOP presenti. 
+Considerando $n$ il numero di NOP e $p$ il numero di prove da effettuare senza NOP, e $p'$ il numero di prove da effettuare con questa sequenza di NOP, il suo numero è dato da $p'=p(n+1)$. Questo presuppone che il layout della memoria sia noto all'attaccante e sempre uguale, altrimenti non sarebbe possibile utilizzare una sequenza ad intervalli regolari. 
+Questo è difficile quando è presente ASLR, \textit{Address Space Layout Randomization}. 
+
+Quando l'attacco non va a buon fine, nella gran parte dei casi la vittima ``muore''. Quindi è necessario un meccanismo per avviare una nuova vittima. 
 
 
+Troppi NOP tuttavia potrebbero sforare la zona di memoria valida dello stack e provocare la terminazione del processo. 
+
+Il linguaggio macchina per effettuare operazioni come cicli e condizioni ha bisogno di fare dei salti. Questo è un problema risolto dal linker dinamico o loader. Ma dal punto di vista del codice iniettato quest'operazione di jump in assembly dipende da un indirizzo assoluto come input. 
+L'unica possibilità è usare un salto di $\pm$127 byte, questi non sono disponibili in architetture intel a x86\_32/64. Effettuando un indirizzamento relativo di 0 byte, viene inserito il program counter nello stack, e da questo viene estratto ed possibile conoscere l'indirizzamento del registro base. 
+Questo permette di usare codice rilocabile. 
+Questo è facilmente realizzabile con l'opzione PIC, \textit{Position Independent Code}. 
+
+Non è onto quali eseguibili o shell sono presenti sulla macchina. 
+% metaspploit è un ambiente di sviluppo di attacchi, contenenti attacchi già fatti
+
+Un'altra possibilita è di utilizzare librerie dinamiche o statiche, aggirabili con l'uso diretto delle system call per caricarli. 
+
+In base all'architettura potrebbe essere più conveniente lavorare con le librerie o lavorare con le system call. 
+Ci sono delle piattaforme per cui le system call non sono standard. Dal punto di vista di Linux sono le più standardizzate, seguendo lo standard POSIX. È descritto cosa mettere nei vari registri per effettuare la system call. 
+
+Se non è noto quali sono le system call, come Windows, a seconda della versione vengono cambiate. Microsoft non ha creato uno standard per queste, ma offre delle funzioni di librerie che utilizzano la system call. 
+
+Quando si sta scrivendo un attacco, l'input deve essere letto completamente. Sia la sezione per saturare il buffer, la sequenza di NOP e l'effettivo codice da eseguire. Tutto questo deve essere passato attraverso una \texttt{scanf()}, questa separa i campi quando rileva certi byte corrispondenti a spazi (\texttt{0x20}), tabulatori orizzontali (\texttt{0x09}) o verticali (\texttt{0x0b}), a capo (\texttt{0x0a}), ecc. 
+La complessità è quindi scrivere un input senza utilizzare i byte di questi campi specifici. 
+Utilizzando un compilatore si crea il programma, e dal file di oggetto si controllano se sono presenti questi byte e si sostituiscono con opportune operazioni per mantenere la funzionalità del codice manualmente. 
+
+Su Linux per lanciare la system call \texttt{execve()} bisogna inserire il valore 11 (\texttt{0x0b}) nell'accumulatore. Ma questi byte corrispondono ad un tabulatore verticale, per cui si potrebbe aggirare inserendo nell'accumulatore un numero diverso, e sottrarre o sommare la differenza. 
+
+
+Può essere che quell'input viene copiato su un altro buffer che non verifica l'overflow, una di queste operazioni è \texttt{strcpy()}. Questa prende la stringa di partenza e l'indirizzo di buffer di destinazione, non prende la lunghezza. Copia la stringa fino a quando non incontra il terminatore di stringa \texttt{0x00}. I programmi in linguaggi macchina sono molto fitti di zeri, e questo può rappresentare un problema. 
+
+Dopo aver sovrascritto il return pointer, questo deve essere letto dal processore, quindi la funzione deve terminare. Nell'inserire il codice nell'overflow, si potrebbero essere state soprascritte variabili del programma, questo potrebbe provocare un crash del programma. Se tra il buffer ed il return pointer ci sono altre variabili il risultato non è determinato. Bisogna trovare dei valori per impedire la terminazione della funzione. 
+
+Questo attacco può essere scritto direttamente in linguaggio macchina, oppure utilizzando un compilatore, per esempio C, in un file oggetto, ed estraendo il linguaggio macchina da questo file. 
+
+
+La struttura è composta da un carattere qualsiasi ripetuto per saturare il buffer, l'entry point per la distanza stimata dal buffer, mantenendo valide le variabili locali. I dati nel payload da passare per l'esecuzione, la sequenza di istruzioni NOP, seguita dal payload effettivo. 
+
+La system call execve prende una stringa eseguibile, un puntatore ad array di stringhe che sono gli argomenti da passare al codice da eseguire, ed un pointer ad un array di stringhe che indica l'ambiente in cui eseguire il codice, può essere diverso dall'ambiente del processo genitore. 
+
+
+Per testare l'attacco si invia in stdin un risultato per visualizzarlo. 
+
+La \texttt{fork} crea un processo figlio, su una nuova zona di memoria, uguale alla zona di memoria precedente alla chiamata della system call. L'unica differenza è il valore di ritorno della fork, nel padre restituisce il PID del figlio, mentre nel figlio è zero. 
+Vengono riutilizzati gli stessi frame, e si utilizza la tecnica del copy on write, e solo le pagine effettivamente scritte vengono duplicate. 
+Concettualmente la memoria è divisa, ma è identica, per ottimizzare non si effettua la copia, solo delle zone di memoria in cui bisogna scrivere. 
+Questo evita la copia di gran parte della memoria. 
+
+L'\texttt{exec} non crea un processo figlio. 
+
+
+\texttt{strace} è un programma che registra tutte le chiamate a system call per un certo programma. Questo si attacca e comincia a controllare solo dopo la fork, ed il processo figlio invoca la \texttt{execve} per invocare il programma da eseguire. 
+
+
+
+Il processo originario viene trasformato eseguendo la \texttt{exec} e questo è un approccio invasivo. Può essere rilevato dagli utenti o amministratori del server. 
+Sui log del server non appare niente di anomalo. Se avviene via rete ed è noto, può essere rilevato da sistemi IDS host, mentre non rilevano cambiamenti nel filesystem. 
+Solo sistemi a livello di system call possono essere efficaci nella rilevazione. Questo approccio è adottato da certi host IDS e antivirus. 
+
+
+Per nascondere l'attacco è possibile modificare lo stack solo il minimo indispensabile, si potrebbe usare la fork e poi invocare l'exec, per mantenere intatto il processo padre. 
+Invece di aprire una socket TCP si potrebbe aprire una socket UDP, queste esistono di due tipi, stateless e stateful, è possibile fare in modo che dal punto di vista di chi manda il pacchetto non deve creare nessuna connessione e non appare su sistemi di tracciamento come \texttt{netstat}, mentre viene rilevato da sniffer che analizzano il traffico di rete. 
+
+
+Evitare i buffer overflow nella programmazione è molto difficile, cambiando linguaggio però si perde efficienza, e le librerie sicure non sono necessarie per i programmi. Il programmatore nella maggior parte dei casi non utilizza questi strumenti di prevenzione. 
+Si possono introdurre dei canarini, che  ``cantano'' quando trovano lo stack inconsistente. Inseriscono dei valori più o meno casuali nello stack per effettuare delle verifica al ritorno da ciascuna funzione. 
+Tuttavia introducono un overhead, vengono inseriti di default da gcc, e sono disattivabile. 
+
+Contromisure proattive per vulnerabilità note eseguono processi vulnerabili con utenze non privilegiate, utilizzano IDS per rilevare gli attacchi, applicano dei firewall o proxy applicativa per verificare la correttezza dei protocolli. 
+
+Per vulnerabilità note si può effettuare:
+\begin{itemize}
+    \item \textit{Patching}, per risolvere ed eliminare la vulnerabilità
+    \item \textit{Wrapping}, questo limita ciò che viene passato al software, può essere realizzato da una whitelist
+    \item Confinamento
+\end{itemize}
+
+
+Contromisure da parte dei progettisti di sistemi è la modifica del kernel per rendere l'attacco più difficile, rendere lo stack non eseguibile. 
+Un'estensione del set di istruzioni dell'architettura intel prevede la rimozione dell'esecuzione solo su regioni in cui non è necessario avere eseguibilità. 
+Quest'operazione si chiama bit NX, ed è ampiamente supportata sulla maggior parte delle architetture. 
+Sotto Windows questo si chiama DEP, \textit{Data Execution Prevention}. 
+
+
+Un'altra contromisura molto utilizzata è l'ASLR, che decide la disposizione della memoria solo quando viene invocata l'exec iniziale del processo. 
+
+Questo non viene deciso dalla fork, poiché il processo figlio è uguale al padre. Se si usa un meccanismo di pooling per sostituire un figlio con un altro identico è necessario che lo stack rimanga uguale. 
+Per server che devono servire molti client ed utilizzano pooling non si può quindi utilizzare. 
+Tuttavia questo non produce un debugging riproducibile, dal punto di vista della programmazione. 
+
+
+
+Alcuni formati rappresentano una stringa non con lo zero finale ma usando il numero di caratteri da leggere prima della stringa. Errori tipici consistono nel dichiarare la lunghezza in una variabile di tipo scorretto. Generalmente la \texttt{read}, assume una lunghezza sempre \textit{unsigned}. Se questa variabile invece viene dichiarata con segno potrebbe essere possibile leggere più byte di quanti disponibili in memoria. Può interpretare la lunghezza come un numero negativo, quindi la verifica sarà sempre vera. 
+
+%% TODO add esempio
+
+
+I sistemi moderni sono potetti da questi attacchi in molti modi. Invece di attaccare lo stacco più spesso si effettuano attacchi \textit{heap-based} o tecniche \textit{Return-Oriented Programming} (ROP). 
+
+
+Il buffer può essere allocato nell'heap allocando delle zone di memoria. 
+La tecnica sfruttata è un array a puntatori a codice che esprimono il tipo dell'oggetto, che puntano ai metodi concreti che devono essere chiamati a seconda del tipo dell'oggetto. QUesto avviene in linguaggi orientati all'oggetto. 
+Nell'heap sono presenti molti puntatori a codice più o meno diretti, ed esiste almeno un puntatore ed un puntatore di array a codice per ogni oggetto. In C++ questo avviene specificando la parola chiave \texttt{virtual}, mentre ein Java questo avviene di default, poiché il polimorfismo è sempre abilitato. 
+
+A questo punto l'attacco non parte quando la funzione termina, ma quando un metodo viene invocato. 
+
+
+Si può allocare un buffer di lunghezza limitata nell'heap, tramite una \texttt{malloc()}. Se si allocano zero byte, provocando un overflow nella variabile utilizzata per definire la lunghezza, questo restituisce un puntatore valido, ma che non alloca memoria. Per cui un qualsiasi accesso a questo puntatore provoca un segmentation fault. 
+
+
+Non necessariamente il codice deve essere iniettato, si può eseguire codice di libreria condivisa, in Windows certe librerie sono caricate ad indirizzi noti. 
+
+Ci sono un certo numero di inventari relativi a primitive utili. Il problema è permettere che questi pezzi di codice vengano eseguiti in ordine corretto. 
+Se si salta in un punto qualsiasi della librerie, eventualmente è presente un'istruzione di ritorno. Questa si prende un indirizzo sullo stack e passa a quel pezzo di codice, ma se nello stack si è modificato questa serie di punti di ritorno è possibile eseguire in sequenza una serie di funzioni note appartenenti a librerie. 
+Questo è una specie di linguaggio di programmazione. Queste primitive di programmazione vengono eseguite tutte di seguito, quando nello stack vengono iniettati dei return pointer uno dopo l'altro. 
+Questo approccio può essere dimostrato essere un linguaggio di programmazione Turing completo. 
+
+
+
+
+Qualsiasi contromisura ha delle problematiche a cascata, limitare le capacità può portare a dei problemi in casi limite. 
+Ciascun software ha un suo profilo che indica cosa e cosa non può fare, ma in certe situazioni vorrebbe eseguire operazioni vietate, per esempio \texttt{exec}, ma questo non è possibile. 
+Non sempre è possibile, è richiesta una collaborazione anche da parte dell'utente. Alcuni metodi di protezione sono troppo restrittivi. 
+
+Alcuni strumenti per realizzare questo tipo di attacchi. Lo strumento open-source \href{http://www.metasploit.com}{metasploit} è uno strumento di sviluppo malware per ethical-hacking. 
 
 \end{document}
