@@ -1126,7 +1126,110 @@ Oppure se non è possibile offrire contromisure dirette, si trasferisce il risch
 
 %% TODO 14:20:00
 
- 
+\subsection{Principi di Progetto}
+
+%% !! PRINCIPI DI PROGETTO DI POLITICHE E MECCANISMI DI SICUREZZA
+
+Nell'ambito della cybersecurity si hanno delle linee guida di progetto, non si scrive software, ma si tratta di scegliere i pezzi e configurarli. Tuttavia alle volte,si hanno necessità di creare software. 
+È buona norma che ciò che si realizza si adegui a certi principi. 
+
+
+Quando uno di questi principi viene volato, bisogna individuarlo, poiché può rappresentare un problema. 
+
+
+Il primo principio è la minimalità dei diretti. Ad un soggetto non devono essere assegnati diretti a cui non servono per eseguire i suoi compiti. 
+Inoltre, questi diretti dovrebbero essere concessi solamente per il tempo strettamente necessario. Non è ovvio quali siano i diritti minimi, c'è un problema di granularità su quali siano e su come vengano definiti. 
+
+Normalmente non vengono attribuiti su base del soggetto, ma in base al ruolo, un insieme di soggetti con gli stessi diretti. 
+
+Ciascuno dei soggetti che appartiene ad un ruolo ha certi diritti. Questo approccio si chiama \textit{Role Based Access Control} (RBAC). L'idea è che a ciascun ruolo sia effettuata un'analisi e vengano assegnati dei diritti. 
+I soggetti potrebbero passare attraverso più ruoli. 
+
+
+In Linux ci sono capability da associare ad un processo per limitare i suoi diritti. Se un processo deve inizializzare una socket server, non si può impedire di inserire una socket client. 
+Per essere più granulari sono necessari sistemi di controllo di accesso più granulari complessi, non utilizzati per motivi di semplicità. 
+
+Verrà trattato più avanti come si risolve dal punto di vista del sistema operativo. 
+
+
+
+Il principio di mediazione completa, riguarda il controllo degli accessi, e dei diritti associati ad un soggetto quando tenta di eseguire un'operazione. 
+Tutte queste operazioni devono passare attraverso questo software. 
+In UNIX in generale per design il controllo degli accessi è effettuato solo dalla system call \texttt{open}, e non dalle operazioni successive. 
+Se si modificano i permessi di un file, dopo aver già aperto un file, non viene effettuata la verifica e quindi si possono effettuare operazioni non permesse. 
+Invece su Windows non è possibile modificare i permessi di file aperti, questo è applicato per motivi di certificazione di sicurezza, bisogna avere corrispondenza tra quello che vede un amministratore a quello che è effettivamente possibile. 
+
+
+Tutto ciò che si realizza in cybersecurity deve includere dei default sicuri. Le configurazioni di default devono essere sicuri, ma non è sempre così. Un elemento di sicurezza potrebbe essere sicuro solamente se limita le funzionalità di ciò che deve proteggere. 
+Il default sicuro può rendere una funzione di sicurezza troppo difficile da gestire, anche se lascia il sistema in uno stato sicuro, non necessariamente utilizzabile. 
+
+
+Un caso particolare dei default sicuro è la password di default, è necessario avere un primo default. 
+Questo è un principio critico per gli apparati di rete e IoT. Tutte le istanze dello stesso oggetto potrebbero avere le stesse password, disponibili nella documentazione, quindi anche disponibili agli hacker. 
+
+Ci sono siti ben noti che elencano le password di default per questi dispositivi. Esiste una botnet chiamata \textit{mirai} che al rilascio di un nuovo oggetto li attacca provando queste password di default. 
+
+Un modo per risolvere questo processo è la configurazione di una password diversa per ogni dispositivo, questo rende più complessa la configurazione ed è necessario scrivere la password sul manuale specifico dell'oggetto, che ne complica il processo di realizzazione. Oppure si può richiedere una password in maniera forzosa all'utente durante l'installazione. Questo limita le possibilità di effettuare installazioni batch. 
+
+
+Un altro principio è l'isolamento, nelle configurazioni di sicurezza molte isolano certi soggetti da altri. 
+Si effettua una suddivisione in zone di sicurezza. L'effetto è limitare la condivisione di risorse o comunicazione, per impedire la propagazione di attacchi su zone diverse di un'organizzazione. 
+
+Permette di isolare gli attacchi e facilita la gestione e pianificazione della sicurezza. Se si assegna la rete a delle persone senza isolare, un qualsiasi errore di configurazione o vulnerabilità si propaga a tutti gli utenti. 
+
+Spesso limita l'utilizzo delle risorse condivise, e quindi i singoli punti di fallimento. 
+Certe risorse che sembrano condivise, soo in realtà separate tramite la virtualizzazione. 
+
+Sta nella fase di analisi del rischio capire la rottura. 
+L'isolamento può essere utilizzato per vari motivi, per proteggere dei soggetti la cui funzionalità è critica. 
+
+Si può isolare per contenere i datti di soggetti vulnerabili, per proteggere gli altri utenti. 
+Un altro tipo di isolamento riguarda la divisione di soggetti con responsabilità diverse, come l'amministrazione e le utenze normali. 
+
+
+Il principio di \textit{defense in depth} considera la distribuzione delle risorse su varie contromisure di difesa in contemporanea. 
+Potrebbe richiedere il consenso di più entità per controllare ed ottenere l'accesso. 
+
+
+%% TODO smt about semplicità
+Il principio della semplicità afferma che i meccanismi e le politiche di sicurezza devono essere il più semplici possibili. 
+
+
+
+Il principio di progetto aperto, afferma la sicurezza non deve dipendere dalla segretezza del progetto, dell'implementazione o di politiche di sicurezza. 
+Questo principio si chiama anche ``no security through obscurity''. 
+
+La sicurezza non risiede nella segretezza dei meccanismi, ma nella segretezza di password e chiavi crittografiche. 
+La sicurezza non è nella conoscenza del'algoritmo, ma in una stringa di bit che da sola non contiene alcuna informazione. 
+
+Non è detto che software open source siano più sicuri di software closed source. C'è una tendenza ad offrire il codice sorgente per poter dimostrare alcune caratteristiche del software sviluppato ed offerto da organizzazioni. 
+%% TODO smt
+Oppure c'è una storia, ovvero si tratta di un software classico, su cui ci hanno lavorato molte persone badando alla sicurezza. 
+
+Si può decidere di usare un software open source pensando sia più sicuro, ma non lo rende inerentemente più sicuro. Deve essere una strategia, potenziando ed aggiornando il software grazie al contributo dei suoi utenti. 
+
+Anche se non mostrare è tendenzialmente più facile di aggiustare. 
+
+
+C'è il problema dell'usabilità, meccanismi e politiche di sicurezza non devono aggiungere difficoltà all'accesso alle risorse da parte degli utenti. 
+Poiché queste tecnologie non forniscono valori aggiunti, solo in termini di sicurezza. 
+Strumenti poco usabili possono non venire utilizzati dagli utenti, usati male, o in modo scorretto per evitare i meccanismi di sicurezza. 
+
+L'usabilità è uno degli obiettivi più difficili, poiché l'utente tendenzialmente non capisce perché c'è bisogno di certi meccanismi. 
+
+
+
+Un altro principio consiste nel mantenere l'eterogeneità dei vendor, poiché se tutte le tecnologie utilizzate sono uguali, sono tutti vulnerabili allo stesso modo. 
+Usando tecnologie diverse, è possibile mitigare il rischio di una vulnerabilità, poiché raramente è applicabile anche sulle altre tecnologie utilizzate. 
+
+
+In generale un progetto è un compromesso tra vari principi e requisiti, vincoli tecnologici, finanziari o normativi. 
+
+
+Alcuni di questi principi si aiutano a vicenda, mentre altri sono antagonisti tra di loro. 
+Questi principi sono molto importanti e molto noti. 
+%% !! ALL'ESAME CHIEDE INTERAZIONI (anche non in slide)
+
 
 
 
