@@ -1230,7 +1230,116 @@ Alcuni di questi principi si aiutano a vicenda, mentre altri sono antagonisti tr
 Questi principi sono molto importanti e molto noti. 
 %% !! ALL'ESAME CHIEDE INTERAZIONI (anche non in slide)
 
+\clearpage
+
+\section{System Security}
+
+\subsection{Unix/Linux: Access Control}
 
 
+I processi accedono alle risorse tramite il Kernel, questo esegue il controllo di accesso, la verifica che l'operazione richiesta di un certo processo tramite una syscall sia conforme alle policy che il sistema ha configurato. 
+Nel caso di Unix sono associate ad un file o a qualcosa che assomiglia ad un file. 
+
+Ciascun processo è associato al soggetto fisico tramite qualcosa che viene comunemente identificato come credenziali, da non confondere con username e password. 
+Questo etichetta un processo come appartenente ad un utente, ed altre informazioni. 
+
+In Unix ogni processo è associato ad un UID, \textit{User ID}, dell'utente che ha avviato il processo. Questo è un numero a differenza di username comuni che rappresentano nomi. 
+
+Un altro ID chiamato \textit{Effective UID}, EUID; si usa per il controllo dell'accesso. 
+Si utilizzano anche GID, \textit{Group ID}, per il gruppo di appartenenza dell'utente, analogamente esiste un EGID, \textit{Effective GID}, usato nell'access control. 
+
+
+Le problematiche di sicurezza non sono relative ad utenti che devono interagire tra di loro in un contesto multi-utente, ma in contesti di server, dove non ci sono utenti fisici, è presente solamente il sistema di controllo di accesso di default. 
+
+Oltre a questi esistono una lista di gruppi supplementari, poiché uno non è sufficiente, per aumentare un minimo la flessibilità di questo sistema. 
+
+Per quasi tutti i processi l'UID e l'EUID sono uguali al GID e EGID, quindi non è una distinzione necessaria. 
+In certi casi molto importanti dal punti di vista della sicurezza, questo è molto importante. In questi contesti l'attaccante potrebbe sfruttare configurazioni sbagliate ed effettuare privilege escalation. 
+
+
+Ci sono due tipi di processi, privilegiati e non. I primi hanno i diritti di root, anche se sono stati lanciati potenzialmente da un utente normale, con EUID pari a zero. Mentre i secondi hanno un EUID diverso da zero, e sono ammesse solo alcune operazioni del kernel, in termini di syscall. 
+
+La CPU realizza un suo confinamento in base a questioni di sistema, e rimane anche in processi privilegiati. 
+
+Si focalizza sul filesystem, poiché in Unix tutto è un file. Questo modello di filesystem viene mappato su uno stesso modello. 
+
+%% TODO add img modello filesystem unix 
+
+Un file è una sequenza di byte, contenuta in una struttura dati chiamata \texttt{inode}, contenente metadati, in questa struttura tuttavia non è presente il nome del file. 
+Sono contenuti i permessi, il tempo di accesso e di modifica, quando è stato cambiato il contenuto del nodo. In seguito i blocchi in cui il contenuto del file o directory è memorizzato. 
+
+Il comando chiamato \texttt{stat} è l'unico modo per sapere il numero dell'\texttt{inode} relativo ad un file, questa chiama una syscall per accedere al file. Supponendo che una macchina è stata compromessa, per ripristinare l'operatività si può riformattare, ma così si perdono le prove ed informazioni presenti. 
+Effettuando una copia bit a bit dei dischi, copiando anche i settori che non sono utilizzati. 
+I filesystem più efficienti indicizzano le directory, poiché l'\texttt{inode} corrispondente avere problemi nel memorizzare tutti i file presenti. Soprattutto i filesystem di NAS, ed anche NFTS. 
+In Unix sono coppie composte dal numero dell'\texttt{inode} ed il nome del file. Non vieta di avere più di un nome per lo stesso \texttt{inode}. Questo si può fare facilmente con la syscall \texttt{link}, da comando \texttt{ln}. 
+Per visualizzare queste informazioni si può usare il comando \texttt{ls} con la flag \texttt{-a}, oppure \texttt{ll}. 
+
+Ciascun \texttt{inode} con un meccanismo di tipo \textit{reference counting} il numero di \texttt{inode} relativi, per una directory. Gli \textit{hardlink} possono puntare ad un \texttt{inode} solamente all'interno di un filesystem, mentre i \textit{softlink} sono in grado di rimanere ``appesi''. 
+
+
+
+Creare e cancellare file, hardlink, è possibile in una directory in accordo con i permessi configurati nella directory. 
+
+Quando si specifica un pathname, bisogna avere un permesso su tutto il percorso, se invece è possibile raggiungere una directory con uno di questi hardlink, un utente malevolo può aprire e leggere questi file, scrivere o sovrascrivere sul file. 
+Si possono cambiare i permessi dei propri file o directory. Però non esistono solo file, altri oggetti di rete come socket, tcp, udp e unix, essenzialmente delle fifo. Poiché ICMP non è supportato dal kernel, dei ping non possono essere eseguiti da un utente normale, poiché richiede la creazione di una nuova socket. 
+Per rimuovere un \texttt{inode}, bisogna rimuovere tutti gli hardlink che lo puntano. 
+
+
+Per i processi i ci sono permessi per terminare i processi con \texttt{kill}, queste azioni sono vincolate dai permessi e da vincoli di moduli di sicurezza di Unix. Con \texttt{ptrace} si può accedere al contenuto di un processo, quindi anche alla storia dell'utente. 
+
+
+
+Un processo privilegiato non ha limitazioni su cosa può eseguire, cambiare permessi e proprietari di tutti i file. 
+
+Non si può pensare che si va più lento con tanto traffico sulla rete, quindi c'è un blocco hardware. Il kernel non riceve interrupt per tutti i pacchetti, quindi non può sniffare tutto ciò che passa per la rete. Bisogna mettere l'interfaccia di rete in modalità promiscua, che inibisce questo meccanismo di filtraggio per generare interrupt per tutti i pacchetti. 
+La presenza di macchine in modalità promiscua sulla rete potrebbe essere un problema, generando più interrupt. 
+% come capire se una macchina è in modalità promiscua da ping o cose varie
+
+Si possono effettuare tutte le operazioni sui processi, inviare un qualsiasi segnale ad un processo, modificare il uso livello di proprietà, e cambiare le credenziali. 
+
+% Si possono montare altri filesystem
+
+I permessi per un \texttt{inode}, si settano con \texttt{read}, \texttt{write} e \texttt{execute}, e per i permessi sulla directory, dove l'esecuzione viene sostituita da \texttt{search}. Queste triplette sono associate a user, group ed altri, fanno riferimento la prima all'utente del file, il gruppo proprietario. 
+
+C'è un'altra tripletta che normalmente non si vede, anche poiché vale zero. 
+Questi permessi si cambiano usando il comando \texttt{chmod}. Queste triplette si esprimono con numeri ottali, poiché ciascuna tripletta è un byte. 
+Questo comando può accendere, spegnere, o accendere selettivamente, \texttt{+}, \texttt{-}, \texttt{=}, i permessi di un utente o gruppo rispetto ad un certo hardlink. 
+\begin{minted}{bash}
+    chmod {chi} {+/-/=} {flag-permessi} {hardlink}    
+\end{minted}
+
+Tutte le syscall specificano i loro oggetti tramite un pathname, ciascun pezzo del pathname ha associato dei permessi, in realtà li ha l'\texttt{inode} corrispondente, questi sono input all'access control. Di tali permessi l'algoritmo usa solo una tripletta che va selezionata, tutte le operazioni richiedono un permesso \texttt{search} (x) su tutte le directory nominate, compresa la directory corrente. In più ci sono dei permessi specifici in base alla syscall. 
+
+
+L'algoritmo per access control, ha come input l'EUID e EGID ed i gruppi supplementari, ed i UID e GID della risorsa, con la sua tripletta di permessi. 
+Se l'UID e EUID sono uguali si usa solo la tripletta user, altrimenti se GID è uguale ad EGID o un gruppo supplementare, si usa la tripletta group. Altrimenti si usa solo la tripletta others. 
+
+
+Per creare un file bisogna avere permessi di scrittura (w), per leggere (r), per scrivere (w), per eseguire (x), per creare link o unlink (w) sulla directory di destinazione o corrente. 
+Per cambiare i permessi o il possesso di un file bisogna avere l'UID uguale all'UID dell'\texttt{inode}. 
+
+Si potrebbe accedere ad un file, mettendolo su una directory, conoscendo il suo hardlink, senza avere il diretto di lettura su quella directory, mantenendo il permesso di esecuzione su quel file, si può eseguire un \texttt{cat}. Non potendo leggere la directory non vuol dire che non si possono leggere i file nella directory. Questo è diverso rispetto a Windows. 
+Siccome l'access control dipende dal path che si effettua per accedere al file, se si hanno i diritti search su tutto il cammino, si potrebbero avere permessi usando path relativi, invece di path assoluti. 
+
+Un processo può accedere ad un file quando ha tutti i permessi dalla sua directory corrente, oppure da root. 
+Se un utente può accedere o meno ad un file, dipende dallo stato dei processi dell'utente, ovvero dai loro permessi. 
+Questi sono casi limite che potrebbero creare problemi di sicurezza in certi contesti specifici. 
+
+
+Questi processi non richiedono permessi ulteriori. 
+POiché questi strumenti hanno espressività limitata, si utilizzano altri strumenti come SELinux o AppAromor, oppure si utilizza il sistema di delega, per effettuare l'accesso tramite un altro processo che effettua un controllo ad hoc, e granulale quanto è necessario. Questo processo è critico, non ha la minimalità dei diritti, ma è stato realizzato con nei sensi della sicurezza, quindi vengono curati. 
+Sotto Windows certe azioni non si possono effettuare direttamente tramite syscall,ma chiedendo al processo e questo processo fa le sue verifiche. Sotto Unix si utilizzano due tecniche \texttt{sudo} e \texttt{su}, più sotto il punto di vista di comandi che di processo. Questo processo ha un eseguibile con SUID o SGID bit configurato. 
+La quarta tripletta dei permessi di un hardlink sono Set UID (su), Set GID (sg), Sticky (st). 
+
+Molti comandi hanno bisogno dei diritti di root per funzionare correttamente, ma utenti senza questi permessi speciali devono comunque poterli eseguire. Questi comandi hanno il bit ``set user id'' settato. Un eseguibile con tale bit settato viene eseguito con EUID pari al proprietario del file, indipendentemente da chi ne ha richiesto l'esecuzione. Questo può rappresentare una vulnerabilità se è presenta un bug in questo processo, potendo inserire comandi o codice che viene eseguito come root. 
+Quando il processo di controllo del kernel non permette certe funzionalità, si usano questi bit. 
+
+Quando si realizza hardening, bisogna cercare nel filesystem un file con una flag s settata dove non dovrebbe. Si può cercare con il comando \texttt{find} per cercare nel filesystem dei file con certi permessi, per verificare non siano accessibili ad utenti malevoli. 
+
+Senza modificare il kernel si può creare un controllo di accesso, ma essendo un controllo di accesso si deve programmare con i criteri di sicurezza. 
+Il problema è la necessità della delega, quando c'è un delegato c'è sempre un potenziale rischio, indipendentemente dal metodo. 
+Per cui è più facile trovare un bug in un server privilegiato. 
+
+Si può realizzare anche per i gruppi, comportandosi in maniera analoga, su gruppi come \texttt{tty} o \texttt{crontab}, appartengono a root, ma possono essere eseguiti da utenti o un gruppo proprietario di certi file. 
 
 \end{document}
