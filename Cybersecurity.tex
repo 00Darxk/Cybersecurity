@@ -1342,4 +1342,138 @@ Per cui è più facile trovare un bug in un server privilegiato.
 
 Si può realizzare anche per i gruppi, comportandosi in maniera analoga, su gruppi come \texttt{tty} o \texttt{crontab}, appartengono a root, ma possono essere eseguiti da utenti o un gruppo proprietario di certi file. 
 
+\subsection{Sicurezza delle Reti}
+
+In questa sezione si parlerà di sicurezza delle reti, dopo aver precedentemente discusso le vulnerabilità. Uno degli elementi principali sono i firewall, che seguono il principio di isolamento per partizionare zone di una rete. Questi soggetti non possono comunicare e condividere risorse, solo in maniera controllata. Parlando di reti si parla di comunicazione tra vari soggetti, macchine che possono essere server o client. 
+
+Si può confinare per proteggere o contenere sistemi critici. 
+Questo confinamento da anche altri vantaggi amministrativi, per gestire meglio la rete, dividendo i vari tipi di utenti e le loro varie responsabilità
+
+La sicurezza delle reti può essere pensata in rapporto con lo stack protocollare ed alle tecnologie specifiche dei vari livelli. 
+
+I metodi crittografici si possono trovare su tutti i livelli e verranno trattati generalmente dal punto di vista ingegneristico, senza trattare i dettagli. 
+
+Si parlerà poco del livello due, per il livello tre si tratteranno IDS, \textit{Intrusion Detection System}, e soprattutto firewall al livello di trasporto e di sessione. 
+Esistono tanti tipi di firewall, \textit{Screening Router}, di confinamento che si comporta come un router, e non viene quasi mai usato, si tratteranno più nello specifico stateful firewall. 
+
+La rete ha un gran numero di minacce, poiché ogni macchina in rete in linea di principio si può connettere ad ogni altra macchina in rete, quindi il confinamento è importante. 
+L'attacco può essere diretto, a login o su server già esposti. Ci potrebbe essere l'intervento dell'utente. A livello applicativo parlando di firewall si assume che l'utente sia inesperto, e quindi sia la vulnerabilità del sistema. 
+
+Ci sono protocolli vulnerabili, by design, ed altre vulnerabilità come DoS o DDoS, poiché sono effetti collaterali di caratteristiche del protocollo. 
+
+I firewall sono apparecchiature che filtrano selettivamente il traffico di rete, vengono normalmente etichettati non solo come firewall, ma con epiteti, firewall di rete, che possono essere stateful o stateless, i firewall stateless sono router particolari configurati con regole di filtraggio, e non si trovano firewall stateless appositi. 
+Tutti i router permettono di avere access control list, per definire il traffico che può passare. 
+Oltre a questi firewall esistono firewall al livello applicativo, chiamati in vari modi, che conoscono un certo numero di protocolli applicativi e prima di far passare i dati di livello applicativo verifica certe condizioni. 
+
+Questi firewall si possono implementare a livello di hardware o software. I firewall hardware si avvale di strumenti hardware, normalmente, o FPGA, \textit{Field Programmable Gate Array}, per programmare un circuito logico in modo più veloce di un software, oppure possono essere basati su delle integrazioni specifiche a livello hardware, ASIC, \textit{Application-Specific Integrated Circuit}, che richiedono un processo di sviluppo più complesso. 
+Altrimenti possono essere realizzati a livello software, in modo più semplice, ma di efficienza minore. 
+
+
+Esistono personal firewall installati su una stessa macchina, in pratica una configurazione del kernel opportuna, solo ai livelli tre e quattro; ci sono dei firewall pensati per le grandi imprese in cui le macchine e gli applicativi le cui configurazioni vengono controllate centralmente, e sono impostati su macchine specifiche. 
+
+%% !! GUAZZABUGLIO
+
+% Si ingrano con altri strumenti di analisi dei log, SIEM 
+
+Dentro questo appliance, \textit{Unified Thread Management} (UTM), si trovano molti elementi, un firewall un \textit{Network Intrusion Detection/Prevention}, sicurezza delle email antivirus ed anti-spam, VPN tunneling, ispezione del contenuto applicativo e load balancing. 
+Tutto questo semplifica la gestione e riduce i costi. 
+
+Molte di questi sistemi non hanno bisogno di accelerazione hardware, tipicamente la gestione dei pacchetti. 
+
+Il firewall è un reference monitor di rete. I pacchetti di traffico sono caratterizzati dal valore di campo dei pacchetti, ed i loro vari segmenti. Un attaccante può sfruttare queste caratteristiche dei protocolli per realizzare tecniche di evasione. 
+
+Esprimere le policy come matrici di accesso è relativamente inefficiente. 
+Un firewall dovrebbe implementare il principio di limitazione completa, se questo non avviene per una questione di progetto o di compresso tra costi e prestazioni, oppure per errori di configurazione di uso scorretto delle risorse di rete, allora può rappresentare una vulnerabilità. 
+
+Firewall stateless si basano su regole di filtro dei pacchetti in base alla quadrupla indirizzo e porta sorgente e destinazione. 
+Spesso non vengono chiamati stateless firewall, ma screening routers, e sono dei router configurati con delle liste di accesso di controllo. La decisione viene presa solo in base al pacchetto corrente, senza mantenere alcuno stato, ignorando questioni di caching sulla tabella di routing, che non viene pensata per la sicurezza. QUando si parla di firewall si riferisce a firewall di tipo stateful. Questi si ricordano il loro stato, dovuto a connessioni. 
+
+Il concetto di connessione è molto importante per questi firewall, ha uno stato in un certo istante, per ciascun pacchetto viene associata una connessione. Può essere nuova o pregressa. 
+Alcuni pacchetti non sono associati ed associabili. Nel momento in cui arriva un pacchetto, il primo pacchetto di una connessione la crea, ed i successivi pacchetti di una connessione vengono associati a quella connessione. 
+Il concetto di connessione è diverso dal concetto di connessione nei protocolli di rete. 
+L'unica differenza è che per i protocolli di rete i due endpoint mantengono lo stato, per cui è connesso in virtù del loro stato. Lo stato server al firewall per il suo compito, indipendentemente dai due endpoint. 
+
+Si possono definire regole non solo basate sul contenuto del pacchetto, ma anche sullo stato e le caratteristiche della connessione. A seconda dello stato si può verificare la correttezza del protocollo. 
+Possono modificare il traffico, per esempio per impedire attacchi SYNflood. Potrebbe comportarsi come il NAT con FPT, modificando il canale comandi. 
+
+Una connessione ha vari significati a seconda del contesto, per i protocolli, TPC è connesso e UDP non è connesso. Dal punto di vista del sistema operativo, si mantiene uno stato per i protocolli connessi, esiste una versione connessa anche per UDP. 
+Le connessioni identificano una quadrupla o coppia, se non esiste il concetto di porta, il primo pacchetto con tale quadrupla crea la connessione. Gli altri pacchetti con la stessa quadrupla sono relativi alla connessione già creta. 
+Per un firewall ping e richieste DNS creano delle connessioni. 
+Le connessioni possono essere \texttt{ESTABLISHED} o \texttt{NEW}. 
+
+L'esistenza delle connessioni rendono possibile la realizzazione di politiche altrimenti impossibili. La gran parte dei protocolli di rete sono di tipo domanda e risposta. Esistono protocolli peer-to-peer come BPG, ma sono una rarità. 
+
+Sul primo pacchetto si prende una decisione dirimente non solo per quel pacchetto ma anche per tutti i pacchetti di questa connessione. Se si ha accettato una connessione, allora si accettata e tutti i restanti i pacchetti passano attraverso il firewall. Il secondo pacchetto pur essendo concettualmente associato alla prima connessione, ha una connessione opposta. 
+A seconda della direzione in cui la prima richiesta passa, può essere accettato o meno, la sola direzione del pacchetto non è sufficiente. 
+
+Un firewall livello tre si comporta anche da router, conoscono anche i protocolli di routing, tipicamente fanno anche NAT. % network address translation
+
+% Trasforma gli indirizzi privati in indirizzi pubblici: NAT
+%% !! CONF CANONICA:
+Questo firewall connette l'intranet all'internet, facendo da router di confinamento. Questa è la configurazione canonica del firewall, con due one, due insiemi di interfacce, una fidata ed una non fidata. 
+
+
+Quando il firewall ha più interfacce queste vengono raggruppate in una VLAN, come se fosse uno switch. 
+
+Ci sono due regole, dall'interno verso l'esterno, \textit{outbound}, tutti i pacchetti sono accettati, l'accettazione del singolo pacchetto, per permettere all'utente fidato di creare nuove connessioni, qualsiasi esse siano. Una connessione una volta accettata permette il traffico in entrata di quella connessione, mentre vieta l'entrata di pacchetti di una nuova connessione. 
+Questa è la configurazione di default di un firewall, e rappresenta un default sicuro, e può funzionare automaticamente. 
+
+Non è detto sia così configurabile in modo che questa configurazione sia cambiata. 
+
+
+Un altro atteggiamento tipico è quello di un'intranet, con un NAT ed un firewall ed una DMZ, \textit{Demilitarized Zone}, una rete perimetrale che contiene servizi, diversa dall'intranet. Queste sono tre zone diverse con caratteristiche di sicurezza diverse e quindi vanno isolate. Nella DMZ sono presenti servizi accessibili dall'esterno con indirizzamento pubblico. 
+Non è più la norma creare DMZ fisiche, necessitano di apparati, disponibili in commercio con tre interfacce, non è conveniente dal punto di vista pratico, del costo e dell'efficacia di avere una DMZ fisica. Forse dal punto di vista della privacy, quindi potrebbe avere delle applicazioni, oppure per sistemi legacy. 
+Questa viene ora realizzata nei cloud. L'intranet è in parte fisica ed in parte virtuale, mentre la DMZ è virtuale così come il router di accesso. 
+
+Il comportamento di un firewall si può rappresentare come una matrice di accesso, con intranet, internet e DMZ. 
+Non si ha un caso di mediazione completa, ma è nota l'incompletezza, e tra le stesse zone il firewall non ha alcun effetto. Intranet può fare richiesta alla DMZ ed all'internet, queste passano per il firewall, così come le richieste verso la DMZ. 
+
+Queste richieste sono dei primi pacchetti, che creano le connessioni. Invece nel senso opposto ci sono soltanto le risposte, la DMZ può rispondere ad internet, ma non fare richieste ad internet. Internet può rispondere alla intranet, ma non fare richieste alla intranet. 
+In questa situazione internet potrebbe fare un attacco alla DMZ, poiché espone dei servizi pubblicamente indirizzabili. 
+%% TODO add img matrice
+Questa è una matrice simmetrica, dove ogni richiesta ha una risposta. Questa struttura è dovuta al fatto che tutti i protocolli sono di tipo domanda e risposta, capito chi può fare le richieste il resto è chiaro. Quindi il firewall si occupa soltanto delle richieste. 
+Questo tipo di policy è un prototipo di policy molto comune e facile da implementare su firewall stateful. È sufficiente accettare tutti i pacchetti relativi a connessioni \texttt{ESTABLISHED}, mentre sulle connessioni \texttt{NEW} si utilizzano vincoli e policy specifiche. 
+
+
+Possibili varianti comprendo il blocco dell'accesso ad internet da parte dell'intranet. Internet è una fonte di input non fidato, per cui sono necessarie contromisure aggiuntive per gestire questi oggetti. 
+
+La DMZ potrebbe dover accedere ad internet, per vari motivi, connettendosi a servizi di altri fornitori, per l'autenticazione di tipo \textit{single-sign-on} o per il logging. 
+La configurazione dei firewall potrebbe essere molto complessa, in base ai rischi, servizi, ecc. 
+Quindi è possibile fare errori, inoltre non ci si può fidare della risoluzione DNS, per utilizzare server DNS o servizi. Il DNS potrebbe non essere fidato ed è inefficiente. 
+Non si usa il DNS ma si usano indirizzi simbolici per questi nomi, sotto Linux si può realizzare una configurazione static di IP a nome, ed il resolver può appunto risolvere senza accedere direttamente al DNS. 
+La risoluzione viene effettuata internamente, in modo da non interagire con elementi non fidati, associando staticamente i nomi agli indirizzi IP. 
+
+I firewall veri di livello appliance, hanno dei linguaggi di configurazione che permettono di realizzare queste associazioni come le definizioni di constanti. 
+Un sistema di moduli Linux chiamati \texttt{netfilter} permettono di realizzare configurazioni firewall, chiamato \texttt{iptables}, essenzialmente un comando i quali parametri permettono di aggiungere o togliere parametri e regole da \texttt{netfilter}. 
+Ad ogni regola ci ha un comando, per cui è una configurazione molto onerosa, ed è diversa da come si configurerebbe un firewall più sofisticato. 
+Esiste una nuova versione di questi comandi che sostituisce \texttt{iptables} chiamata \texttt{nftables}, che prende un linguaggio diverso, che è molto simile a quelli di un router vero. Sono due cose diverse, ma è come un controllo di accesso dei reference monitor, e quindi bisogna passarli in serie. 
+
+I firewall vengono utilizzati anche per contrastare attacchi DDoS, quelli che saturano la banda non permettono al firewall di operare, per firewall che proteggono un server o un datacenter. Siccome un firewall è dietro l0infrastruttura di rete che viene saturata l'unico approccio per proteggersi è avere un atteggiamento anycast, ed utilizzare \textit{Content Delivery Network} (CDN) per evitare questi tipi di attacchi. Questo ha un costo sia dal punto di vista della gestione che di sviluppo, per realizzare un servizio che funzione sulla CDN, distribuito. 
+
+Si può effettuare DDoS sulle risorse del server senza spoofing, su connessioni molto lente, senza aspettare il timeout, ed il server è costretto a tenere aperte le connessioni. 
+Questo è molto facile da rilevare dal firewall, rilevando il numero di sessioni aperte, contrastandolo con un atteggiamento di whitelist e blacklist. Gli IP nuovi o non censiti vengono monitorati, o solo un campione di essi, e se si comportano bene vengono inseriti in whitelist, altrimenti in blacklist. Si possono memorizzare sotto forma complessa con \textit{bloom filters}. 
+
+
+Attacchi di tipo SYNflood, sono DDoS che inviano tanti SYN con spoofing della sorgente, TPC impone di ricordarsi almeno il numero di sequenza, con una serie di IP che non possono essere contrastati da una blacklist. 
+Il firewall è pensato per fare sicurezza, se proprio deve aprire una connessione TCP, limita al minimo le risorse utilizzate, per scelte di progetto, in maniera sistematica. 
+Può realizzare un three-way-handshake in maniera molto più scalabile rispetto al server, e quindi si comporta da proxy per il server, e protegge il server fino a quando non si accorge che la connessione è valida e corretta, e parla con il server e fa un suo three-way-handshake con il server e si comporta come un passacarte. 
+Il firewall è quindi in grado di evitare che le risorse del server vengano intasate da queste connessioni mezze-aperte del firewall, progettato per scalare su questo tipo di connessioni, quindi è più efficiente. 
+
+Si può avere uno strumento che non tiene neanche lo stato, la tecnica chiamata \textit{syn cookies}, contromisura per attacchi SYNflood, con la funzione di SYN proxy, e funziona per discriminare traffico lecito da illecito. 
+La risposta del syn ack è stateless, e può scalare arbitrariamente sul numero di connessioni. 
+È implementa sotto Linux e si può implementare con:
+\begin{minted}{bash}
+    echo 1 > /proc/sus/net/ipv4/tcp_syncookies
+\end{minted}
+
+Lo stato è codificato nel numero di sequenza di TPC, scelto dal server o firewall, inviato in un syn ack, quando riceve un ack risponde solo a quelli con un ack corretto. 
+
+Non si risponde con un numero di sequenza qualsiasi, questo è codificato e non può essere generato autonomamente da un attaccante. Questo numero di sequenza è firmato da un segreto $s$, che può essere un numero casuale, ed un numero di sequenza $n$ associato a questa sessione, che non può essere tanto lungo quanto il numero di sequenza effettivo della connessione. Quindi si firma $n$ con $s$, si invia $n$ concatenato dall'hash crittografico di $n$ concatenato ad $s$, questa è una firma effettuata con chiave simmetrica, e poiché $s$ non è noto un attaccante non riesce a creare numeri di sequenza firmati. 
+In questo modo si prevengono ack malevoli, che potrebbero realizzare un attacco ack-flood. Questo $n$ potrebbe essere composto anche da altri campi disponibili nel pacchetto senza doverlo creare casualmente, lasciando più spazio per l'hash. 
+
+Questo campo ha solo 32 bit, la firma quindi è piuttosto debole, comunque un attacco di tipo brute force riesce a far passare solo una minima frazione dei pacchetti. 
+
+
+
+
 \end{document}
