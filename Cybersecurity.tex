@@ -1361,6 +1361,8 @@ L'attacco può essere diretto, a login o su server già esposti. Ci potrebbe ess
 
 Ci sono protocolli vulnerabili, by design, ed altre vulnerabilità come DoS o DDoS, poiché sono effetti collaterali di caratteristiche del protocollo. 
 
+\subsubsection{Livello di Trasporto: Firewall}
+
 I firewall sono apparecchiature che filtrano selettivamente il traffico di rete, vengono normalmente etichettati non solo come firewall, ma con epiteti, firewall di rete, che possono essere stateful o stateless, i firewall stateless sono router particolari configurati con regole di filtraggio, e non si trovano firewall stateless appositi. 
 Tutti i router permettono di avere access control list, per definire il traffico che può passare. 
 Oltre a questi firewall esistono firewall al livello applicativo, chiamati in vari modi, che conoscono un certo numero di protocolli applicativi e prima di far passare i dati di livello applicativo verifica certe condizioni. 
@@ -1472,8 +1474,135 @@ Non si risponde con un numero di sequenza qualsiasi, questo è codificato e non 
 In questo modo si prevengono ack malevoli, che potrebbero realizzare un attacco ack-flood. Questo $n$ potrebbe essere composto anche da altri campi disponibili nel pacchetto senza doverlo creare casualmente, lasciando più spazio per l'hash. 
 
 Questo campo ha solo 32 bit, la firma quindi è piuttosto debole, comunque un attacco di tipo brute force riesce a far passare solo una minima frazione dei pacchetti. 
+Non supporta una serie di opzioni negoziabili che necessiterebbero di più spazio. 
+
+Una contromisura è cambiare spesso il segreto, in questo modo un attaccante non può riutilizzare hash ottenuti precedentemente decriptando il numero di sequenza. Per ottenere questo hash ha bisogno di un messaggio non spoofato per ottenere un hash utile. 
+
+Un aspetto importante dei firewall sono le prestazioni ed affidabilità, questi effettuano filtraggio delle connessioni, e si occupano di altre operazioni. 
+Se un firewall si occupa di molti aspetti, è facile avere problemi di scalabilità, quindi diventa un collo di bottiglia ed un single point of failure, per aspetti che non possono essere realizzati in hardware. 
+
+Sulla rete il problema del single point of failure è stato risolto con i protocolli di routing, che verificano la rete sia magliata. 
+
+Per molti motivi tipicamente il firewall è uno solo, poiché si hanno problemi di condivisione dello stato, sarebbe utile averne due se fossero lontani. 
+
+% Ci potrebbero essere casi diversi, 
+
+Poiché un singolo firewall si occupa di mediazione completa, per risolvere il problema del single point of failure si possono utilizzare cluster con tutti gli elementi attivi, permettendo un bilanciamento del traffico e ridondante. 
+Bisogna essere in grado di scalare sui firewall, come se fosse uno solo in uno stesso rack, più macchine hardware diverse che compongono un unico firewall. 
+
+Questi tipi di firewall si trovano nei datacenter, poiché hanno un costo elevato. 
+Ciascun firewall in questo cluster si comporta come firewall stateful. Questi sono connessi ad uno switch, ad entrambi i lati. Viene connesso ad un router che tipicamente si occupa anche di load balancing. I due switch, interni ed esterni, connettono il firewall con il router. 
+
+Tutti questi oggetti potrebbero essere, non virtuali, ma anche schede in uno stesso rack, ma i concetti principali rimangono invariati. 
+Si ragiona supponendo siano fisici. 
 
 
+In questo modo si risolve il problema della scalabilità dei firewall, ma si introduce nuovamente il problema del single point of failure, inserendo un unico switch. 
+Inoltre, ogni firewall essendo stateful, quindi ha bisogno di comunicare con gli altri firewall per vedere lo stato delle connessioni. Questo avviene quando i load balancer inviano i pacchetti ad un firewall in modo casuale. Questo non avviene quasi mai in produzione. Questo in tutte le situazioni dove viaggiano sessioni TPC o affini. 
+
+Si ha la necessità di un collegamento tra i firewall con soluzioni proprietarie, specifiche ai singoli vendor. 
+Oltre ad una questione di velocità di condivisione dello stato, si hanno due problemi. Il primo problema è la mancata scalabilità delle connessioni. 
+Se i firewall da aggiungere devono comunicare e condividono lo stato non possono scalare, nel senso che la loro memoria rimane occupata dallo stato di tutti gli altri. Per cui non stanno scalando sullo stato delle connessioni. 
+
+Alternativamente si possono trattare i pacchetti di una stessa condivisione da uno stesso firewall, questo tipo di struttura è in grado di scalare arbitrariamente, se il router è in grado di sostenere questa strategia nelle sue decisioni di load balancing. 
+C'è sempre il problema della simmetria, se in il firewall scelto in ingesso ed in uscita è diverso, si ritorna al problema di prima. Devono fare delle scelte coordinate. 
+
+Per implementarlo si inserisce uno stato nel router per conoscere le connessioni, questo introduce un problema di scalabilità nel load balancer, avendo gli stessi problemi dei firewall. Richiede accesso di RAM \textit{at wire speed}, molto costosa. 
+
+Esiste una soluzione senza introdurre uno stato nei router, queste sono le effettive applicazioni dei load balancer. Ad entrambi i lati i loda balancer utilizzano gli stessi algoritmi di scelta e dipende dal pacchetto, potrebbe dipendere dagli indirizzi sorgente e destinazione, o anche dalle porte. Con un hash utilizzando questi parametri come seed, può essere utilizzato essendo deterministico dall'altro load balancer in maniera speculare, poiché la coppia sorgente e destinazione sono invertite. 
+Entrambi i load balancer hanno effettuato la stessa scelta completamente stateless. 
+Non si cono problemi di cache e RAM, ma bisogna utilizzare di più la CPU, ed è normale per i router e load balancer. 
+A volte non funziona, quando i protocolli coinvolgono più sessioni. 
+
+
+Trattando il problema del single point of failure, si considerando le configurazioni di tipo \textit{High Availability} (HA), per diminuire il down-time sopportato a causa di eventuali guasti. QUeste configurazioni sono tolleranti ai guasti per mezzo di elementi ridondanti. 
+Si chiama \textit{fail over}, poiché nel momento di un guasto, un altro elemento lo rimpiazza. 
+Il sistema continua a funzionare in uno stato degradato, sia in termini di prestazioni che in termini di tolleranza ai guasti. 
+
+In architetture grandi, ci potrebbe essere un addetto dedicato a sostituire componenti appena si guastano. 
+L'idea è che ci sia abbastanza tempo tra i fallimenti per poter sostituire i componenti malfunzionanti prima che avvengano ulteriori guasti che renderebbero il servizio inoperabile. 
+Appena si rompe qualcosa, potrebbe ritornare il single point of failure, quindi bisogna sostituire velocemente i componenti guasti. 
+
+Per cui in un firewall HA, si duplicano gli switch ed i router load balancer. Per questo i firewall spesso hanno quattro interfacce, per gli switch duplicati. Poiché gli switch hanno molte interfacce è possibile collegare questi switch duplicati tra di loro. 
+Si possono utilizzare anche più provider, poiché possono essere considerati anch'essi single point of failure, utilizzando link e router diversi forniti dagli ISP. 
+
+Ciascuno di questi firewall è connesso a due router da una parte e dall'altra. Poiché i firewall sono anche router, può utilizzare protocolli di routing, quindi aggrega tutto in un'area OSPF con tempi di convergenza rapidi. 
+Questo protocollo deve girare sui load balancer e sui firewall. Questo converge in tempi sulle centinaia di millisecondi. 
+Gli switch non usano OSPF, per cui se si rompe un'interfacce di uno switch, allora la controparte se ne accorge, ma siccome una delle due controparti è sempre OSPF se ne accorge. 
+Si può riconfigurare usando apparecchiature hot-swappable, anche se non lo sono poiché gli apparati sono duplicati si possono sostituire i componenti senza terminare l'intero servizio. 
+Esistono anche soluzioni di livello due, tramite spanning tree, ma sono più lente all'incirca di un secondo. 
+
+
+Architetture HA sono più complesse e costose, sotto vari punti di vista. Alcuni sono costi in conto capitale, sono investimenti che rimangono per un certo periodo di tempo, con il principio dell'ammortamento, ma come spesa esce tutta all'inizio come flusso di cassa. 
+Ciò che interessa spesso alle ditte è quante spese devono effettuare. Questi costi sono chiamati \textit{Capital Expenses}, capex. 
+Questi costi comprendo gli apparati da ottenere, il deployment più complesso ed un sistema di allerta dei guasti. 
+
+Oltre a questi si tratta di costi operativi, costanti nel tempo e non hanno un limite temporale. Si chiamano \textit{Operating Expenses}, opex. 
+Questi costi comprendono il personale, gli apparati da manutenere, e lo spazio necessario per l'infrastruttura. 
+
+Questi sono solo degli esempi, ci saranno ulteriori spese per entrambe questi contesti. 
+
+Questa si può considerare una delle possibili contromisure, contro un ipotetico rischio di pagare una penale a causa di guasti non mitigati o prevenuti. 
+
+Quando si parla di contromisure, si parla sempre di costi associati ai rischi rispetto ai costi delle contromisure. 
+
+
+Esiste un altro contesto in cui non c'è normalmente ridondanza, e potrebbe essere utile averla. QUesto è il default gateway, normalmente una LAN è servita da un router che rappresenta il default della LAN. 
+Questo router è il single point of failure, poiché se si guasta non è più possibile comunicare con l'internet. 
+È possibile avere un gateway ridondato, ma non è così semplice, poiché le macchine di default non lo supportano, anche con DHCP, le configurazioni delle macchine rimangono statiche, fin quando non scade la configurazione fornita dal router. Le macchine vedono un solo default gateway alla volta. La soluzione popolare è usare un fail-over da accendere quando si guasta il router di default. 
+Un'altra soluzione molto invasiva consiste nell'utilizzare ogni macchine nel protocollo di routing. Normalmente non avviene poiché è uno spreco installare RIP o OSPF su macchine dedicate ad operazioni completamente diverse. 
+Esistono protocolli per applicare ridondanza senza queste operazioni invasive. Questo si chiama \textit{Virtual Routing Redundancy Protocol}, (VRRP), definito in RFC 5798. 
+Si suppone che il router sia in un cluster di router, che si basa su una feature, non un bug, di ARP. Le macchine quando ricevono una ARP reply la accettano sempre, anche se non hanno effettuato la richiesta. 
+L'idea è di usare un indirizzo IP per un router virtuale formato da almeno due router fisici. 
+Solo uno dei due risponde alla ARP request della macchina, quindi si ha un router master. 
+Il master manda un heartbeat periodico agli altri router, per informarli che è ancora in funzione. Gli altri sanno quindi che è vivo e rimangono slave. 
+Quando non ricevono più questi messaggi, allora il master non è più in funzione, e quindi ci sta un'elezione per scegliere un nuovo master, coordinandosi tra di loro. Il protocollo è identico a quello del route bridge. Ciascun router ha un suo identificatore univoco che viene inserito nel messaggio inviato a tutti gli altri router, quando un altro router riceve un messaggio con un ID maggiore, o minore in base all'implementazione, diventa slave, convergendo fino a quando non rimane un unico master. 
+Questo master ha un MAC address diverso, per cui tutta la LAN continua a mandare i pacchetti destinati al gateway all'indirizzo del vecchio master, per cui il nuovo master invia una nuova ARP reply, per aggiornare il default gateway nella LAN. 
+
+\subsubsection{Livello Applicativo: Proxy}
+
+A livello applicativo si usa il concetto di proxy, utilizzate spesso per la sicurezza. Normalmente sono intermediari tra un server ed un client. Normalmente si usano per rilevare comportamenti insicuri degli utenti, per proteggere il client o il server. 
+
+Normalmente ci sono due sessioni di trasporto, ed il proxy vede i messaggi a livello applicativo, e nella situazione più ovvia si comporta come passacarte, situazioni standard dei \textit{Circuit Level Proxies} (SOCKS), proxy generico indipendente dal protocollo applicativo, utile per forzare un'autenticazione a livello TCP o UDP, disponibile in certi browser. 
+Non necessariamente guarda ciò che è interno alla sessione, ma raccorda due sessioni. 
+Potrebbe effettuare autenticazioni o intrusion detection. 
+
+Il proxy potrebbe conoscere il protocollo stesso e guardare il traffico HTTP e scansionare ciò che passa per verificare la presenza di virus. Per proxy più complessi. 
+
+I proxy potrebbero essere configurati a piacere. 
+
+
+Il concetto di proxy è naturale per certi protocolli, a volte si usa per chiamare in maniera diversa qualcosa già presente nel protocollo. Cambia il modo in cui si trattano i dati. 
+Il ciclo dil lavoro di un proxy viene deciso dal proxy stesso, si può comportare come uno store \& forward a livello HTTP. 
+
+%% !! WEB PROXY
+Un web proxy ha l'obiettivo di autenticare o controllare l'accesso al servizio, oppure verificare la presenza di codice malevolo. 
+
+Il primo proxy n ella storia del web faceva caching, chiamato \texttt{squid}, per aumentarne le prestazioni. 
+Altri proxy hanno la possibilità di modificare il contenuto, applicando censure o riformattando la UI. 
+% I reverse proxy 
+CI potrebbero essere proxy che si occupano di load balancing, caching del contenuto statico o autenticazione. 
+Tra i reverse proxy più famosi si ha \texttt{nginx} e \texttt{treafik}, il web proxy adattato al mondo del cloud, pensato per interagire con ambienti virtuali, come Kubernetes, Docker, ecc. 
+
+
+Un altro oggetto abbastanza diffuso è un web proxy trasparente, in situazioni dove si vuole un proxy, ma non si vuole far configurare a tutti gli utenti il proxy. È possibile configurare un router insieme ad un proxy, in modo che se arriva una connessione HTTP viene inviata in maniera statica al proxy, che sa che deve rispondere come se fosse un server, non come se fosse un proxy. 
+
+Per i web proxy, il protocollo HTTP prevede il metodo \texttt{CONNECT}, interpretato dai proxy come un comando per lasciar passare connessioni arbitrarie, quindi comportandosi come un SOCKS. Server per far passare HTTPS attraverso il proxy, facendo passare i bit, cifrati, senza guardare nulla. Si potrebbe lasciare passare qualsiasi cosa attraverso il proxy. 
+Potenzialmente su di un proxy HTTP, si può usare SSH, configurando i client per chiedere al proxy di aprire una connessione che lui non guarda attraverso questo metodo. 
+Disabilitando questo metodo, si perde l'usabilità di HTTPS. 
+
+
+Se il proxy è importante, non si può non controllare il contenuto del traffico, per cui il proxy è un MITM autorizzato. 
+% byod
+In organizzazioni dove tutte le macchine appartengono all'organizzazione, è necessario controllare a livello applicativo ciò che è presente sulla macchina. È installato anche un certificato dell'organizzazione. 
+Per riconoscere un certo web server, quello ha ottenuto un certificato da una certification authority, ed il browser deve conoscere questa autorità per accettare la certificazione. 
+L'organizzazione si comporta come certification authority, ed in ogni macchina dell'organizzazione è presente un root certificate, in modo che tutti i browser riconoscano quel tipo di certificato installato, chiave privata, dentro al proxy. 
+L'organizzazione ammette che il proxy si comporti da MITM su tutte le connessioni HTTPS. 
+In questo modo il confine viene presidiato anche se passa HTTPS, controllando il contenuto a livello applicativo e supportando SSL/TLS. 
+
+%% !! DIGRESSIONE A CASO
+Da un po' di tempo si comincia a parlare di zero-trust, un approccio alla sicurezza che rigetta l'idea di zone fidate e non fidate. Secondo questo approccio nessuno si fida di nessuno, con tutta una serie di problematiche. 
+Per cui sono necessarie molte più contromisure, per gestire il traffico considerato tutto non fidato. 
 
 
 \end{document}
