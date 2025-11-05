@@ -1604,5 +1604,96 @@ In questo modo il confine viene presidiato anche se passa HTTPS, controllando il
 Da un po' di tempo si comincia a parlare di zero-trust, un approccio alla sicurezza che rigetta l'idea di zone fidate e non fidate. Secondo questo approccio nessuno si fida di nessuno, con tutta una serie di problematiche. 
 Per cui sono necessarie molte più contromisure, per gestire il traffico considerato tutto non fidato. 
 
+\subsubsection{Sicurezza del Mezzo Trasmissivo}
+
+Per il mezzo trasmissivo i casi sono tre, cavi in rame o in fibra, o onde elettromagnetiche. Qualcuno può rompere il mezzo, come tagliare il filo, questo non ha contromisure complesse, c'è la possibilità non comune di \textit{wiretapping}, ovvero la capacità di intercettare il traffico in modalità fisica. Sia sui cavi in rame sia in modalità fisica. 
+Per effettuare wiretapping su cavi in ame non è necessario tagliare il cavo, mentre su fibra è possibile solamente tagliando fisicamente il cavo ed inserendo strumenti esterni. Questa è una delle differenze, inoltre i cavi in rame producono emissioni elettromagnetiche, rilevabili da apparecchiature apposite, quindi non è necessario entrare in contatto diretto con il cavo, ma sono necessarie apparecchiature apposite, da certa sensibilità. 
+Esiste uno standard \textit{tempest} per evitare questo tipo di manomissioni. 
+
+Esistono delle schede, interfacce di rete, sia in rame sia per la fibra che permettono il rilevamento del wiretapping, misurando vari parametri della comunicazione controllando se qualcuno la sta perturbando. Queste due schede devono essere accoppiate da una parte e dall'altra. 
+Questi possono essere realizzati con metodi quantistici. 
+
+Dal punto di vista del mondo wireless le circostanze sono più complesse. Si ha un'area di copertura, non definita in modo rigido, già questo potrebbe essere un problema. 
+Questa cambia a seconda della sensibilità della stazione ricevente, con apparecchiature opportune si può ricevere segnali anche lontani, è facile avere utenti ``parassiti''. Questo non è possibile nelle connessioni via cavo. 
+
+Inoltre è possibile realizzare DoS elettromagnetico, chiamato \textit{jamming}, anche con tecniche robuste di comunicazione, l'unica differenza è il costo del jamming. Per cui non è adatto a sistemi com disponibilità critica. 
+Codici a correzione di errore introducono una grande ridondanza, ma tutta questa ridondanza limita la banda possibile su questo mezzo, quindi per situazioni critiche dove è necessario resistere a jamming la banda è nettamente ridotta. 
+
+Qualsiasi contromisura deve essere realizzata nei livelli superiori. 
+
+Gli switch sono vulnerabili, se si ha accesso alla rete, ad attacchi di tipo spoofing o flooding, ecc. Per difendersi da questi attacchi, lo switch potrebbe rilevare e contrastare attacchi basati sul MAC address spoofing, sapendo dove appare l'indirizzo MAC. 
+
+Il più banale è il MAC address lock, che limita il numero di indirizzi su di una porta. Un'altra possibilità è il captive portal, questo permette di inviare solo DHCP e DNS al primo accesso, comportandosi da web server e tramite HTTP richiede username e password. Questo funziona bene quando ci sta una sola macchina attaccata alla porta. Può aprire il traffico su una porta oppure un'altra, ma è comunque una protezione blanda, non c'è modo di autenticare il traffico a livello due. 
+
+Il vantaggio di questo meccanismo è di poter profilare il traffico in base all'utente, in maniera più o meno sofisticata. Il captive portal non funziona con strumenti dove non è presente l'intervento umano. Esiste un protocollo chiamato 802.1X che funziona sia su cavo che su Wi-Fi. È un sostituto di captive portal, configurabile. 
+
+Il Wi-Fi prevede la crittografia a vari livelli, ed autenticazione tramite captive portal. 
+
+\subsection{NIDS}
+
+\subsubsection{Rilevazione Automatica di Anomalie}
+
+Per problema di indica un attacco, una configurazione errata, pacchetti inattesi, in cui esiste una normalita che non è detto sia chiaramente definita, per una serie di motivi, ma sarebbe utile definirla. 
+
+Sono particolarmente utili in sistemi industriali ed applicazioni militari. 
+
+
+Si possono applicare sulla gestione dei log, \textit{Network Intrusion Detection System} (NIDS), \textit{Host Intrusion Detection System} (HIDS), \textit{Intrusion Prevention System}, ed antivirus. 
+Questi sono tutti legati da una stessa problematica. La rilevazione automatica di un problema prevede di vagliare una grande quantità di dati. O la mole o la velocità necessaria è così grande che l'intervento umano è impossibile, deve essere automatico. 
+Inoltre, in questa mole di dati bisogna riconoscere le parti problematiche, questo è difficile da automatizzare, bisognerebbe avere un software in grado di realizzare questo riconoscimento in modo deterministico, inoltre servirebbe una definizione formale della problematica che individua. 
+
+La definizione è soggettiva, dipende da opinione di diversi soggetti con interessi diversi, può essere variabile nel tempo, per nuove esigenze o cambiamenti dell'apparecchiatura, oppure potenzialmente ambigua, per la presenza di una mancata definizione formale oppure incompleta, sempre se esiste. 
+
+
+Questo da luogo ad un problema fondamentale in quest'ambito, il problema di distinguere tra falsi positivi e negativi. Nel caso dei falsi positivi il sistema genera alert, log, allarmi per problemi che non esistono, possono essere misurati in percentuale rispetto al totale degli allarmi forniti. 
+Per i falsi negativi il sistema non rileva problemi che dovrebbe rilevare. Questi sono molto difficili da misurare, poiché bisognerebbe conoscere tutti i problemi da rilevare, se fossero già rilevati non servirebbero questi sistemi. Si vorrebbe avere un perfetto riconoscimento di questi errori. 
+
+Sono più problematici i falsi negativi, poiché lasciano liberi delle problematiche potenzialmente dannose. I falsi positivi possono essere usati per migliorare la rilevazione del sistema. 
+
+Esistono due approcci per creare sistemi di rilevazione automatica dei problemi. Il primo è rule-based, il secondo anomaly-based. Ad oggi molti sistemi commerciali sono ibridi, l'approccio più tradizionale sono gli approcci rule-based, regole formalizzate in qualche modo codificate in un linguaggio o espressione regolare, che contengono tracce di un attacco, ed il sistema cerca delle signature dell'attacco. Una signature è una sottostringa di pacchetto o file che caratterizza l'attacco. Questo richiede un matching automatizzabile. 
+
+L'approccio anomaly based o anomaly detection consiste in un sistema che apprende il comportamento normale, definito dall'amministratore. Mediante tecniche di intelligenza artificiale o statistiche si possono classificare altri input. I comportamenti anomali deviano dal comportamento normale appreso. 
+
+Tutti gli strumenti basti su regole vanno tarati per esigenze del caso, aggiungendo o togliendo regole. Il default sicuro consiste nel considerare tutte le regole, dopo avere il default sicuro bisogna togliere le regole che producono falsi positivi. Un altro approccio possibile è ricevere un insieme di regole. 
+Normalmente c'è un amministratore che si occupa di questa taratura, che  richiede risorse umane per realizzarla. È molto più facile ridurre i falsi positivi che i falsi negativi. 
+La quantità di regole influisce sulla quantità di falsi positivi e negativi. Nel momento in cui si toglie una regola, non è detto che non si toglie una regola utile. 
+
+%% TODO smt 
+
+L'efficienza non è un problema, si possono realizzare basandosi su automi a stati finiti con un'efficienza lineare. 
+
+
+I sistemi anomaly based hanno generalmente due modalità operative, una fase di apprendimento ed una modalità di rilevazione. Spesso la rappresentazione interna, dei pesi e le configurazioni e connessioni delle reti neurali non sono accessibili. 
+In questi sistemi puramente anomaly based è generalmente impossibile effettuare tarature, è più conveniente riaddestrare il sistema. 
+L'input deve essere rappresentativo, non deve contenere attacchi e deve contenere tutti i casi considerati normali. 
+
+Non è chiaro cos'è rappresentativo di un sistema, ci sono delle situazioni dove invece è chiaro, come cicli produttivi industriali, dove le operazioni sono definite a priori in modo rigido. 
+Una terza modalità è il \textit{continuous learning}, in cui il sistema si adatta lentamente ai cambiamenti, non può rilevare attacchi molto lenti. 
+
+
+Questi sistemi sono difficili da adottare in ambienti IT standard, mentre è adottabile in ambienti statici, soprattutto industriali, dove l'ambiente non cambia avendo un ciclo di produzione stabile. L'anomaly detection per i sistemi di controllo industriale non solo guardano i pacchetti, ma guardano ai protocolli per vedere i parametri che tutte le macchine si stanno mandando per rilevare un'anomalia se questi non sono nella norma. 
+
+% È possibile anche un approccio ibrido, sono 
+%% TODO smt
+
+È utile misurare le qualità e prestazioni di questi sistemi rispetto a parametri quali l'accuratezza nella rilevazione dell'intrusione, la tempestività 
+%% TODO add il resto
+
+
+La valutazione è difficile, non si possono misurare i falsi positivi, invece di una misurazione oggettiva, si potrebbe considerare quale tra più sistemi è migliore, in un certo spazio di attacchi. 
+
+Non esiste una metodologia efficace di valutazione. 
+
+
+
+Questi sistemi sono molto diffusi, si possono trovare in sistemi più complessi ed integrati chiamati \textit{User and Entity Behavior Analysis}, UEBA, un ibrido con modalità continuous learning. È interessante non tanto per i protocolli, ma quanto per l'user behavior. 
+
+
+
+
+
+
+
+
 
 \end{document}
