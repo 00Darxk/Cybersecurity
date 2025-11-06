@@ -1688,12 +1688,107 @@ Non esiste una metodologia efficace di valutazione.
 
 Questi sistemi sono molto diffusi, si possono trovare in sistemi più complessi ed integrati chiamati \textit{User and Entity Behavior Analysis}, UEBA, un ibrido con modalità continuous learning. È interessante non tanto per i protocolli, ma quanto per l'user behavior. 
 
+\clearpage
+
+\section{Sicurezza Linux}
+
+Si considera un utente con l'accesso fisico alla macchina, non fidato. 
+I servizi o demoni sono tutti quei processi avviati automaticamente all'avvio della macchina per il suo corretto funzionamento. 
+Su Linux chi gestisce i servizi è \texttt{systmed}, abbastanza diffuso su tutte le distribuzioni. È sistema che inizializza il sistema operativo dopo il booting. 
+
+Il kernel di linux è monolitico, quando inserito in memoria, aviva \texttt{systemd}. 
+Su Linux si possono avere solo processi e servizi. Si può interagire con \texttt{systmed} con \texttt{systemctl}, uno strumento CLI. 
+Oltre ad avviare i servizi si occupa anche di montare il filesystem e le parti virtuali. 
+Le cartelle create virtuali sono \texttt{/dev}, con tutti i dispositivi, \texttt{/proc}, con tutti i processi e \texttt{/sys}. Queste sono interazioni con il kernel in modo diretto, non si sta interagendo con il disco. 
+
+Con \texttt{systemctl} si possono effettuare vari operazioni su delle \textit{unity}, servizi, socket, dispositivi, d-bus, ecc. 
+Si possono avviare, riavviare, spegnere, \texttt{start}, \texttt{restart} e \texttt{stop}. Si può osservare lo stato con \texttt{status}. Si pu abilitare o disabilitare l'avvio automatico di un processo all'avvio con \texttt{enable} e \texttt{disable}. 
+Si può ricaricare la configurazione con \texttt{reload}, senza riavviare il demone, in produzione questo è di interesse per evitare anche i minimi downtime. Il demon deve supportare questo comando, altrimenti non ha effetto. 
 
 
+Sul sistema operativo Linux, tutto è un file, tutte le configurazioni, tutti i demoni, tutti i dispositivi sono file. I file che definiscono come sono composti questi file si trova in \texttt{/lib/systmed/system}, e \texttt{/etc/systemd/system}, quest'ultima viene usata per sovrascrivere senza modificare il file originare in \texttt{/lib}. 
+
+Dentro l'unit file sono presenti tutte le informazioni necessarie per avviare l'unit. I parametri, le variabili di ambiente, le dipendenze, ecc. Le dipendenze rappresentano un grafo, e si crea un albero aciclico, in modo da poterli avviare in un ordine specifico senza problemi. 
+
+Le configurazioni di un servizio si trovano in una sotto-cartella di \texttt{/etc}, chiamata come il nome del servizio. Non si trovano solo file binari, ma solo file testuali di configurazione. 
+Questa cartella \texttt{/etc} contiene la maggior parte delle configurazioni per Linux. 
+Spesso nell'unit file si trova il percorso della configurazione. Si possono leggere i processi da CLI con \texttt{ps aux | grep PID}. 
+
+La configurazione di default normalmente viene creata dal file stesso quando viene installato. 
+Se si edita direttamente il file in \texttt{/etc} e si aggiorna il pacchetto, potrebbe essere sovrascritto, ora su tutte le versioni di Debian sta diventando la norma avere dentro le cartelle di un unit con il suffisso \texttt{.d}. 
+Queste nascono vuote, e quando viene avviato il servizio si ha un include di tutte queste cartella, unisce la configurazione di default, con la configurazione contenuta in tutte queste cartelle, invece di lavorare sulla configurazione original. 
 
 
+Una modifica alla configurazione di un servizio non è mai applicata direttamente, per evitare problematiche. 
+Ogni demone legge il file di configurazione all'accensione, e non lo rilegge fin quando non viene riavviato. Quindi è possibile modificare questo file arbitrarmene senza distruggere il suo comportamento. 
+La maggior parte dei demoni hanno un comando per testare errori logici o sintattici sul suo file di configurazione. 
+Sono comandi relativamente facili che permettono di testare la configurazione. Solo dopo aver verificato il coretto funzionamento si può riavviare il servizio con le nuove configurazioni. 
 
 
+Questo è lo stesso problema comune per i firewall. 
 
+
+La sicurezza informatica per effettuare hardening, ha bisogno di configurare i servizi. 
+
+Il filesystem è la prima linea di difesa del sistema operativo, se fosse possibile modificare arbitrariamente le configurazioni ed i unit file, sarebbe estremamente facile attaccare una macchina Linux. 
+Per cui alcune cartelle del sistema operativo hanno dei permessi di default. La cartella \texttt{/etc} permette la modifica solo a root, ma la lettura ce l'hanno tutto. Poiché nel momento in cui si lavora su una macchina è necessario sapere com'è configurata. 
+
+Le varie cartelle sulla home directory degli utenti sono accessibili solo agli utenti stessi. 
+Una delle tecniche più sbagliate di implementare la sicurezza è nascondere le informazioni, Linux le rende disponibili direttamente. 
+
+
+Su Linux il login è composto da quattro fasi. Nella prima si chiede all'utente le sue credenziali, qualsiasi esse siano. Il processo che chiede le credenziali ha i permessi di root, per cui è estremamente critico, non solo per l'autenticazione, ma anche perché se è presente una vulnerabilità in questo file, è possibile avere accesso ad un processo con i permessi di root. 
+Dopo aver verificato la correttezza delle credenziali, cambia l'utente corrente ed il gruppo corrente per l'utente appena autenticato, con due syscall: \texttt{setreuid()} e \texttt{setregid()}. 
+Una volta eseguiti comandi con \texttt{setre...} non si torna indietro, mentre con \texttt{set...} è possibile. 
+A questo punto si esegue \texttt{execve} della shell, per cambiare il processo corrente da login, il processo di autenticazione, e viene svuotato avviando una nuova shell. 
+Se questa shell ha problemi, si è già nel autenticati con l'utente, quindi si sono diminuiti i permessi. 
+
+Il file contente gli utenti ed i loro attributi è \texttt{/etc/passwd}, mentre il loro hash è contenuto in \texttt{/etc/shadow}. Su \texttt{/etc/group} sono presenti le definizioni dei vari gruppi. Sia \texttt{group} che \texttt{passwd} sono leggibili, mentre \texttt{shadow} solo da root. Per modificare una password bisognerebbe essere possibile modificare questo file, ma non è accessibile da un utente normale. 
+
+Un binario si occuperà di prendere la nuova password ed aprire il file \texttt{shadow} inserendola. 
+
+
+Il file \texttt{passwd} per ogni entry contiene l'username, l'UID, il GID, può contenere attributi extra come l'email, il nome, dove si trova la home directory e qual è la sua shell. 
+
+%% TODO shadow
+
+Il file shadow contiene l'username, l'hash della password, il numero di giorni dall'epoc, passati da quando la password è stata cambiata, tra quanti giorni invece può essere cambiata, giorni dopo il quale deve essere cambiata, prima che  la password scada per quell'utente e prima che l'utente venga disabilitato. 
+
+Si usano tutti questi campi per invogliare l'utente a cambiare la password. 
+
+Se ci sono degli errori di sintassi in questi file, si è bloccati fuori dalla macchina. 
+
+%% TODO smt shadow 
+
+Molti programmi necessitano l'autenticazione, e ci sono molte politiche e modi di autenticarsi. 
+Si possono usare sistemi di autenticazione locale, o centralizzata, come \textit{active directory} su Windows, oppure \textit{radius} usato da Eduroam. 
+La password è concettualmente qualcosa che si conosce, ma spesso si usano autenticazioni differenti, come qualcosa che io sono, come l'impronta o il riconoscimento facciale. 
+
+
+Linux utilizza PAM, \textit{Pluggable Authentication Module}, un system di autenticazione pluggable, permettendo di l'interoperabilità tra molti metodi di autenticazione differenti tra di loro. 
+
+La configurazione di PAM per vari processi è contenuta nella cartella \texttt{/etc/pam.d/}. Questi file di configurazione permettono di abilitare l'autenticazione tramite moduli aggiuntivi di PAM, scaricabili per abilitare funzionalità specifiche. 
+
+Su Linux sudo è il comando che permette di diventare amministratori. Gli utenti amministratori sono utenti che non andrebbero mai usati, poiché se ci si logga come root si può effettuare qualsiasi azione senza alcun controllo. Il modo corretto è avere accountability, bisogna poter identificare il responsabile in caso di errori. 
+Si usa l'eseguibile \texttt{sudo}, in questo modo all'interno dei file di log, c'è scritto esplicitamente che un certo utente ha richiesto i permessi di amministratore per svolgere determinate azioni. 
+Il file \texttt{sudoers} è il file di configurazione che indica chi può diventare root, e piò specificare indicazioni aggiuntive, come abilitare di diventare di root solamente su certi comandi, attraverso espressioni regolari. 
+Questo è un enorme livello di sicurezza, poiché si possono assegnare a specific utenti specifici privilegi di amministratore con granularità infinita. 
+
+
+Ogni processo può loggare, e ci sono dei processi che loggano in maniera interna, dentro al processo stesso è indicato di aprire un file per loggare. Questo è un logging classico e viene evitato, poiché si vuole effettuare logging in modo diverso. Su Linux si ha un nuovo livello di indirezione \texttt{journald}, un pezzo di \texttt{systmed}. 
+Questo demone butta il file di logging su stdout, la maggior parte delle librerie di logging possono essere configurate per stampare in stdout. 
+Questo demone prende questi log e li wrappa in un file. Il meccanismo di log rotate in automatico pulisce i log più vecchi. In questo modo la gestione, manutenzione e pulizia dei log è gestito interamente da \texttt{journald}. 
+Si è creato un layer di astrazione di logging comune, in una cartella \texttt{/var/log}. Una volta avuto un layer di astrazione comune, quando si gestisce un'architettura robusta, oltre a salvare i log in locale, vengono mandati in maniera diretta ad un gestore di log server, in modo che un utente malintenzionato non possa offuscare le sue tracce modificando i log locali. 
+Avendo i log centrati si possono utilizzare i SIEM. 
+
+
+SSH è i protocollo che permette di accedere da remoto. Di default utilizza la porta 22, lato server, mentre ci si connette con il lato client. Questo utilizza vari metodi di autenticane, di default lascia attivo l'accesso via password, che è poco sicuro, poiché è possibile bruteforcare la password dell'utente. È tuttavia possibile autenticarsi con una coppia di chiavi pubbliche e private, in maniera asincrona. 
+Una volta autenticati si ha una CLI di default dell'utente. 
+
+
+Dentro una macchina si inserisce un firewall che blocca l'accesso a determinate porte. 
+Si vedono le porte aperte con \texttt{netstat -tulnp}. In output si vedranno delle porte connesse solamente all'indirizzo di localhost della stessa macchina, questo è un servizio sicuro poiché non permette ad utenti esterni di connettersi alla macchina. 
+% !! anche detti bindati
+Un processo può binadre una porta in modalità di ascolto, ed è possibile scegliere l'indirizzo specifico da cui ascoltare. 
 
 \end{document}
