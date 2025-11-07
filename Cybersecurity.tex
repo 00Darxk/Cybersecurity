@@ -1789,6 +1789,130 @@ Una volta autenticati si ha una CLI di default dell'utente.
 Dentro una macchina si inserisce un firewall che blocca l'accesso a determinate porte. 
 Si vedono le porte aperte con \texttt{netstat -tulnp}. In output si vedranno delle porte connesse solamente all'indirizzo di localhost della stessa macchina, questo è un servizio sicuro poiché non permette ad utenti esterni di connettersi alla macchina. 
 % !! anche detti bindati
-Un processo può binadre una porta in modalità di ascolto, ed è possibile scegliere l'indirizzo specifico da cui ascoltare. 
+Un processo può bindare una porta in modalità di ascolto, ed è possibile scegliere l'indirizzo specifico da cui ascoltare. 
+
+\clearpage
+
+\section{Firewall, NAT ed Intranet}
+
+I firewall si usano in unione a tutti gli altri strumenti di rete. Un generico router di rete per un customer ha vari strumenti e potenzialità al suo interno, sicuramente ha un router, ed un NAT, per poter mascherare un'intera rete composta da indirizzi IP privati, trasmettendoli su uno o più indirizzi IP pubblici. 
+Per realizzare l'intranet dentro questo router è presente anche uno switch. 
+
+In una rete comprendente dei server si usa uno schema diverso, con una NAT connessa all'intranet ed un DMZ con i servizi offerti sul web. 
+
+Slowloris è un tipo di attacco DoS che permette ad una singola macchina di bloccare un server, senza saturare la banda. Questo attacco satura il numero di porte aperte del server, aprendo connessioni TCP del server su varie porte. 
+
+Netfilter è il firewall più usato su Linux, di default su tutte le macchine. Questo è un framework all'interno del kernel che permette hook ed entry point per varie operazioni di networking, come il filtro dei pacchetti, un firewall stateful, un NAT, ma non è in grado di realizzare analisi del contenuto dei pacchetti, si ferma fino al livello quattro. 
+Per realizzare firewall sul livello applicativo bisogna usare altri strumenti. 
+
+
+Netfilter usa delle tabelle, strutture organizzate che raggruppano regole basate sul tipo di pacchetti che processano. Su ogni tabella ci sono catene che rappresentano punti differenti del cammino del pacchetto attraverso lo stack protocollare. 
+Per ogni pacchetto che passa attraverso la catena, potranno essere applicate delle regole, in base al livello della catena ed al contenuto del pacchetto, fino al default finale, che può essere personalizzabile. 
+
+In realtà ogni tabella è definita da un modulo del kernel, e si vanno ad inserire nello stack del kernel, con BPF, e varianti. 
+
+Ci sono tabelle di filtri, \texttt{INPUT}, \texttt{OUTPUT} E \texttt{FORWARD}, tabelle di NAT, e tabelle di mangle, gestita molto presto nella catena dei pacchetti, in grado di marcare i pacchetti e sfruttare quei tag in passi successivi della catena. 
+Queste sono le tre tabelle principali, ma ne esistono di altre, essendo moduli del kernel è possibile installare ed usare altri moduli. 
+
+Le chain sono formate da regole, il singolo anello della catena è una regola. Di chain se ne possono creare in numero arbitrario, e si possono inserire a partire dalla chain di base, in chain aggiuntive, per complicare la logica solo per specifici tipi di pacchetti. 
+Una regola ha dei parametri per matchare dei pacchetti, questi possono essere vari, ed ha un target che indicare le operazioni da realizzare sul pacchetto individuato. Il numero di questi parametri è molto alto, si può matchare il protocollo, si indica il protocollo più alto fino al livello quattro, quindi si usa TCP, UDP ed ICMP, che qui si trova logicamente a livello quattro. 
+Si possono matchare indirizzi e porte di destinazione o di arrivo, interfacce e flag di pacchetti TCP o UDP. 
+
+I possibili target sono \texttt{ACCEPT}, per autorizzare il pacchetto, \texttt{DROP}, per scartare il pacchetto, \texttt{REJECT}, per scartare il pacchetto, inviando un pacchetto ICMP al pacchetto. Da una parte si vuole essere cordiale ed informare il mittente, ma dall'altra bisogna mandare un pacchetto e questo ha un costo sulle risorse. Si potrebbe usare per realizzare un reflection attack, con un indirizzo IP spoofato, in modo da attaccare un altro indirizzo con questi pacchetti ICMP di risposta. 
+Quindi in internet si usa drop, mentre in LAN si usa reject. 
+Si può indicare il nome di un'altra catena, specificando la flag \texttt{-j}, per indicare un salto ad un altra chain. 
+Oppure si può usare \texttt{RETURN} per uscire da questa catena e ritornare alla catena invocante. 
+
+%% TODO add tabellone
+
+Per configurare netfilter si possono usare i comandi \texttt{iptables}, per gestire la configurazione attiva. 
+La configurazione è salvata a runtime, a meno di salvare manualmente la configurazione questa viene persa al riavvio. Per salvare la configurazione si usa \texttt{iptables-save}, questa invia la configurazione allo stdout, mentre \texttt{iptables-restore} carica una configurazione ottenuta dal comando precedente. 
+Per cui queste configurazioni vanno eseguite manualmente. Quindi per revertire un cambiamento, è sufficiente riavviare la macchina. Quando si è sicuri che la configurazione è corretta e stabile, si salva la configurazione. 
+Ci sono vari modi per invocarlo, invocando un unit file, per invocare il comando di carica della configurazione, si può usare un cron, demone di Linux per eseguire job a momenti opportuni, ad ogni riavvio della macchina. Oppure si può configurare dopo che si avvia un'interfaccia, in modo che non venga scoperto questo cambiamento. 
+Il modo in cui si cambia la configurazione dipende da chi configura la macchina. 
+
+Il comando \texttt{iptables} se non specificato utilizza la tabella di filter, si specifica con la flag \texttt{-t}, pere vedere la configurazione attuale usa \texttt{-L}. La flag \texttt{-flush} elimina la configurazione attiva, mentre ocn \texttt{-A}, appende una chain alle regole, viene inserita per ultima. 
+Oltre a queste operazioni semplici, le altre flag si possono trovare sulla pagina di manuale di netfilter. 
+
+Alcuni moduli che si usano sono \texttt{state} e \texttt{conntrack}, con la flag \texttt{-m} per specificare moduli aggiuntivi per aggiungere capacità. 
+Altri moduli abbastanza famosi sono \texttt{mac}, per applicare filtri sul livello due, \texttt{limit} per filtrare pacchetti in base alla frequenza di arrivo, per anti DoS. 
+Si può usare \texttt{iprange} per specificare una fascia di indirizzi IP, invece di specificarli tutti manualmente. 
+In questo modo può matchare qualunque header di pacchetti fino al livello quattro. 
+
+
+Un pacchetto si può trovare nello stato \texttt{NEW}, se è il primo di una nuova connessione, con un TCP syn, \texttt{ESTABLISHED}, se appartiene ad una connessione, \texttt{RELATED}, se è relativo ad un'altra connessione attiva, e \texttt{INVALID}, se non è possibile matchare la connessione a causa del contenuto del pacchetto, come un errore ICMP. 
+
+% sintassi strana
+Il default di netfilter è molto poco sicuro, ma server obbligatorio, altrimenti non sarebbe possibile setuppare un server remoto, dato che bloccherebbe tutte le connessioni. 
+
+Su un endpoint, un host o un server si rifiutano tutte le connessioni in entrata, eccetto pacchetti relativi a connessioni già avviate, di stato \texttt{RELATED} o \texttt{ESTABLISHED}, mentre accetta pacchetti di stato \texttt{NEW} in uscita, ma non è necessario specificarlo, poiché il default accetta tutti i pacchetti. 
+%% TODO add conf?
+
+
+Nel caso in cui si ha una DMZ, si permettono flussi entranti, verso una intranet si assumono solo flussi uscenti. In una situazione dove si usano indirizzi pubblici su tutte le macchine. 
+\begin{minted}{bash}
+    *filter
+    :INPUT ACCEPT [0:0]
+    :FORWARD DROP [0:0]
+    :OUTPUT ACCEPT [0:0]
+    -A FORWARD -i eth0 -o -eth1 -m state --state NEW -j ACCEPT
+    -A FORWARD -i eth0 -o -eth2 -m state --state NEW -j ACCEPT
+    -A FORWARD -i eth2 -o -eth1 -m state --state NEW -j ACCEPT
+    -A FORWARD -m state --state RELATED, ESTABLISHED -j ACCEPT
+\end{minted}
+Si considera di avere la intranet su \texttt{eth0}, DMZ su \texttt{eth1} e l'internet su \texttt{eth2}, i flussi di nuove connessioni possono passare dalla DMZ all'internet e viceversa, e solo dall'intranet all'internet. Mentre si possono sempre passare flussi di connessioni già attive 
+
+
+L'evoluzione di netfilter è \texttt{nftables}, con una sintassi un po' diversa e più simile a sistemi enterprise, questo mira a rimpiazzare \texttt{iptables} fornendo un framework più unificato. 
+Le due vanno in conflitto se sono usate su una stessa macchina. \texttt{iptables-nft} sarà il nuovo comando per configurare \texttt{iptables}. 
+
+Il comando più comodo per visualizzare la configurazione è \texttt{iptables -nVL}, si usa \texttt{-n} per non risolvere gli indirizzi IP e le hostname. 
+Quando la chain è di input, specificare un output è irrilevante, poiché il pacchetto è destinato alla macchina stessa, solitamente si usa per evitare di inviarlo o inoltrarlo ad altre macchine. 
+
+Normalmente si mette un comando di \texttt{LOG} alla fine, per loggare implicitamente tutti i pacchetti che vengono scartati. 
+
+Docker lavora molto con \texttt{iptables}, quindi all'avvio di una macchina docker crea varie tabelle ed entry di configurazione. 
+
+\clearpage
+
+\section{Vulnerabilità Assessment e Hardening}
+
+Si usa un software automatico che analizza la configurazione ed i bug noti di software per definire una lista di vulnerabilità, questi non saranno ammessi all'esame. Tra questi si ha lynis, bastillie, ora obsoleto, e MBSA. 
+Questi creano un report, e da questo si può scegliere se applicare le modifiche proposte. 
+
+Quindi si tratta il processo di manuale, di cercare vulnerabilità effettive o potenziali. Questo può essere realizzato controllando i processi e servizi in esecuzione, i privilegi ed i permessi del filesystem e degli utenti. 
+C'è una differenza tra utenti senza password ed utenti con la password vuota. Se la password è vuota chiunque si può loggare come quell'utente, mentre se no nc'è la password l'utente non ha il login. 
+Se si è amministratori si possono controllare i log, loggandosi a nome di un utente, controllando la history della bash. 
+Si possono controllare le porte aperte ed i firewall.  
+
+Hardening è il processo di aumentare la sicurezza del sistema, diminuendo la sua superficie d'attacco. 
+Quindi ha il ruolo di sistemare le problematiche identificate nella parte di vulnerability assessment. 
+Si possono riconfigurare i servizi ed i firewall, si può modificare e compilare il codice sorgente di un software vulnerabile per rimuovere questa vulnerabilità, oppure aggiornando il software quando è disponibile un aggiornamento dei produttori per risolvere il bug. 
+
+% knock-knock per ssh
+
+Azioni tipiche di hardening sono eliminare elementi inutili o minimizzarne i diritti, come utenze, gruppi, servizi o eseguibili. 
+Isolare i servizi, utenze e risorse con permessi DAC, MAC, o con virtualizzazione. 
+
+Proteggere eseguibili mediante wrapping con un software fidato che può filtrare i dati di input non fidati. 
+Proteggere servizi critici con firewall e proxy applicativi. 
+
+
+Quando il bug è troppo grosso, e non si ha la patch, la protezione ultima è spegnere il server. Bisogna essere pronti ad arrivare a quella condizione. Durante un attacco bisogna difendersi. 
+
+
+Bisogna effettuare un log auditing periodico, in un sistema centralizzato, con sistemi di log auditing automatizzati che analizzano i log e riconoscono azioni malevole, questi possono essere collegati automaticamente con sistemi di intrusion response. 
+
+
+I SIEM sono degli strumenti automatizzati che vanno a raccogliere i log che possono essere di una macchina, di un cluster, di un datacenter, di solito enterprise ed un costo non trascurabile, ed offrono una dashboard con una visione globale di tutta l'infrastruttura. 
+
+\clearpage
+
+\section{Procedura Password Recovery Linux Standard}
+
+La procedura standard di password recovery consiste nel modificare le impostazioni di GRUB, premendo \texttt{e} sull'entry di grub che si vuole modificare. Si inserisce un nuovo init, o si modifica specificando il parametro \texttt{/bin/bash}. E si preme \texttt{CTRL+X} per riavviare la macchina. 
+Grub leggendo questa nuova configurazione invece di avviare systemd come init, avvia una shell, con i permessi di root. Systemd non viene avviato, quindi non si nessun servizio o demone avviato, ma non sono necessario. Il filesystem di base viene montato, ed è sufficiente per poter modificare la password. 
+
+Per impedire ad utenti malintenzionati di usare questo metodo per attaccare il sistema, si può inserire una password per accedere alle configurazioni di grub. 
 
 \end{document}
