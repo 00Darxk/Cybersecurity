@@ -1908,6 +1908,166 @@ I SIEM sono degli strumenti automatizzati che vanno a raccogliere i log che poss
 
 \clearpage
 
+\section{Network Intrusion Detection System}
+
+
+Un \textit{Network Intrusion Detection System}, (NIDS) è composto da uno sniffer, ma bisogna utilizzare altri metodi su una rete switchata, un database di regole. Insieme ad un motore di rilevamento che unisce l'input che viene dallo sniffer con la conoscenza che si ha di questo database per generare degli alert. 
+
+Ereditano tutti i problemi trattati nel rilevamento automatico delle anomalie. 
+
+Il produttore mira a semplificare il quanto più possibile la configurazione, esistono degli strumenti open source, non così semplice rispetto a sistemi enterprise, ma sono trasparenti nel loro funzionamento, ed anche estremamente configurabile. Tra cui snort, disponibile su Windows e Linux. 
+
+
+Gli switch hanno il supporto per quello che viene chiamato port-mirroring, fondamentale per installare un NIDS. Esistono vari tipi di mirroring, il port mirroring copia tutto il contenuto di una porta, si suppone che si possa scegliere in quale direzione o entrambe. 
+
+In altre situazioni potrebbe non essere sufficiente, quindi sono possibili opzioni di mirroring multi-porta o per VLAN. Questo però è limitato ai pacchetti della VLAN che passano per questo switch. 
+Sicuramente esistono strumenti proprietari. 
+
+
+Il problema è che si perdono alcuni pacchetti, e quindi si ottengono falsi negativi, poiché tra quelli persi potrebbero essere presenti informazioni critiche. 
+
+Quando rileva un'attività sospetta, potrebbe avere una sua memoria di massa su cui scrivere i log o connettersi con il protocollo syslog su qualche server dove scrivere gli alert. Questi possono riconfigurare automaticamente il firewall. 
+Questi vengono detti Intrusion Prevention Systems, (IPS), un NIDS-IPS è tipicamente in configurazione in-line con un firewall incorporato. 
+
+Queste risposte di tipo automatico potrebbero essere problematiche in caso di falsi positivi. 
+
+Un NIDS come un firewall, ma per motivi diversi, non si può limitare a controllare i singoli pacchetti, deve essere stateful. Si deve ricordare della connessione, non solo della quadrupla, per i firewall puri, ma deve guardare anche il payload dei pacchetti. 
+
+Deve seguire la sessione TCP ed applicare regole allo stream di bytes risultante. Questo è molto oneroso, poiché deve avere dei buffer per ciascuna connessione, potendo riordinare i segmenti TCP. 
+
+Deve avere dei buffer per ogni connessione in entrata, quindi deve ricostruire TCP per tutto. 
+
+
+Si può verificare che quando i timeout non sono coordinati l'attacco arrivi, senza che l'IDS se ne accorga. Esistono tecniche di evasione basati su questi aspetti degli IDS. 
+
+C'è un problema di scalabilità, poiché dovrebbe essere in grado di elaborare tutto il traffico di rete. 
+
+Le risorse necessarie dipendono dal numero di pacchetti, la quantità di flussi TCP e la quantità dei segmenti fuori sequenza da riordinare. 
+
+Nel caso dei firewall si è studiato come realizzare cluster in termini di bilanciamelo del carico. 
+Si considerano i flussi, un flusso è una quadrupla indirizzo e porta mittente e destinazione. 
+Una connessione è formata da due flussi. I pacchetti di un flusso devono essere analizzati dallo stesso NIDS nel cluster. 
+
+La funzionalità di link aggregation permette di aggregare più link in un solo link logico. 
+Per utilizzare due link paralleli senza spanning tree, autoconfigure con il Link Aggregation Protocol (IEEE 802.3ad). Questo tratta il link come una singola porta, nonostante viaggi su più fili, bilanciando il traffico sui link aggregati. 
+
+Il traffico viene bilanciato sui vari link, ciascun flusso sullo stesso link, per non desequenziare i pacchetti. Fanno un bilanciamento su base flusso, con al tecnica dell'hash, il link su cui viene inviato il pacchetto è calcolato in base all'has dell'indirizzo sorgente e distinzione. 
+
+Questa configurazione,di link aggregation può essere configurata anche manualmente. 
+Poiché esiste la possibilità di creare un mezzo LAg staticamente, si può usare per fare load balancing per un NIDS. 
+
+Gli HIDS ed i NIDS si occupano di aspetti diversi. Gli Host IDS, (HIDS) sostanzialmente svolgono il compito di antivirus, e controllare la legittimità del comportamento del software e del traffico di rete per un host specifico. 
+Mentre un NIDS analizza solo il traffico nella rete. 
+
+
+% 16816
+% 167
+% 1666
+% 165
+% 16
+% 16
+% 162
+% 15515
+% 1531581557161554
+% 1521609
+% 1431
+% 150141609151
+% 135
+% ym dying
+% 7
+% 116
+% 1
+% 15
+% 114
+% 001
+% 1
+% 9
+% 99
+% 98
+% 87
+% 6
+% 85
+% 8
+% 75
+% 71
+% 70
+% 60
+% 57
+% 51
+% 50
+% 48
+% 767
+% 47
+% 46
+% 43
+% 42
+% 41
+% 3539
+% 37
+% 34
+% 31
+% 30
+% 17
+% 18
+% 19
+% 20
+% 21
+% 22
+% 24
+
+\clearpage
+
+\section{Metodi Crittografici}
+
+Si parla di tre primitive crittografiche, nella crittografia di tutti i giorni, SSL, SSH, ecc. si usano gli hash crittografici, la crittografica simmetrica ed asimmetrica. 
+
+L'hash crittografico è un elemento generato in relazione ad un messaggio originari con certe caratteristiche. 
+L'hash di un messaggio $m$ è denotato come $h(m)$, ed è apparentemente casuale, e di lunghezza costante. 
+
+Per ogni $m$ il calcolo dell'hash è efficiente, in tempo lineare della lunghezza di $m$. 
+Dato un hash $H$ è computazionalmente difficile trovare un $m$ tale che $H=h(m)$. 
+Allo stesso modo, è computazionalmente difficile trovare un altro $m'$ con lo stesso hash di $m$, oppure trovare un $m'$ diverso da $m$, dato $h(m)$ e $m$, con lo stesso hash, queste si chiamano collisioni. Si parla di weak in caso si sappia solo $h$, e strong se è dato anche $m$. 
+
+La maggior parte degli hash crittografici non utilizzati sono obsoleti poiché vulnerabili. Un hash è sicuro quanto è difficile trovare collisioni, un hash crittografico rimane sicuro fino a quando è collision resistant. 
+%% TODO lista hash
+
+
+Applicazioni comuni sono l'hashing delle password, invece di salvarle in chiaro, poiché non è possibile risalire alla password originaria, essendo collision resistance. 
+
+Alcuni amministratori particolarmente coriacei fanno girare sul database delle password dei password cracker per verificare periodicamente che gli utenti abbiano delle password sufficientemente complesse. 
+
+
+Un'altra applicazione comune è il message digest, utile per ottenere un riassunto di messaggi, per identificare univocamente un messaggio. 
+Gli IDS si memorizzano periodicamente degli hash crittografici dei file che non dovrebbero cambiare, e controllano se sono cambiati o meno per poi eseguire scansioni più approfondite. 
+In questo modo si possono verificare e memorizzare pochi bytes anziché l'intero messaggio. 
+
+Il \textit{Message Authentication Code}, (MAC), è un sistema che assicura l'integrità del messaggio e dell'origine. È una specie di firma end-to-end, sulla base di un segreto $s$ condiviso tra questi due end system, che viene usato per calcolare l'hash inviato assieme al messaggio $m$. Non essendo l'hash invertibile l'attaccante non può ottenere il segreto $s$, né fingersi uno dei due end system. 
+
+Lo standard chiamato HMAC migliora questo standard per comporre una chiave segreta in modo più elaborato. La lunghezza del risultato dipende dalla funzione hash scelta, ed è dimostrabile sia sicura quanto la funzione hash usata. 
+%% TODO hmac
+
+%% TODO strong authentication
+% Si può usare questo meccanismo per autenticare, chi 
+
+
+% 222
+% 221
+% 220
+% 219
+% 218
+% 204
+% 200
+% 197
+% PIGEONHOLE197
+% 196
+% 1
+% 95
+% 194
+% 1
+% 92
+
+\clearpage
+
 \section{Procedura Password Recovery Linux Standard}
 
 La procedura standard di password recovery consiste nel modificare le impostazioni di GRUB, premendo \texttt{e} sull'entry di grub che si vuole modificare. Si inserisce un nuovo init, o si modifica specificando il parametro \texttt{/bin/bash}. E si preme \texttt{CTRL+X} per riavviare la macchina. 
