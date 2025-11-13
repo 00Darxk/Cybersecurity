@@ -2046,10 +2046,79 @@ Il \textit{Message Authentication Code}, (MAC), è un sistema che assicura l'int
 Lo standard chiamato HMAC migliora questo standard per comporre una chiave segreta in modo più elaborato. La lunghezza del risultato dipende dalla funzione hash scelta, ed è dimostrabile sia sicura quanto la funzione hash usata. 
 %% TODO hmac
 
-%% TODO strong authentication
-% Si può usare questo meccanismo per autenticare, chi 
+L'algoritmo stesso viene codificato nell'algoritmo di hash. Si può avere anche una chiave più piccola, aggiungendo un pad di zeri, esistono vari modi di inserire padding. A seconda del padding un algoritmo potrebbe essere più o meno sicuro. 
+
+Si può usare questo meccanismo per autenticare, chi vuole autenticare un altro invia una challenge, che viene gestita come un messaggio dall'altro ed invia l'hash calcolato all'altro. Se questi calcolati sono gli stessi, dimostra che  conosce il segreto $k$. 
 
 
+La crittografia simmetrica utilizza una sola chiave condivisa da chi usa il canale. I file vengono cifrati a blocchi, eventualmente bisogna inserire padding. La notazione $K\{m\}$ indica che un messaggio $m$ è trasformato in testo cifrato mediante $K$. 
+Il cifrato non deve avere ridondanza, deve apparire come qualcosa che viene da una sorgente con la massima entropia, indistinguibile da un messaggio casuale. 
+Da questo si deriva che il testo cifrato non è comprimibile, non avendo ridondanze, ha il massimo valore di informazione. 
+
+
+La stessa chiave $K$ è usata per cifrare e decifrare il messaggio. 
+L'algoritmo simmetrico più famoso è AES, dal punto di vista militare si usava DES, insicuro, ora 3DES, una tripla applicazione di DES. 
+Questi sono cifri a blocchi. Mentre RC4 appartiene alla categoria di stream cipher, non block cipher, la stream di bit random viene messa in xor con il messaggio $m$, la chiave viene usata come seed del generatore. In generale la chiave è più corta del messaggio quindi non si usa direttamente. Quindi non è un algoritmo ideale, la cifratura è la generazione di una sequenza di bit casuali. 
+
+
+Normalmente si assume che l'algoritmo di cifratura si occupa solo di confidenzialità. Tuttavia, conoscendo il messaggio, è comunque possibile modificare il messaggio cifrato, senza conoscere la chiave $K$. Questa caratteristica si chiama malleabilità, alcuni algoritmi non sono buoni per l'integrità. Bisogna usare altre tecniche per l'integrità, come l'hash crittografico per i messaggi, utilizzando un'altra chiave. 
+
+Questo tipo di cifratura viene effettuata per comunicare su di un canale non fidato, o per memorizzare contenuto su un media non fidato. 
+Gran parte dei cifratori sono a blocchi, esistono vari modi per usarli, la tecnica ECB cifra ogni blocco indipendentemente, il modo più famoso per fare cifratura è CBC, in cui è bisogno un vettore di inizializzazione, poiché ad ogni passo il testo cifrato viene passato in xor con il risultato del passo precedente. 
+Lo schema è realizzato in modo tale da permettere la parallelizzazione della decifratura. 
+L'initialization vector può essere calcolato in base alla chiave, può essere un segreto lui stesso o generato usando altre tattiche. 
+
+Certe modalità permettono di realizzare uno stream cipher da un block cipher. Altre tecniche permettono di mantenere l'integrità del messaggio, dimostrabile. 
+I più famosi sono CBC, il classico a blocchi, e GCM, \textit{Galois Counter Mode} per mantenere l'ingerita. Quest'ultima è famosa, essendo usata da TLS 1.3 e quindi HTTP 3.
+Per i filesystem cifrati si utilizzano sistemi appositi per aumentarne l'efficienza. 
+
+Nella crittografia simmetrica, la stessa chiave $K$ deve essere nota ad entrambi gli interlocutori, e questo è un problema abbastanza complicato, e non è facile da risolvere con la sola crittografia simmetrica, si risolve con l'uso della crittografia asimmetrica. 
+
+
+La crittografia asimmetrica utilizza due chiavi, una privata non divulgata, ed una pubblica nota a tutti. Generalmente la coppia di chiavi è associata ad un unico soggetto. 
+
+Con una chiave si cifra, mentre con un'altra si decifra. Se si cifra con la chiave pubblica, si può decifrare solo con quella privata e viceversa. Quindi non si ha alcun problema di condivisione delle chiavi. 
+
+Il risultato della cifratura è lungo quando l'input, ed è inefficiente rispetto a tecniche a chiave simmetrica. 
+Normalmente si cifrano messaggi piccoli, questi sono generalmente chiavi simmetriche ed hash crittografici, per la confidenzialità e l'integrità. 
+
+Con la crittografia asimmetrica si può realizzare una firma, si indica che un messaggio $m$ è cifrato dal soggetto $A$ con $[m]_A$. Questa viene cifrata per integrità e non può essere molto lungo. Per migliorare l'efficienza si cifra l'hash crittografico del messaggio $H=h(m)$: $[H]_A$. 
+Viene inviato il messaggio in chiaro, concatenato alla firma $m|[H]_A$. Per controllare la firma si ottiene l'hash del messaggio $h(m)=H'$, si decifra usando la chiave pubblica $[H]_A$ e si verifica che $H=H'$. 
+Questo si basa sulla proprietà di strong collision resistance di $h(m)$. 
+
+Questa crittografia garantisce l'autenticità del messaggio, l'integrità ed il non ripudio, un MAC può essere creato da entrambi gli interlocutori, quindi non può essere usato come prova che è stato creato da uno dei due. 
+
+
+Oltre alla firma si può effettuare una normale cifratura $\{m\}_A$, indica che il messaggio è stato cifrato con la chiave pubblica di $A$, quindi può essere decifrato solamente dalla chiave privata di $A$. Messaggio cifrato per $A$. Essendo inefficiente non si possono inviare messaggi troppo lunghi. 
+
+La trasmissione confidenziale su canale non fidato è molto inefficiente, ma può essere utilizzata per distribuire chiavi simmetriche. Queste si chiamano chiavi di sessione. 
+Viene usato per memorizzare in modo confidenziale su media non fidato, per cifrare i filesystem. 
+
+Gli algoritmi più famosi sono RSA, DSA, DSS. Praticamente tutti si basano sull'aritmetica modulare, le algebre create in questo modo sono dei campi, con le stesse proprietà dell'algebra normale. Empiricamente su queste algebre l'esponenziazione è facile, mentre il logaritmo è tanto difficile quanto effettuare la fattorizzazione. 
+Nella crittografia ellittica i campi sono dei punti su una curva ellittica, dove i logaritmo è ancora più difficile. Si possono avere versioni ellittiche di RSA, DSA, ecc. Con standard si scrive EC davanti a queste varianti. 
+
+Queste varianti ellittiche sono molto efficienti e più sicure delle versioni normali. Anche se molto più lento di una crittografia simmetrica. Quindi la buona norma attualmente è di usare versioni ellittiche di questi algoritmi. 
+
+
+Attacchi chiamati birthday attacks si usano per trovare una collisione, per ottenere la firma digitale e fingersi un soggetto. Sfrutta la stessa statistica del paradosso del compleanno. Avendo un codominio con $2^N$, composto da $N$ bit, sono sufficienti $2^{\sqrt{N}}$ tentativi per ottenere una collisione, con probabilità considerevole. 
+Se il numero di varianti è ordine di $1.2\sqrt{N}$, si ha probabilità 25\% di trovare due messaggi con significato opposto e stesso hash. 
+Questo è l'attacco brute force alla firma crittografica, se l'hash non è buono, alla strong collision resistance. 
+
+
+Attacchi di brute force si possono usare per invertire l'hash su messaggi tipicamente brevi, come le password. L'attacco online non usa spazio costante, ma un tempo maggiore. Attacchi basati du un database che contiene tutte le coppie tra messaggio e hash, indicizzando l'hash è più veloce, ma occupa molta più memoria. 
+
+Le rainbow tables rappresentano implicitamente un grande numero di hash in colonne, attraverso riduzioni, un hash, va dallo spazio degli hash ai messaggi in modo uniformemente casuale. 
+Applicando più riduzioni si possono concatenare più hash, più si aumenta la lunghezza, più si rende implicito. Questa catena generata implicitamente partendo da un messaggio $m_1$ viene associata ad un unico hash $h_n$. 
+Memorizzando solamente $(p_1,h_n)$. 
+
+%% TODO smt
+
+Per database generati casualmente si ha alta probabilità di trovare una password. È uno strumento potente solo per l'inversione dell'hash delle password, avendo uno spazio piccolo. 
+
+
+
+
+% 2
 % 222
 % 221
 % 220
@@ -2067,6 +2136,25 @@ Lo standard chiamato HMAC migliora questo standard per comporre una chiave segre
 % 92
 
 \clearpage
+
+% \section{Sintassi Here Documents}
+
+% \begin{minted}[mathescape,escapeinside=||]{bash}
+%     cat - > {file-name} << EOF
+%         ...
+%         ...
+    
+%     EOF
+% \end{minted}
+% EOF
+
+
+% \begin{minted}{bash}
+%     sed -i s/{stringa1}/{stringa2} {file}    
+%     awk ... {file}
+% \end{minted}
+% Con \texttt{sed} si possono modificare file inplace, con \texttt{awk} si applicano delle modifiche a tutte le righe di un file specificato. 
+
 
 \section{Procedura Password Recovery Linux Standard}
 
