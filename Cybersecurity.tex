@@ -2116,7 +2116,137 @@ Memorizzando solamente $(p_1,h_n)$.
 Per database generati casualmente si ha alta probabilità di trovare una password. È uno strumento potente solo per l'inversione dell'hash delle password, avendo uno spazio piccolo. 
 
 
+%% TODO recap
+Partendo da un valore di hash si vuole ottenere una password. Si creano delle catene usando una funzione di riduzione, un'altra funzione di hash arbitraria dello spazio degli hash a quella password. 
 
+Se l'hash $g_1$ si trova tra gli $h_1$ la password è $p_n$, calcolabile da $p_1$, altrimenti si applica riduzione all'hash $g_1$: $g_2=h(r(g_1))$, cerando tra gli $h_n$ hash. Se la password c'è, è al penultimo posto della catena. Se non si trova la password, si riprova con $g_3=h(r(g_2))$. 
+Rispetto ad un brute force si divide lo spazio per $n$, e si moltiplica il tempo per $n$. 
+
+Questo significa che se si perde un password database, non c'è cifratura che tenga. Il modo per risolvere questo problema è il salting. Invece di avere l'hash di una password, si applica l'hash di un derivato randomizzato, insieme ad un elemento $s$ detto sale $h(p,s)$. $p$ e $s$ sono concatenati, questo è uno spazio molto più ampio di $p$, quindi è molto più difficile invertire $h(p,s)$ invece di $h(p)$, indipendentemente dall'attacco. Non esiste un metodo crittografico per permettere di invertire $h(p,s)$ avendo solo $s$, per questo il sale viene inviato in chiaro, un attaccante non può usarlo per invertire l'hash. 
+Tuttavia, il brute force è comunque possibile, con il password guessing vale sempre, più la password è semplice più è semplice effettuare questo brute force. 
+
+Dal punto di vista della crittografia simmetrica la cosa diventa più complessa. L'attacco più ovvio è di conoscere solamente il testo cifrata, e gli algoritmi usati per cifrarlo devono assolutamente resistere a questo tipo di attacco. 
+L'attacco deve essere in grado di riconoscere quando ha successo. 
+Si può effettuare su alcune coppie note di ciphertext e plaintext. Altri attacchi si possono realizzare su plaintext noti, oppure scelto dall'attaccante per tentare di ottenere la chiave crittografica usata. 
+I protocolli crittografici dovrebbero cercare di evitare que questo attacco sia possibile. 
+
+Gli attacchi sono più semplici quanto più è lungo $m$ risotto a $K$. Sapendo questo si è nota la quantita di dati per rompere un algoritmo. 
+
+La chiave migliore è quella lunga quanto il messaggio, arbitraria. Questa viene detta one-time-pad. 
+La chiave si deteriora con l'uso e con il tempo, con tanti messaggi cifrati si facilita l'attacco, e più passa il tempo, più aumenta la probabilità che sia stata pubblicata o scoperta, attraverso tecniche di crittoanalisi.  
+
+Il cambio di chiave è una cosa importante, bisogna avere dei generatori di numeri pseudo-casuali per generare la chiave. Tipicamente sono numeri casuali, fondamentali per l'applicazione sicura di metodi crittografici. Questi generatori sono automi a stati finiti. 
+Il numero di stati è finito,, quindi il sistema è periodico, e deterministico dallo stato iniziale. Il periodo dovrebbe essere abbastanza lungo. 
+
+Un tipico PRNG, \textit{Pseud-Random Number Generator} ha uno stato interno nascosto, ed un seed su cui genera un numero. Ci sono due problemi principali su questi concetti. Se il PRNG non è di tipo crittografico, oppure se viene scelto male il seed. 
+Il tipo attacco è la predizione del prossimo numero casuale, quindi della prossima chiave generata. A volte i numeri casuali sono pubblicati. 
+
+Il seed deve essere il più casuale possibile, errori tipici sono seed pubblicati, poiché usati in altro contesto o da fonti pubbliche. Spazio del seed troppo piccolo, o sorgente non abbastanza casuale. 
+
+I numeri casuali veri sono necessari per ottenere buoni seed per PRNG. Buoni seed sono le tempistiche degli interrupt di tastiere o movimento del mouse, o gli eventi di scheduling. 
+Le librerie crittografiche danno generatori di numeri casuali di questo tipo, con una generazione molto lenta, non può essere usata al posto dei PRNG. Sono bloccanti finché on si vede abbastanza entropia. 
+
+I generatori basati su rumore termico possono necessitare di hardware dedicato TPM, \textit{Trusted Platform Module}, non è costoso ma deve essere presente sul calcolatore. 
+Tuttavia un buon seed non è sufficiente, è essenziale la non predicibilità del prossimo numero a partire dai precedenti. Le librerie standard non soddisfano il requisito di predicibilità. 
+Per cui si usano comunemente hash crittografici, essendo non invertibili non potendo predire l'hash successivo. 
+%% TODO add tabella/riassumi tabella
+
+\subsection{Protocolli}
+
+I protocolli crittografici possono essere one-way o two-way, per permettere autenticazione di entrambi gli interlocutori o di uno solo. L'autenticazione può essere del client o del server. 
+L'autenticazione del client avviene con segreto $K$ condiviso tra il client ed il server, inviando una challenge dal server al client, che la cifra con la chiave $K$. 
+Si può sniffare i messaggi per tentare attacchi ed ottenere il segreto, oppure chi legge il database di uno dei due interlocutori può impersonare il client. 
+L'attaccante può facilmente impersonare il client, con il relay attack, soprattutto quando viene riutilizzato $R$, il messaggio di challenge, a questo punto, in molti contesti potrebbe essere necessaria una mutua autenticazione. 
+
+Un nonces è un valore o stringa usato una sola volta, tutti i challenge dovrebbero essere nonce. Alle volte devono essere anche non predicibili. Un nonce può essere un timestamp, un numero di sequenza o un numero casuale. 
+
+Si può autenticare one-way con un segreto condiviso, cifrando $R$ con la chiave segreta. Questo tipo di autenticazione non è vulnerabile dal cyphertext. 
+
+Si può autenticare con una chiave pubblica, inviando una challenge $R$, l'interlocutore $B$ invia $[R]_A$. Il segreto di $A$ è solo responsabilità di $A$ di tenerlo segreto. Si può ottenere il challenge inviando da $B$ ad $A$ un challenge cifrato ${R}_A$, a cui $A$ dovrebbe rispondere con $A$. Chi legge il database di $B$ non può impersonare $R$. 
+
+
+Tutti i protocolli possono essere adattati per autenticare il server. Bisogna evitare l'uso promiscuo delle chiavi, e prestare attenzione a concatenare più algoritmi di cifratura. 
+In generale una chiave dovrebbe essere usata per un solo scopo. Quando usati insieme potrebbero rendere alcuni protocolli vulnerabili. Nuovi protocolli che usano la stessa chiave possono rendere vulnerabili vecchi protocolli. 
+
+Per l'autenticazione mutua non è sufficiente due autenticazioni one-way, una dopo l'altra. 
+Il reflection attack è un tipo di attacco che usa lo stesso server per rispondere alla sua challenge, in un'autenticazione mutua. 
+Per evitare questo tipo di attacco, i due interlocutori non devono usare la stessa operazione, si usano chiavi differenti nei due versi, chi realize protocolli implementa sempre questa tecnica. 
+
+
+La chiave simmetrica per la cifratura è detta chiave di sessione, è bene sia diversa dalle chiavi usate per l'autenticazione. Quest'ultime devono durare nel tempo, mentre la chiave di sessione si usa molto e si deteriora facilmente. Una buona chiave di sessione deve essere diversa per ciascuna sessione e non predicibile. 
+È necessario che ci sia la prova che  la chiave di sessione provenda dallo stesso soggetto che è stato autenticato. È sufficiente lo scambio di $[\{S\}_B]_A$ per la mutua autenticazione. Unn attaccante potrebbe fare replay del messaggio, ma non potrebbe decifrare la sessione seguente. 
+
+
+Le chiavi di sessione possono essere cambiate periodicamente. Il \textit{key rollover} è il cambiamento periodico della chiave di sessione, prima che renda possibile un attacco crittoanalitico. 
+Si rinegozia la nuova chiave di sessione, ma questo è un metodo inefficiente, quindi si calcola in modo efficiente sincronicamente da entrambe le prati. 
+
+%% TODO 
+
+Supponendo di avere un repository fidato con tutte le chiavi private, la magistratura potrebbe autorizzare ad intercettare e richiedere le corrispondenti chiavi private. Anche se non necessariamente la tecnologia permette queste operazioni. 
+
+
+Il protocollo si dice che abbia PFS, \textit{Perfect Forward Secrecy}, se non permette di decifrare una trasmissione registrata pur avendo segreti a lungo termine. 
+Si utilizzano chiavi effimere, o chiavi RSA asimmetriche, si usa questo nome nei protocolli per indicare che sono PFS. 
+Queste vengono generate prima di ogni scambio di chiavi di sessione, scambiate nella parte pubblica ed usate per lo scambio di chiavi di sessione, e poi dimenticate, sovrascrivendo la memoria in cui sono state salvate con numeri casuali. 
+Gli interlocutori $A$ e $B$ generano EApub e EApriv e EBpub e EBpriv. $A$ invia $[$EApub$]_A$, $B$ risponde con $[$EBpub$]_B$ e $\{S_B\}_{EA}$. E $A$ risponde con $\{S_A\}_{EB}$. Dopo questa transazione entrambi si dimenticano le chiavi private e determinano la chiave di sessione $S=S_A|S_B$. 
+
+La generazione di una coppia pubblica e privata può essere onerosa. Le chiavi per l'autenticazione a lungo termine sono asimmetriche, usate con i protocolli PFS per ottenere chiavi effimere e memorizzate. Le chiavi effimere sono asimmetriche, usate solo nei protocolli PFS, per scambiare chiavi di sessione. Mentre le chiavi di sessione a corto termine, sono simmetriche ed usate per cifrare i dati all'interno di una sessione. 
+
+Il primo protocollo Diffie-Hellman, gode di PFS, basato sul problema del logaritmo discreto. usato per scambiare chiavi effimere per RSA. Si hanno due numeri noti pubblicamente $p$ e $g$, con delle proprietà particolari. 
+Entrambi gli interlocutori hanno due numeri casuali $R_A$ e $R_B$ dimenticati, e si scambiano $g^{R_A}\text{mod }p$ e $g^{R_B}\text{mod }p$. In questo modo $A$ e $B$ prendono le chiavi di sessione come $g^{R_AR_B}$. 
+È il protocollo di scelta pe rlo scambio di chiavi di sessione. Per autenticarsi si usa una firma di una chiave asimmetrica usata solo per l'autenticazione. 
+
+
+Per intercettare legalmente una comunicazione, l'autorità preposta fa MitM attivo nei confronti dei due interlocutori. 
+%% TODO impossibilità sniffing
+
+\subsection{Certificati}
+
+%% TODO add certificati in-line expr
+
+Un certificato è un documento firmato che stabilisce che una chiave pubblica è relativa ad un certo nome. Un certification authority (CA) è un'organizzazione che emette certificati con la sua stessa chiave privata. Deve verificare che il soggetto sia identificabile chiaramente con il nome dichiarato. 
+La certificazione può essere delegata da CA ad altre CA. Un verifier si fida di una CA, poiché questa a sua volta si fida di un altro CA. Tecnicamente si esprime tramite una catena di certificati. Un certificato self-signed è un modo per memorizzare la chiave pubblica associata ad un nome, non vi è nessuna semantica di fiducia. Si tratta solo di un modo per memorizzare per omogeneità con le altre chiavi pubbliche. 
+
+Il certificato deve contenere indicazioni sulla possibilità di firmare certificati. 
+
+
+Ci sono vari livelli di fiducia, in una monarchia si una sola CA. Una monarchia più una registration authority (RA) a cui delega le verifiche, ma comunque firmati da CA. Altre deleghe includono trust anchor che firmano anche i certificati, creando catene. 
+In oligarchia ci sono vari trust anchor, modello usato dei browser. Nell'anarchia ogni utente sceglie la trust anchor e chiunque può emettere certificati, si tratta del modello usato da PGP. 
+
+
+La delega dei certificati può essere vincolata in modo da creare certificati solo pe dei sotto-domini. Esiste un altro campo da aggiungere al certificato, comunque da verificare. 
+
+Se si pubblicano delle chiavi private, il certificato asserisce che tutto ciò che è firmato dalla chiave privata è firmato dal soggetto della chiave privata. 
+In questi casi il soggetto può essere impersonato senza sforzo. 
+
+Esiste il concetto di validità del certificato, la probabilità che una chiave privata è sia pubblica aumenta con il tempo. Quindi in un certificato si inserisce anche un campo di validità. Il verifier ha l'onere di verificare che i dati sulla catena siano validi. 
+
+Se la chiave viene pubblicata durante il tempo di validità bisogna revocare il certificato. Il verifier ha l'onere di verificare che i certificati della sua catena non siano revocati, ed il soggetto ha l'onere di chiedere immediatamente la revoca all'issuer. 
+
+La CM emette liste firmata di certificai validi, ma revocati, \textit{Certificate Revocation List} (CRL). Il certificato ha un ulteriore URL da cui si deve scaricare la CRL, periodicamente. 
+
+Esiste il protocollo OCSP, \textit{Online Certificate Status Protocol} on-line revocation server, per applicare requisiti stringenti per ottenere lo stato del certificato in tempo reale. 
+I browser permettono di configurare una serie di configurazioni per i certificati. 
+A seconda dei default varia la sicurezza, poiché i browser variano sui default, OCSP è disattivato per default. 
+
+
+Il formato standard dei certificati è stabilito da X.509, e dal profilo PKIX, RFC 4212. Le specifiche sono date mediante ASN.1, codificati in binario, \texttt{.der}, standard descritto da ASN.1. La variante \texttt{.pem} è ASCII, corrispondente. 
+
+
+PCKS, \textit{Public Key Cryptography Standard}, pubblica algoritmi di crittografia standardizzati da RSA. Fissano codifiche precise per varie tipologie di dati crittografici, descrivono come firmare e cifrare i messaggi, le password, i formati dei messaggi e delle chiavi private, ecc. Come richiedere una certifica ad una CA. 
+
+Per richiedere un certificato si crea una CSR, si crea una coppia di chiave privata e pubblica, creando un certificato self-signed che viene inviato all'issuer. Questo controlla il CSR con la propria chiave, verifica caratteristiche, e firma con la propria chiave privata e la re-invia al soggetto. 
+
+\texttt{openssl} è un tool de-facto standard per creare e gestire certificati. Questo supporta molte altri tipi di operazioni crittografiche. 
+
+I punti critici sono i verifier, ovvero i browser, il loro comportamento non quasi mai ortodosso. 
+
+%% TODO 
+Un altro problema sono gli issuer che non sempre si comportano secondo le esigenze di sicurezza. 
+
+L'\textit{Automatic Certificate Management Environment} (ACME) è un protocollo per verificare la possessione di domini automatica, ad un costo economico. 
+
+%% TODO add fix, interazione utente-browser
 
 % 2
 % 222
