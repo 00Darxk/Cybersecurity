@@ -427,7 +427,7 @@ I DNS sono anycast, quindi più di uno rispondono allo stesso IP, si utilizzano 
 Questo attacco consiste nell'annunciare nel protocollo di routing da un certo router sotto il controllo dell'attaccante, una rotta che non dovrebbe essere annunciata. 
 In questo modo si crea un bacino di attrazione per raccogliere il traffico destinato ad un router sano. 
 
-QUesto viene effettuato dai router secondo lo standard per distribuire il traffico della rete. 
+Questo viene effettuato dai router secondo lo standard per distribuire il traffico della rete. 
 
 %% TODO
 
@@ -1047,7 +1047,7 @@ I sistemi moderni sono potetti da questi attacchi in molti modi. Invece di attac
 
 
 Il buffer può essere allocato nell'heap allocando delle zone di memoria. 
-La tecnica sfruttata è un array a puntatori a codice che esprimono il tipo dell'oggetto, che puntano ai metodi concreti che devono essere chiamati a seconda del tipo dell'oggetto. QUesto avviene in linguaggi orientati all'oggetto. 
+La tecnica sfruttata è un array a puntatori a codice che esprimono il tipo dell'oggetto, che puntano ai metodi concreti che devono essere chiamati a seconda del tipo dell'oggetto. Questo avviene in linguaggi orientati all'oggetto. 
 Nell'heap sono presenti molti puntatori a codice più o meno diretti, ed esiste almeno un puntatore ed un puntatore di array a codice per ogni oggetto. In C++ questo avviene specificando la parola chiave \texttt{virtual}, mentre ein Java questo avviene di default, poiché il polimorfismo è sempre abilitato. 
 
 A questo punto l'attacco non parte quando la funzione termina, ma quando un metodo viene invocato. 
@@ -1280,11 +1280,159 @@ Alcuni di questi principi si aiutano a vicenda, mentre altri sono antagonisti tr
 Questi principi sono molto importanti e molto noti. 
 %% !! ALL'ESAME CHIEDE INTERAZIONI (anche non in slide)
 
+\subsection{Modelli}
+
+I modelli sono schemi astratti che trovano una realizzazione poi completa, e si rivelano particolarmente utili e diffusi nelle loro implementazioni. Permettono di descrivere in astratto ciò che può essere implementato in maniera diversa. 
+
+Un sistema informatico viene tipicamente usato da più utenti contemporaneamente, soprattutto nelle architetture cloud dove le risorse sono diffuse da molti utenti paganti. Allo stesso modo un sito web viene usato da molti utenti. 
+Molti di questi sistemi vengono utilizzati senza che l'utente se ne accorga. 
+
+
+Sistemi diversi hanno interessi diversi, alcuni potrebbero trarre vantaggio dal cooperare, ed altri dal non cooperare tra di loro. Spesso c'è anche la necessità di cooperare su certe risorse, mentre gli utenti non cooperano. 
+Si entra nel dettaglio di uno dei modi per implementare il principio di confinamento. Alcuni di questi modelli sono particolarmente importanti, poiché adottati dalla maggior parte dei sistemi moderni. 
+
+I modelli devono definire politiche di sicurezza ed imporre le politiche di sicurezza, delle configurazioni e degli approcci progettuali relativi a queste politiche. Quindi hanno uno scopo teorico ed applicativo. 
+
+Per confinare bisogna distinguere gli utenti, i soggetti, identificare l'operazione richiesta dal soggetto, l'oggetto su cui opera e poi prendere una decisione su ammettere o negare l'operazione. Opzionalmente si possono loggare queste operazioni. 
+
+I modelli architetturali descrivono come deve essere realizzato un sistema. I primi due sono molti noti, e si riferiscono a degli standard, che definiscono certi approcci in maniera astratta. Il terzo, chiamato delega a controllare, non ha un nome standard, tuttavia, si può attribuire a moltissimi schemi concettuali per i sistemi, per cui è bene parlarne. 
+
+\subsubsection{AAA}
+
+Il primo modello è \textit{Authentication, Authorization and Accounting} (AAA), metodologia introdotta nel 2000, orientata alle reti, definita in IETF RFC 2903. Radius è un protocollo AAA, aperto, per cui è stata creata questa metodologia standard. Questo è un protocollo interoperable e standardizzato da un'altra RFC, esiste un altra versione aggiornata più recente, sempre AAA. 
+Non necessariamente AAA si abbina ai protocolli, ma hanno un processo molto simile, ora è associato soprattutto alla sicurezza e non solo alle reti. 
+
+
+Il concetto di accounting non è molto rilevante nella sicurezza, al contrario delle prime due, quali l'autenticazione e l'autorizzazione. La traduzione diretta è contabilità, nell'ambito dei servizi di connettività, all'epoca erano del tipo dial-up ed ADSL, si è reso necessario l'utilizzo di questo tipo di sistemi, si parla di accounting considerando altri termini quali \textit{Auditing} o \textit{Accountability}, in qualche modo legati all'accounting, in pratica si tratta di logging. 
+
+Nel mondo delle telecomunicazioni si parla di accounting per stabilire il costo da attribuire all'utente. L'autenticazione è la base da cio so accetta l'autenticazione dell'utente, tendenzialmente umano, può essere identificato da username e password, o da dati biometrici, o chiavi fisiche o crittografiche. 
+Quando l'utente viene autenticato viene rappresentato nel sistema da un identificatore, è fondamentale per poter distinguere gli utenti, poiché ogni sua azione è collegata al suo UID. Ogni eventuale autorizzazione prende come input questo UID. Non necessariamente tutti gli utenti hanno un identificatore. Su un web server ci sono utenti non autenticati, spesso si attribuisce un identificatore temporaneo a questi utenti, tipicamente per applicare pubblicità mirata. 
+Gli utenti senza utenza, nel ruolo guest, hanno tutti gli stessi diritti, e meno rispetto ad un utente autenticato. Spesso nei sistemi moderni si trovano utenti guest. 
+
+
+\'{E} fondamentale che ogni utente venga rappresentato da un unico identificatore, altrimenti alcune policy non potrebbero essere forzate in automatico, questa in realtà non è una policy, e non è possibile forzarla tecnologicamente. Tipicamente i sistemi sono limitati, fino a prima di Windows XP e Ubuntu si aveva un unico utente amministratore condiviso tra i vari amministratori. 
+
+Se un utente viola una certa policy, è possibile che il suo accesso venga revocato, se l'utente ha più utenze, se viene chiusa una delle due, non gli viene precluso l'accesso al sistema. 
+Inoltre se due operazioni non devono essere possibili contemporaneamente per una questione di conflitto di interessi, avere due UID potrebbe rendere possibile avere accesso alle due operazioni contemporaneamente. 
+
+Nell'altro caso analogo si ha un singolo identificatore per più utenti, in questo caso non è più possibile associare un'azione o evento ad uno solo dei soggetti responsabili. Il responsabile è tenuto a giustificare il suo operato, e se non è possibile determinare il soggetto specifico, si perde di accountability, spesso è imposto per legge. Per il GDPR, deve essere possibile arrivare dall'UID alla singola persona. 
+Chiaramente è legato al logging ed all'auditing. 
+Se più utenti utilizzano lo stesso UID, non è possibile ottenere \textit{Strict Accountability}, la possibilità di ricondurre sempre un'attività loggata ad un singolo oggetto. I sistemi moderni spesso permettono più utenze o anche un'utenza mista, per cui rappresentano delle anomalie.  
+
+
+L'autorizzazione, avendo identificato l'utente, deve determinare le operazioni conformi o non conformi alle policy di sicurezza, ammesse per questo utente. 
+Questo segue il principio di mediazione. L'autorizzazione prevede tre fasi, nella prima l'utente invia la sua richiesta ad un qualche entità che rappresenta il sistema, possono essere delle syscall. 
+Il controllo di accesso è la seconda fase, e si realizza in base alle policy di sicurezza, nella terza fase, concedendo o negando l'operazione richiesta. 
+
+
+L'auditing, che sarebbe l'accounting, verifica che ciò che accade all'interno del sistema sia conforme, viene realizzato manualmente o in parte, poiché le anomalie possono essere identificate solamente da un'operatore umano. Tuttavia si prova sempre a renderlo più automatizzato per abbassare i costi, e rendere più efficiente e veloce questo processo. 
+Auditing ha molte connotazioni, si può intendere nel senso di controllo di accesso, diverso dal controllo di accesso durante l'autorizzazione. Il log auditing analizza i log per cercare eventuali anomalie. 
+L'auditing può essere anche di procedure o competenze, ovvero di persone. 
+
+
+
+Tipici eventi oggetti di auditing sono autenticazione, richiesta d'accesso, risultato dell'access control e risultato dell'operazione. Dal modello AAA possono essere utili altre operazioni. 
+A seconda dei livelli il modello potrebbe cambiare leggermente. Quando un utente si autentica viene creato un utente che rappresenta l'utente in molti processi, e per ognuno di questi deve essere verificato l'access control. 
+% Su un web server questa viene realizzata da una sessione
+
+% Si possonoa vere utenti che fanno capo alla stessa utenza. 
+
+Tra un accesso e l'altro un utente può effettuare altre operazioni, usando servizi pubblici. 
+
+\subsubsection{Referenct Monitor}
+
+Il secondo modello viene chiamato \textit{Reference Monitor} o \textit{security kernel}, nasce nel mondo dei sistemi operativi e riguarda la parte del kernel dedicata alla sicurezza del sistema operativo. Siccome quella parte è così importante si è deciso di certificarla, e con un livello di sicurezza maggiore di B2, è richiesto questo pezzo di software. 
+Questo deve avere le caratteristiche di essere invocato ad ogni richiesta di accesso, a prova di intrusione e abbastanza piccolo da essere verificabile, ovvero un operatore può verificare a mano la sua integrità. Non può essere sparso. Mentre le prime due caratteristiche sono abbastanza ovvie quest'ultima non è direttamente comprensibile come requisito. 
+Linux ha vari security kernel, divisi in moduli e si può scegliere quale tra questi abilitare. 
+
+Con i tre pezzi di soggetto, oggetto ed operazione verifica con le policy se questa richiesta è conforme. 
+
+
+Mentre il codice interno di Windows non è ufficialmente pubblico, il security kernel è descritto nel dettaglio, partendo da un libro e da molti tool realizzati da ex dipendenti di Microsoft, che in seguito furono acquisiti da Microsoft. Il codice per il security kernel di Linux è ovviamente open source. 
+
+Uno di questi security kernel è SELinux, che effettua un controllo principalmente granulare, ma esistono altri controllori di accesso che non sono semplicemente granulari poiché offrono altri servizi. Per tutti i processi di una macchina si può attaccare un debugger se il processo debuggato è figlio. Questo è importante, poiché se fosse possibile leggere direttamente la memoria di un processo si romperebbe il confinamento. 
+
+Si possono mettere in serie più controlli di accesso tra di loro. 
+
+\subsubsection{Delegation}
+
+L'ultimo tipo di modello è la delega del controllo. 
+
+Alle volte c'è un soggetto che deve accedere ad una risorsa senza avere i diritti di accedervi, anche se dovrebbe, ma ciò non è possibile poiché si darebbero troppi diritti. 
+La granularità del meccanismo di policy per cui si vuole effettuare questo controllo non è adeguata alla policy stessa. Questo può essere il caso di un utente che vuole modificare la propria password, non è possibile che acceda al password database, ma deve comunque essere in grado di modificare la propria password. 
+Si considera quindi un delegato $D$, per abilitare un soggetto $S$ a svolgere un'azione eccezionale nei limiti imposti da una certa policy. Il soggetto si avvale di un delegato per effettuare l'accesso al posto del soggetto stesso. Questo effettua l'accesso a vantaggio del soggetto, effettuando un access control aggiuntivo, pensato per questo problema. Poiché questo oggetto intermedio è specifico per una certa operazione può effettuare controlli mirati allo scopo per cui sono stati creati. 
+
+Sudo è un delegato che effettua access control, con una policy imposta nel file \texttt{sudoers}. Quindi che questo delegato è critico dal punto di vista della sicurezza. 
+
+Questo schema è pervasivo poiché risolve un problema molto comune. 
+
+
+Le policy sono divise in due tipi, queste due metodologie non differenziano la policy, ma da chi può essere alterata, sono \textit{Discretionary Access Control} (DAC) e \textit{Mandatory Access Control} (MAC). Nel DAC, gli utenti hanno il diritto di cambiare i diritti delle risorse, esiste il concetto di utente proprietario. che può dare a sua discrezione l'accesso ad un altro utente. Questo è il sistema utilizzato da tutti i sistemi operativi moderni. 
+
+Nel MAC quando una risorsa nasce, questa nasce con dei diritti che rimangono per sempre fino a quando la risorsa muore. Non c'è il concetto di proprietario, effettivamente il proprietario è l'organizzazione che decide il suo utilizzo. In un certo istante non è detto che esista un amministratore di tipo root, per sicurezza, per impedire privilege escalation, ma un sistema senza amministratore non può essere amministrato. 
+Non necessariamente un amministratore di sistema è richiesto per il funzionamento del sistema, se questo sistema è dinamico e cambia nel tempo, con la necessità di installare e configurare nuovi servizi allora può essere necessario avere un amministratore. 
+
+Alcuni sistemi possono essere configurati per non avere utenti amministratori, alcuni utenti potrebbero essere configurati per modificare la configurazione. Ci potrebbe essere un kernel dove non è possible cambiare tra modalita permissive ed enforcive per SELinux, nella prima modalità controlla le policy, ma garantisce sempre l'accesso alla risorsa, salvando nei log il risultato del controllo, mentre in modalità enforcive applica effettivamente le policy. In questa modalità non c'è un effettivo amministratore del sistema, poiché già si è configurato in modalità permissive il sistema. Per cambiare la configurazione bisogna cambiare il kernel, poiché non permette di cambiare tra queste due modalità. 
+Anche Windows ha un MAC chiamato \textit{Mandatory Integrity Control} (MIC), solo in scrittura. 
+
+La sicurezza del DAC è legata all'utente, ed è più flessibile e facile per l'amministratore. In certi sistemi come Fedora e distribuzioni di RedHat sono presenti entrambi i sistemi, dove il DAC viene usato per gli utenti, mentre i servizi sono confinati dal MAC. Questi due sistemi convivono, e forniscono l'accesso solo se entrambi questi access control lo permettono. 
+Quando si inseriscono più access control, l'accesso viene fornito se tutti lo permettono. Per cui l'ordine può essere arbitrario. 
+
+Tipicamente i reference monitor ed i MAC sono simili, ed un reference monitor può implementare potiche MAC, spesso sono requisiti per alti livelli di sicurezza. 
+
+
+Un altro modello è formato da un \textit{access matrix}, molto flessibile che descrive i diritti di ciascun oggetto sugli oggetti e soggetti. Questo è formato da una matrice con i soggetti sulle righe, e gli oggetti, più i soggetti, sulle colonne. Un arbitraria entry in questa tabella è un sottoinsieme dei diritti. 
+
+Questo può essere un modello di un database di sicurezza. Un certo soggetto può cambiare certe caselle, attraverso transizioni di stato. Lo stato di protezione di un sistema è rilevante per la sicurezza. 
+Questa rappresentazione a matrice è estremamente costosa, e spesso si preferisce una rappresentazione a matrice sparsa. La gran parte di questa matrice sparsa è vuota, si possono rappresentare le caselle non zero come una hashmap, indicizzate dalla riga e colonna, mentre ritorna zero se non c'è niente in quella posizione. Oppure si può avere una lista per ogni riga corrispondente alle colonne in cui sono presenti degli oggetti. 
+Questa lista per colonna viene chiamata access control list, ad ogni oggetto è associata una struttura dati che esprime quali soggetti possono agire con l'oggetto stesso e con quali operazioni. Questo è come viene realizzato un filesystem. 
+
+Oppure possono essere capabilities, ad ogni soggetto viene associato cosa può fare, quindi una struttura dati contenente le informazione delle colonne. I processi non hanno capabilities completa, non sa la struttura dati completa, ma dal file sa chi può accedere a quel file. 
+Per ogni processo di Linux sono specificate delle capabilities, nel manuale di Linux sono descritte le capabilities di default. 
+
+Un soggetto può possedere un certo oggetto, ed ha la possibilità di modificare i diritti associati. Ciascun file può avere più owner. L'ownership è trasferibile, su Unix si può trasferire con \texttt{chown}. Il possedere un file può avere delle ripercussioni legali, il sistema Windows non permette di trasferire l'ownership direttamente, ma permette di dare il diritto ad un altro utente di prendere il file. Non lo può regalare direttamente, oppure l'owner non può essere modificabile. 
+
+Avendo un file si possono modificare i permessi, abilitando altri utenti ad accedere a quel file. Questo si chiama \textit{grant}, dal nome del comando SQL GRANT. Il soggetto ha diritto di modificare i diritti di tutta la colonna di soggetti che possiedono l'oggetto del grant. Non può assegnare più diritti di quanti non possiede. 
+La matrice di accesso può rappresentare sia diritti modificabili, grant, che immutabili, se sono grant sono modificabili, altrimenti sono immutabili e rimane fissa. 
+Su una stessa colonna il soggetto con più permessi più dare o togliere permessi ad altri soggetti sullo stesso oggetto. 
+L'amministratore si può immaginare come un owner di tutto. 
+
+
 \clearpage
 
 \section{System Security}
 
 \subsection{Unix/Linux: Access Control}
+
+L'access control è eseguito dal kernel quando un soggetto vuole accedere ad una risorsa, tramite una syscall. La lingua franca per il controllo di accesso su Unix/Linux è il controllo dei file, poiché tramite file specifici sotto \texttt{/proc} o \texttt{/dev} si può controllare il sistema. Su Windows la situazione è molto diversa. 
+L'autenticazione dipende dal sistema operativo, e crea il primo processo dell'utente. Il processo che fa l'autenticazione è privilegiato, poiché può lanciare processi con le credenziali di utenze diverse. 
+In tutte le altre situazioni un processo nuovo eredita le credenziali del padre. Questo processo prende i dati dal database di utenti, sicuramente l'UID, mentre il tipo di autenticazione dipende da altri aspetti. Ci possono essere altri dati legati a dei vincoli per l'autenticazione. 
+Chi ha il database delle password cifrato riesce, o è molto probabile riesca ad ottenere le password, anche essendo cifrata ha una lunghezza limitata e può essere determinata. 
+
+Tradizionalmente ci sono quattro approcci all'autenticazione. Sono qualcosa da sapere, come una password, qualcosa da possedere, una chiave, una caratteristica biometrica o una posizione fisica. 
+Le password di login sono vulnerabili di default, e se sono troppo corte. Ci sono una serie di regole per generare password semplici per evitare che gli utenti le applichino. Attacchi alle password possono essere online, senza possedere il database delle password, ed attacchi offline, dove è noto il database delle password cifrato. 
+
+%% !! CHIEDE SPESSO DIFFERENZA ONLINE VS OFFLINE
+
+Attacchi online possono usare script che automatizzano il normale login, può provare poche password al secondo, non ha necessità dell'accesso al database, ma è facile da impedire con un'adeguata configurazione, come richiedere un tempo sempre maggiore di attesa ad ogni tentativo fallito. 
+Attacchi offline hanno più software specifici e sofisticati per invertire una password, sono molto più veloci, ma necessitano l'accesso al database e sono parallelizzabili efficaci e difficili da contrastare, se il database è stato violato. 
+Da un database delle password un attaccante abbastanza motivato è molto probabilmente in grado di ottenere l'accesso al sistema. Si possono usare tecniche proattive per mitigare questo attacco, usando strumenti crittografici per rallentare il processo di invertire la password. Comunque è importante scegliere delle password buone, altrimenti è sempre possibile identificarla facilmente. 
+
+Purtroppo, non è facile far scegliere agli utenti buone password, è molto difficile generare una password forte, e facilmente ricordabile mnemonicamente. Si può costringere l'utente a scegliere delle buone password utilizzano gli stessi software per invertirle, ed in caso rifiutandola se è troppo semplice. 
+Con password lunghe e cambiate frequentemente si va contro il principio di usabilità, e non potendole salvare in memoria, si può salvare su un password manager. 
+Questo è un software che memorizza username e password in maniera cifrata, ed è pensato per mantenere le password in maniera sicura. 
+Uno famoso è KeePass, open source, tiene un database delle password ed altri dati allegati alla password, cifrati su di un database accessibile da una stessa password centrale. Possono permettere solamente di copiare ed incollare la password, e cancellarla dalla clipboard in un tempo limite. 
+Inoltre, questi possono inserire autonomamente o con un plugin apposito nel browser la password senza l'intervento dell'utente. Si può configurare la cifratura in modo che sia cifrata un numero arbitrario di volte, in modo che un possibile attacco sia molto più costoso su questa password principale. 
+Se il database è basato sul cloud, si può usare una stringa di bit arbitraria che si inserisce sui dispositivi richiesti, in modo che per aprire il database sia necessaria oltre alla password anche questa sequenza arbitraria. 
+
+Un altro tipo di password senza un database consiste nel creare un hash a partire dalla password centrale e l'URL di login. Il database è contenuto in memoria, e chi può accedere alla memoria facendo debugging è in grado di leggere i contenuti del database. 
+Fino a poco tempo fa qualunque processo di debugging poteva attaccarsi a qualunque processo dell'utente, ormai non è più possibile, si può realizzare solo se il processo da debuggare è un processo figlio. 
+
+Chiaramente bisogna fidarsi del software di database di password, e per evitare l'uso da parte di un altro utente sulla stessa macchina si può impostare che si chiude automaticamente in un certo intervallo di tempo. 
+
+\href{https://www.passwordcard.org}{Passwordcard} è un servizio che genera una matrice pseudo-casuale e l'utente può determinare una serie di regole per generare la password a partire da una posizione iniziale. Questa matrice può anche essere pubblica, e sapendo che la regola per generarla è sempre la stessa non è possibile determinala senza conoscere la regola. Questo è un modo per creare password difficili senza ricordarsele. 
+
+
 
 
 I processi accedono alle risorse tramite il Kernel, questo esegue il controllo di accesso, la verifica che l'operazione richiesta di un certo processo tramite una syscall sia conforme alle policy che il sistema ha configurato. 
@@ -1438,7 +1586,7 @@ Esprimere le policy come matrici di accesso è relativamente inefficiente.
 Un firewall dovrebbe implementare il principio di limitazione completa, se questo non avviene per una questione di progetto o di compresso tra costi e prestazioni, oppure per errori di configurazione di uso scorretto delle risorse di rete, allora può rappresentare una vulnerabilità. 
 
 Firewall stateless si basano su regole di filtro dei pacchetti in base alla quadrupla indirizzo e porta sorgente e destinazione. 
-Spesso non vengono chiamati stateless firewall, ma screening routers, e sono dei router configurati con delle liste di accesso di controllo. La decisione viene presa solo in base al pacchetto corrente, senza mantenere alcuno stato, ignorando questioni di caching sulla tabella di routing, che non viene pensata per la sicurezza. QUando si parla di firewall si riferisce a firewall di tipo stateful. Questi si ricordano il loro stato, dovuto a connessioni. 
+Spesso non vengono chiamati stateless firewall, ma screening routers, e sono dei router configurati con delle liste di accesso di controllo. La decisione viene presa solo in base al pacchetto corrente, senza mantenere alcuno stato, ignorando questioni di caching sulla tabella di routing, che non viene pensata per la sicurezza. Quando si parla di firewall si riferisce a firewall di tipo stateful. Questi si ricordano il loro stato, dovuto a connessioni. 
 
 Il concetto di connessione è molto importante per questi firewall, ha uno stato in un certo istante, per ciascun pacchetto viene associata una connessione. Può essere nuova o pregressa. 
 Alcuni pacchetti non sono associati ed associabili. Nel momento in cui arriva un pacchetto, il primo pacchetto di una connessione la crea, ed i successivi pacchetti di una connessione vengono associati a quella connessione. 
@@ -1565,7 +1713,7 @@ Non si cono problemi di cache e RAM, ma bisogna utilizzare di più la CPU, ed è
 A volte non funziona, quando i protocolli coinvolgono più sessioni. 
 
 
-Trattando il problema del single point of failure, si considerando le configurazioni di tipo \textit{High Availability} (HA), per diminuire il down-time sopportato a causa di eventuali guasti. QUeste configurazioni sono tolleranti ai guasti per mezzo di elementi ridondanti. 
+Trattando il problema del single point of failure, si considerando le configurazioni di tipo \textit{High Availability} (HA), per diminuire il down-time sopportato a causa di eventuali guasti. Queste configurazioni sono tolleranti ai guasti per mezzo di elementi ridondanti. 
 Si chiama \textit{fail over}, poiché nel momento di un guasto, un altro elemento lo rimpiazza. 
 Il sistema continua a funzionare in uno stato degradato, sia in termini di prestazioni che in termini di tolleranza ai guasti. 
 
@@ -1597,7 +1745,7 @@ Questa si può considerare una delle possibili contromisure, contro un ipotetico
 Quando si parla di contromisure, si parla sempre di costi associati ai rischi rispetto ai costi delle contromisure. 
 
 
-Esiste un altro contesto in cui non c'è normalmente ridondanza, e potrebbe essere utile averla. QUesto è il default gateway, normalmente una LAN è servita da un router che rappresenta il default della LAN. 
+Esiste un altro contesto in cui non c'è normalmente ridondanza, e potrebbe essere utile averla. Questo è il default gateway, normalmente una LAN è servita da un router che rappresenta il default della LAN. 
 Questo router è il single point of failure, poiché se si guasta non è più possibile comunicare con l'internet. 
 È possibile avere un gateway ridondato, ma non è così semplice, poiché le macchine di default non lo supportano, anche con DHCP, le configurazioni delle macchine rimangono statiche, fin quando non scade la configurazione fornita dal router. Le macchine vedono un solo default gateway alla volta. La soluzione popolare è usare un fail-over da accendere quando si guasta il router di default. 
 Un'altra soluzione molto invasiva consiste nell'utilizzare ogni macchine nel protocollo di routing. Normalmente non avviene poiché è uno spreco installare RIP o OSPF su macchine dedicate ad operazioni completamente diverse. 
