@@ -1129,10 +1129,52 @@ Tra i dati realizzati non sempre sono presenti frequenza ed impatto.
 Questo da luogo ad un piano impatto-frequenza, tipico, definisce che la perdita è accettabile se minore di una certa soglia. 
 
 
-A fronte di un rischio si può accettare, se ha un rischio sufficientemente basso; si può mitigare sul fronte della frequenza, inserendo contromisure proattive, per diminuire la perdita attesa; oppure mitigare sul fronte dell'impatto con contromisure reattive. 
+A fronte di un rischio si può accettare, se è sufficientemente basso; si può mitigare sul fronte della frequenza, inserendo contromisure proattive, per diminuire la perdita attesa; oppure mitigare sul fronte dell'impatto con contromisure reattive. 
 Oppure se non è possibile offrire contromisure dirette, si trasferisce il rischio, tramite assicurazioni, o consorzi di mutuo soccorso, tipiche per le banche e non le organizzazioni. 
+Un'ultima opzione è evitare il rischio, evitando di intraprendere l'attività che espone il rischio. 
 
-%% TODO 14:20:00
+
+Tutte queste operazioni spostano i rischi sul piano frequenza-impatto. Trasferendo il rischio si evita completamente l'impatto, mitigandolo solo in parte, mentre mitigando la frequenza agisce solo sulla frequenza del rischio. Mentre rischi da evitare sono ad impatto e frequenza entrambe elevate. 
+
+Alcuni rischi con un impatto molto alto ed una frequenza molto bassa, si trovano in una zona di rischio accettabile, il modello non necessariamente funziona adeguatamente, poiché un rischio con un impatto sufficientemente elevato non è più tollerabile anche con bassa frequenza. 
+Quindi dopo un certo livello di impatto bisogna troncare questo modello, si ha un massimo impatto per un singolo evento avverso tollerabile, nonostante la sua bassa frequenza. 
+
+Questo tipo di eventi ad altissimo impatto si chiamano catastrofi, e può essere difficile o troppo costoso trasferire il rischio. Per poterli gestire bisogna mitigare l'impatto con dei piani di \textit{disaster recovery} o \textit{business continuity}. Possono essere catastrofi naturali, ma potrebbero essere anche eventi come guerre. 
+
+Questo discorso si considera con l'idea che il prodotto tra frequenza ed impatto è la valutazione del rischio, tuttavia questo modello è una stima limitata e difficile da realizzare. L'obiettivo di questa valutazione è comparare i rischi tra di loro, quindi riuscire a stimare per ciascun riscio quanto più possibile oggettiva, e c'è un problema di omogeneità tra i vari rischi. Questi vari rischi potrebbero essere stimati con metriche anche non comparabili. 
+Bisogna scegliere un metodo di classificazione omogeneo, può essere qualitativo, senza usare metriche monetarie, usando metriche astratte. Questo non offre informazioni sulla perdita, ma permette comunque di comparare i rischi tra di loro. 
+In questo modo, tuttavia, si perde l'oggettività dell'analisi, soprattutto se la stima viene realizzata con metriche qualitative. 
+
+Sarebbe utile avere degli standard, interni ad un'organizzazione, oppure disponibili come prodotti, un manuale, un software per stimare i rischi. 
+
+
+Il risultato dell'analisi è una tabella con una descrizione del rischio ed una valutazione del rischio non trattato, con le metriche usate per valutarlo. Questa tabella si ordina per rischio crescente e si considerano le prime righe. Il risultato dell'analisi può contenere altre colonne, come il dipartimento interessato, il responsabile dell'attività, o indicare la necessità di analisi successive. A ciascuno di questi rischi viene affiancata una contromisura, da integrare. 
+
+Può essere già presente questa tabella senza le contromisure, e bisogna usarla per determinare le contromisure da applicare per i vari rischi e come applicarle. Questa è la parte ingegneristica, viene usato come input per la fase di analisi e progettazione delle contromisure. Queste possono comprendere cambiare un processo, utilizzare o comprare prodotti di sicurezza. Si possono avere più alternative possibili per ciascuna contromisura. 
+
+Queste contromisure sono l'output di una fase di progettazione orientata alla sicurezza.
+Accanto ad una contromisura c'è un progetto pilota, per comprendere se è fattibile, accettabile da parte degli utenti, ed economicamente realizzabile. Per determinare la migliore tra varie alternative, oltre a questi fattori si considera la sua efficacia, misurata dal rischio residuo, il rischio dell'attività dopo l'applicazione della contromisura. Se si ha una valutazione in termini quantitativi si può effettuare arbitraggio per valutare se conviene inserire questa contromisura rispetto al ritorno di investimenti dopo la sua implementazione rispetto a semplicemente accettare il rischio. 
+Non sempre il costo è l'unico vincolo per la decisione della contromisura, ogni volta che se ne applica una i rischi si modificano e bisogna determinare se il vantaggio ricavato dalla riduzione del rischio è sensato rispetto alle altre opzioni, e le interazioni tra le contromisure già installate. 
+
+L'idea è creare una composizione di contromisure per mitigare i rischi più elevati che rientri in un budget, o vincoli specifici dell'azienda come delle normative da seguire o contratti economici con vendor specifici. 
+
+
+Si analizzeranno delle primitive di contromisure che possono essere utile per mitigare i rischi, primitive di altro tipo sono specifiche per altri contesti come la formazione del personale. 
+Bisogna determinare un piano di rientro o roadmap per implementare tutte le contromisure scelte. Per attuare una contromisura si ha bisogno di risorse, monetaria e di personale, hanno una disponibilità limitata nel tempo. Per cui bisogna assegnare nel tempo queste risorse per poter implementare le contromisure senza interrompere l'operatività dell'organizzazione. Quindi si ha un limite per intervallo di tempo delle possibili risorse da assegnare all'applicazione di questo piano di rientro. 
+
+Ci possono essere vincoli aggiuntivi, normativi, del management, di mercato. Se una contromisura è molto complessa, questo può richiedere del tempo, ci sono dei progetti pilota che possono richiedere una gestione indipendente, potenzialmente con un'analisi dei rischi dedicati. 
+
+Sapendo le contromisure e come attuarle, bisogna determinare chi è responsabile di implementare queste attività, poiché per questioni legate alla sicurezza deve essere presente o un singolo responsabile o un team dedicato. Tipicamente si delega sfruttando l'organigramma aziendale. 
+
+Il piano potrebbe prevedere esso stesso un piano di revisione, sicuramente ci possono essere delle revisioni determinate da eventi, se cambia la superficie di attacco o la normativa. 
+Se si è realizzato il piano con risorse interne, se si effettua la revisione con le stesse risorse si ha un conflitto di interessi, è buona prassi che si usino team diversi per le varie fasi di redazione, attuazione e revisione. Bisogna scegliere quando realizzarlo in-house e quando delegarlo ad enti esterni. 
+
+Nessun piano è perfetto, quindi eventualmente ci sarà un incidente, che dovrà essere gestito. Bisogna determinare chi gestisce l'incidente e gli aspetti legali, se sporgere denuncia o informare enti predisposti, secondo varie normative, in caso bisogna mantenere le prove, in certi casi sporgere denuncia è un atto dovuto. 
+Bisogna determinare come condurre le relazioni co l'esterno, clienti o altre organizzazioni. 
+
+Dopo l'incidente bisogna revisionare il piano di rientro, per valutare le azioni effettuate. Ultimamente si parla anche di \textit{cyber attack} per minacce ad elevato impatto, insieme ai catastrofi naturali e azioni terroristiche. 
+Di fronte al disastro non sempre è possibile mantenere tutto operativo, per cui bisogna scegliere cosa salvare, ed è di interesse determinare una finestra temporale entro il quale i servizi offerti siano nuovamente disponibili. 
+La soluzione potrebbe essere di avere siti replicati dove spostare i servizi, seguendo procedure di backup e ripristino del sito primario. Queste possono avere infrastrutture diverse, quindi nel piano di diaster recovery bisogna descrivere come vengono gestite le sincronizzazioni ed il riavvio a caldo o a freddo dei servizi. Per scalare spesso si rinuncia alla consistenza, quindi su siti secondari, per diminuire la latenza, non si replicano tutti i dati o i servizi. 
 
 \subsection{Principi di Progetto}
 
@@ -2201,25 +2243,6 @@ L'\textit{Automatic Certificate Management Environment} (ACME) è un protocollo 
 %% TODO add fix, interazione utente-browser
 
 \clearpage
-
-% \section{Sintassi Here Documents}
-
-% \begin{minted}[mathescape,escapeinside=||]{bash}
-%     cat - > {file-name} << EOF
-%         ...
-%         ...
-    
-%     EOF
-% \end{minted}
-% EOF
-
-
-% \begin{minted}{bash}
-%     sed -i s/{stringa1}/{stringa2} {file}    
-%     awk ... {file}
-% \end{minted}
-% Con \texttt{sed} si possono modificare file inplace, con \texttt{awk} si applicano delle modifiche a tutte le righe di un file specificato. 
-
 
 \section{Procedura Password Recovery Linux Standard}
 
