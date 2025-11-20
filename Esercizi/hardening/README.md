@@ -17,6 +17,8 @@ Altrimenti si può usare la sintassi Here Documents per includere configurazioni
     EOF
 ```
 
+<!-- https://regex101.com/ -->
+
 ## Lista Esercizi
 
  1. Configura sudo affinchè un utente possa eseguire solo un comando specifico (e.s: nmap)
@@ -109,7 +111,148 @@ Per connettersi si può effettuare il comando:
 Dove ```$HOST``` è l'indirizzo della macchina, se è la stessa si può usare l'indirizzo di localhost. 
 
 <!-- TODO fix, al contrario -->
+<!-- ncat -e /bin/bash 1337 -->
 
 ### 6
+<!-- https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/system-level_authentication_guide/pam_configuration_files -->
+
+Per aggiungere un modulo PAM ad un file o servizio, bisogna modificare il file di configurazione corrispondente in ```/etc/pam.d```. Una entry è composta da un'interfaccia PAM, che specifica l'azione del modulo, una flag di controllo, il nome del modulo ed i suoi argomenti. 
+L'interfaccia PAM da usare è per ```password```, relativa al cambiamento della password dell'utente, e per essere vincolante bisogna utilizzare la flag ```required``` o ```requisite```, la differenza è che la prima avvisa l'utente se è stato fallito un controllo, mentre il secondo informa l'utente del primo controllo fallito. 
+Il file per il controllo delle password è ```/etc/pam.d/common-password```, si può usare il modulo ```pam_pwquality``` per applicare questi vincoli:
+```sh
+password required pam_quality.so minlen=8 ucredit=-1 lcredit=-1 ocredit=-1
+```
+```u/l/ocredit``` controllano per almeno una lettera maiuscola, minuscola e simboli. ```dcredit``` controlla per numeri. 
+
+Per installare questo pacchetto in ambiente Debian si usa:
+```sh
+sudo dpkg -i libpam-pwquality
+```
+Dopo averlo installato si modifica il file PAM:
+```sh
+echo "password required pam_quality.so minlen=8 ucredit=-1 lcredit=-1 ocredit=-1" | sudo tee -a /etc/pam.d/common-password
+```
+
+
+### 7
+
+Per impostare una password a GRUB, si può modificare il file ```/etc/grub.d/40_custom```, inserendo un username e password in plaintext:
+```sh
+password $USERNAME $PASSWORD
+```
+
+Questo è sconsigliato e sarebbe meglio utilizzare strumenti interattivi come ```grub-mkpasswd-pbkdf2``` per generare un hash da usare al posto di una password in plaintext, con l'impostazione ```password_pbkdf2```:
+```sh
+password_pbkdf2 $USERNAME $HASHEDPASSWORD
+```
+
+Alternativamente si può usare il comando ```grub2-set-password``` come root. 
+
+### 8
+
+Per permettere solo a root di leggere un file, bisogna modificare il proprietario del file ed assegnarlo a root con ```chown``` e modificare i suoi permessi con ```chmod``` permettendo solo al proprietario di leggerlo, in questo caso, sovrascrivendo i permessi con ```u=r```. Questo resetta gli altri bit eccetto i permessi di lettura per l'user proprietario, eccetto SUID e SGID, poiché non vengono modificati per le directory:
+```sh
+sudo chown /var/log
+sudo chmod u=r /var/log
+```
+Per evitare di modificare gli altri permessi si possono rimuovere solamente i permessi di lettura per le altre categorie con ```go-r```. 
+
+### 9
+
+Questo è simile ai primi esercizi. Bisogna configurare sudoers, permettendo ad un certo utente ```$USERNAME``` di usare il comando ```cat``` con il contenuto della cartella ```/var/log```. Per indicare il contenuto della cartella dei log si potrebbe usare ```*```, ma questo permetterebbe di usare percorsi relativi per accedere all'intero filesystem. Per cui bisogna usare un'espressione regolare per limitare l'accesso a soli file alfanumerici con ```[a-zA-Z0-9]+```. 
+Si modifica il file sudoers come segue:
+```sh
+$USERNAME   ALL=(ALL) NOPASSWD: /usr/bin/cat ^/var/log/[a-zA-Z0-9]+$
+```
+
+### 10
+
+Di default il comando ```lsof``` elenca tutti i file aperti da tutti i processi attivi sul sistema. Per effettuare una ricerca di un sotto-albero del filesystem bisogna usare la flag ```+D```. 
+Da questa lista bisogna individuare i processi distinti sulla base del PID restituito per ogni entry della lista, si può usare l'opzione ```-t``` per ottenere la lista di PID, senza headers:
+```sh
+sudo lsof +D /var/log -t
+```
+
+Si possono ottenere i dettagli di un processo, dato il suo PID ```$PID```, con:
+```sh
+ps -p $PID
+```
+
+### 11
+
+Poiché un container Docker viene eseguito come root, ci sono molti modi per abusare di questa implementazione e generare una privilege escalation. Si potrebbe montare il filesystem host all'interno del container: ```-v /:/mnt```, ed essendo root all'interno del container, si potrebbero modificare file con permessi di root applicando le modifiche anche sul filesystem originario. Per effettuare ciò è sufficiente che l'utente corrente appartenga al gruppo Docker. 
+
+In seguito per poter interagire con il filesystem montato si usa il comando ```chroot /mnt sh``` per loggare come root su una shell interattiva. 
+È sufficiente il comando:
+```sh
+docker run -v /:/mnt --rm --it alpine chroot /mnt sh
+```
+
+### 12
+
+Questo è analogo agli esercizi [3](./README.md#3) e [4](./README.md#4), semplicemente non bisogna usare la flag ```-executable``` e bisogna impostare la directory di ricerca come ```$SEARCHPATH=/home/$USERNAME```, cercando i file con i permessi ```a=r```:
+```sh
+sudo find $SEARCHPATH -type f -perm -a=w
+```
+
+### 13
+
+La soluzione è analoga alla precedente, semplicemente si usa la flag ```-type d``` per cercare una directory:
+```sh
+sudo find $SEARCHPATH -type d -perm -a=w
+```
+
+### 14
+
+Per creare un utente si utilizza il comando ```useradd $USERNAME```. Per impostare la scadenza della password bisogna sovrascrivere il valore di default di ```PASS_MAX_DAYS```, presente in ```/etc/logins.defs```, con la flag ```-K``` o ```--key```. 
+```sh
+sudo useradd $USERNAME -K PASS_MAX_DAYS=1
+```
+Si potrebbero invece cambiare direttamente i valori di default in questo file, usando ```sed```, con la flag ```-i``` per effettuare una modifica inplace. Si usa ```-E``` per poter usare espressioni regolari complesse, si sostituisce una qualsiasi sequenza di caratteri numerici ```[0-9]+```, eventualmente preceduta da un meno se è disabilitata questa funzione ```-?[0-9]+```. 
+Inoltre se è commentata questa opzione bisogna abilitarla. 
+```sh
+sed -i 's/#PASS_MAX_DAYS/PASS_MAX_DAYS' /etc/login.defs
+sed -i -E '/PASS_MAX_DAYS/ s/-?[0-9]+/1/' /etc/login.defs
+```
+
+### 15
+
+Per permettere l'accesso all macchina solo sulla porta 22, bisogna aggiungere una nuova regola alla tabella di INPUT, di tipo ```ACCEPT```:
+```sh
+sudo iptables -A INPUT -p tcp -dport 22 -j ACCEPT
+```
+In seguito bisogna modificare il comportamento di default della macchina per impedire il traffico:
+```sh
+sudo iptables -P INPUT DROP
+```
+
+### 16
+
+La configurazione è pressoché analoga alla precedente, bisogna solo specificare l'indirizzo aggiuntivo per la porta 22:
+```sh
+sudo iptables -P INPUT DROP
+sudo iptables -A INPUT -p tcp -dport 22  -j -s 1.2.3.4 ACCEPT
+sudo iptables -A INPUT -p tcp -dport 80  -j ACCEPT
+sudo iptables -A INPUT -p tcp -dport 443 -j ACCEPT
+```
+
+### 17
+
+Per impedire agli utenti di navigare sulla macchina, si blocca tutto il traffico sulla chain di uscita:
+```sh
+sudo iptables -P OUTPUT DROP
+sudo iptables -P INPUT DROP
+sudo iptables -A INPUT -p tcp -dport 80  -j ACCEPT
+sudo iptables -A INPUT -p tcp -dport 443 -j ACCEPT
+```
+
+### 18
+
+```sh
+sudo iptables -P INPUT DROP
+sudo iptables -A INPUT -p tcp -dport 22  -j ACCEPT
+sudo iptables -A INPUT -p tcp -dport 80  -j ACCEPT
+sudo iptables -A INPUT -p tcp -dport 443 -j ACCEPT
+```
 
 
