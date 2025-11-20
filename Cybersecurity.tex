@@ -175,7 +175,9 @@ Il livello di sicurezza viene valutato dal \textit{Evaluation Assurance Level} (
 
 Sistemi \textit{cyberphysical} sono sistemi che integrano caratteristiche informatiche e fisiche, il primo attacco relativo a questo tipo di sistemi è stuxnet nel 2010, l'uso di malware come armi per danneggiare il progresso nucleare iraniano. 
 
-\subsection{Vulnerabilità del Software}
+\clearpage
+
+\section{Vulnerabilità del Software}
 
 È normale procurare software scaricandolo da internet, ma non è garantita la fonte, bisogna determinare se ci si fida del fornitore del software. 
 
@@ -183,8 +185,6 @@ L'esecuzione diretta di software proveniente da una fonte non fidata è una grav
 Il software può contenere errori logici o non gestire casi limite, se viene usato male può provocare risultati inaspettati. 
 
 Un programma è corretto se per qualsiasi input che verifica le precondizioni, l'output soddisfa le postcondizioni. 
-
-% 
 
 
 Una situazione grave è causata da una mancata verifica degli input, un programma corretto di questo tipo si dice vulnerabile, esiste quindi un input malformato per cui non c'è una verifica ed una gestione degli errori adeguata. Tipicamente la verifica c'è, ma non rileva tutti gli input malformati e non funziona correttamente. 
@@ -239,7 +239,7 @@ Spazi si possono codificare con \texttt{\%20} oppure \texttt{+}.
 
 \subsubsection{Richieste e Risposte}
 
-Ogni linea in un messaggio di richiesta o risposta, viene terminata da \texttt{CR;LF} la sequenza \texttt{\\r\\n} su Windows e solo \texttt{\\n} per sistemi UNIX. La riga vuota inoltre separa l'header dal corpo del messaggio. 
+Ogni linea in un messaggio di richiesta o risposta, viene terminata da \texttt{CR;LF} la sequenza \verb|\r\n| su Windows e solo \verb|\n| per sistemi UNIX. La riga vuota inoltre separa l'header dal corpo del messaggio. 
 
 Una richiesta è composta dal metodo, ce ne sono tanti e non sono formalizzati, in teoria è possibile utilizzare una qualsiasi stringa come metodo. 
 La risorsa ed la versione del protocollo. Questo serve per accordare il client ed il server sul protocollo da utilizzare. 
@@ -259,213 +259,6 @@ I cookie vengono generati da una lunga stringa di caratteri casuali che vengono 
 
 I cookie hanno un origine, una data di scadenza e alcune policy di sicurezza, ovvero a chi rimandare indietro il cookie. 
 Alcuni cookie in seconda della policy devono o non devono essere rimandati. 
-
-\clearpage
-
-\section{Vulnerabilità delle Reti}
-
-
-Gli apparati della rete che utilizzano firmware, che è comunque software, possono contenere vulnerabilità. 
-Tipicamente il firmware è scritto in linguaggi compilato, soprattutto il linguaggio C, e può essere vulnerabile a \textit{buffer overflow}. 
-
-Ci si concentra su vulnerabilità non legate al software, ma specifiche della rete e delle sue caratteristiche. 
-Gran parte delle vulnerabilità delle reti sono vulnerabilità dei protocolli di rete. 
-Dato che inserire sicurezza nello standard è costoso, poiché non è sempre necessaria, in ambienti fidati non sono richieste caratteristiche di sicurezza. 
-Per non ridurre l'applicabilità dei protocolli si inserisce di evitare funzioni di sicurezza. 
-
-Su protocolli sono inviati in chiaro e non autenticati, con uno sniffer come Wireshark (Ethereal) è possibile ricostruire sessioni TPC e trovare password, esistono strumenti più sofisticati come \textit{ettercap} e \textit{dsniff}. 
-Protocolli come HTTP vengono inviati su TCP in chiaro, la versione HTTPS implementa il protocollo di sicurezza SSL/TLS. 
-Risulta semplice inviare pacchetti sulla rete, facendo credere che il mittente sia una macchina arbitraria. 
-
-Queste vulnerabilità sono una minaccia solo se è presente un hacker sulla LAN su cui passa il traffico vulnerabile. Questa presenza può essere fisica, su una macchina direttamente collegata alla rete o in controllo remoto di una macchina. 
-
-Le zone critiche sono la LAN dell'utente, di una server farm o di un ISP intermedio. 
-Sono minacce se non ci si fida dell'ambiente ed il traffico è visible. 
-Sniffare su una LAN è facile su reti vecchie, inerentemente broadcast, utilizzando protocolli 10base2, 10baseT e hubs. Questi sono tecnologie utilizzate in reti principalmente ethernet, sono dei cavi fisici adattati per mitigare conflitti e riflessioni. 
-In queste reti con hub è facile sniffare il traffico, con degli switch è leggermente più complesso, ma altrettanto facile. 
-
-Bisogna costringere lo switch ad operare come un hub, quando uno switch satura la sua tabella degli indirizzi si comporta come un hub, non avendo informazioni su uno specifico indirizzo MAC. Il consumo di spazio non è direttamente proporzionale alla grande quantità di traffico. 
-Normalmente queste tabelle sono nell'ordine di decine di migliaia, ed è facilmente saturarla, in questo modo un attaccante può costringere uno switch a cancellare le entry più vecchie, di bassa priorità. Lo switch che si comporta come un hub invia tutti i pacchetti che non sono presenti nella tabella in broadcast, ed in questo modo apprende l'indirizzo MAC di questi pacchetti, e l'attaccante deve continuare ad inviare pacchetti per saturare la tabella. 
-Questa tecnica è molto invasiva, e su ambienti semplici è possibile, mentre in reti più complesse questo può diventare un \textit{Denial of Service} (DoS), non potendo gli switch gestire una quantità così elevata di pacchetti. 
-
-Per \textit{spoofing} o \textit{forgery} si denotano cambiamenti illeciti di dati, tipicamente in rete, di pacchetti o messaggi, come l'indirizzo sorgente. 
-Per \textit{poisoning} si indica l'alterazione di una cache o altro stato, poiché questi apparati invece di controllare se il dato in cache è valido lo usano direttamente, per motivi di efficienza. 
-
-Un famoso tipo di poisoning è l'ARP poisoning, o spoofing. Questa è una vulnerabilità tipica della LAN. 
-Il protocollo ARP è stateless, permette di ottenere l'indirizzo MAC associato ad un certo indirizzo IP, quindi non avendo uno stato, ad ogni ARP reply aggiorna la sua cache senza aver inviato alcuna ARP request. 
-Questa vulnerabilità è \textit{by design}, ed è facilmente visibile dalla macchina avvelenata con un comando \verb|arp -a|. 
-Si potrebbe risolvere con entry statiche, ma questo è il motivo per cui è stato creato il protocollo ARP. 
-Nell'industria si utilizzano entry statiche solamente su IXP, per configurare i router scegliendo solo quelli con cui vuole comunicare. Poiché se almeno una macchina nella rete dell'IXP è compromessa sarebbe facile avvelenare ler arp cache di tutte le altre macchine. 
-
-\subsection{Man in the Middle}
-
-ARP è implementato a livello del kernel, e se questo non funziona l'intera macchina non può funzionare, quindi è necessaria efficienza elevata. 
-Esiste un protocollo chiamato \textit{Virtual Routing Redundancy Protocol} (VRRP) per modificare il default gateway al volo utilizzando ARP replay forgiate. 
-
-In un attacco \textit{Main in the Middle} (MitM), su una LAN un attore avvelena le arp cache degli apparati che vuole sniffare, e questi per comunicare inviano i pacchetti alla macchina del MITM, questi vengono analizzati ed inoltrati alla macchina destinazione. 
-Questo viene realizzato automaticamente dal kernel, abilitando un'impostazione di router. Lo strato IP vede un indirizzo IP diverso, e quindi lo invia alla macchina direttamente connessa. 
-
-Poiché sono finiti gli indirizzi IPv4, ARP è un protocollo che prima o poi verrà sostituito. IPv6 utilizza un protocollo \textit{Neighbor Discovery} (ND), da RFC 4861. Ha lo stesso comportamento di ARP, è stateless quindi vulnerabile allo stesso tipo di attacchi, ma presenta uno standard per la sicurezza \textit{Secure ND} (SeND), che verifica la provenienza dei pacchetti con certificati appartenenti alle macchine interessate. 
-
-
-
-Attacchi MitM possono essere passivi, per leggere il contenuto dei pacchetti che passano sulla rete, effettuando solo sniffing. Un MitM attivo modifica anche i dati provenienti nei pacchetti. 
-
-Il protocollo FTP, \textit{File Transfer Protocol}, usa degli attacchi di tipo MitM attivo per poter condividere file tra due indirizzi IP, questi indirizzi non sono i veri indirizzi delle macchine, poiché in una LAN solo il router lo conosce con la NAT, e quindi deve modificare l'indirizzo ed i numeri di sequenza. 
-Quindi questo attacco viene effettuato dai router quando utilizzano NAT, e macchine nella LAN utilizzano FTP. Questo ormai non è un attacco ma una feature. 
-
-
-Un attacco di tipo MitM può essere attivo o passivo su livelli diversi della pila protocollare. 
-
-L'ARP poisoning avviene al livello uno e due attivo, poiché ha un effetto sugli indirizzi MAC, mentre al livello 3 non modifica i dati, potrebbe modificare i dati del TTL e della checksum del pacchetto IP, ma non modifica i dati sugli indirizzi. È attivo in una modalità non malevola, poiché applica il protocollo. Potrebbe potenzialmente non applicare il protocollo ed inviare il pacchetto così come lo riceve. Mentre al livello quattro si può usare per sniffare il traffico di pacchetti UDP. 
-
-\subsection{Denial of Service}
-
-
-Quando si parla di attacchi DoS, tipicamente si parla di saturare le risorse, questa potrebbe essere la banda della rete, ma ormai questo non è più possibile in LAN, avendo risorse estremamente elevate. Quindi l'atteggiamene tipico è cambiato a saturare le risorse delle singole macchine in una rete. 
-Questo può essere realizzato con un \textit{broadcast storm}, inviando pacchetti a tutte le macchine della LAN, continuamente, poiché ogni broadcast ricevuto è un interrupt da parte del processore. 
-Questo spesso non è causato da un'attaccante, ma da uno switch che è connesso a sé stesso, soprattutto per switch economici che non hanno spanning tree, quindi rappresenta un incidente non intenzionale. 
-
-Altrimenti si potrebbe inibire una singola macchina avvelenando le ARP cache delle macchine nella LAN dirottando tutto il traffico, senza instradarlo a destinazione, oppure si potrebbe applicare un DoS solo su specifici indirizzi o siti. 
-
-\subsection{IP Spoofing}
-
-L'indirizzo IP è facile da modificare per impersonare un'altra macchina. 
-Mentre il MitM in LAN è facile da effettuare, questo non è altrettanto in internet, invece l'IP spoofing è molto semplice da realizzare sulla rete. 
-
-%% TODO
-
-\subsection{DoS con Ping Smurf}
-
-%% TODO
-
-\subsection{TCP DoS: TCP Reset}
-
-Una sessione TCP attiva può essere chiusa forgiando uno specifico pacchetto TCP con il campo RST attivo, scegliendo opportunamente un numero di sequenza. Questo è un problema critico, poiché può essere realizzato anche su internet, non avendo bisogno di una risposta. 
-
-Le sessioni più critiche sono quelle su BGP, la versione esterna EBGP, \textit{External BGP}, una contromisura blanda impone il TTL pari ad numero arbitrario. E rappresenta un altro campo da verificare per resettare la sessione. 
-Un'altra contromisura consiste nell'avere sessioni su indirizzi IP privati, non instradati. La best practice afferma di usare IPSec. 
-
-L'estensione MD5 di Cisco permette di autenticare l'header di TCP, metodo generale usato però solamente su BGP. 
-
-\subsection{TCP Session Hijacking}
-
-Questo attacco prima sniffa il traffico tra due macchine, modificando i pacchetti TCP, attuando ARP poisoning su una delle due macchine, e sostituendola nella comunicazione TCP. 
-
-%% TODO
-
-\subsection{TCP MitM Attivo}
-
-In questo attacco l'attaccante deve tenere traccia di tutti i cambiamenti ai campi che ha creato, e non può staccarsi, altrimenti i numeri di sequenza delle due macchine sarebbero differenti. 
-
-Se sono stati immessi nuovi caratteri, devono andare persi certi caratteri. 
-Nelle primissime implementazioni di TCP si poteva mandare un TCP SYN durante la sessione, e la macchina ricevente resettava i numeri di sequenza. 
-
-%% TODO
-
-\subsection{Vulnerabilità del DNS}
-
-Il DNS è un protocollo non autenticato, ed è possibile fare spoofing. I messaggi sono tipicamente molto lenti, ed è facile intercettare delle richieste, ma solo su reti locali, su reti non fidate non ci si può fidare del suo DNS. 
-Rappresenta una delle minacce più pericolose per il web. 
-
-Dentro il pacchetto \texttt{dsniff} sono presenti tool per effettuare spoofing di DNS. 
-
-Se non ci si può fidare del DNS, è importante autenticare il web server, con protocolli SSL/TLS e HTTPS, oppure autenticando il DNS stesso con DNSSec, poco utilizzato, dato che non è utile nel web. La prassi è l'autenticazione del sito web. 
-
-
-Le nuovi versione dei browser prima di mostrare un sito che non è autenticato mostrando vari avvertimenti. 
-
-Un \textit{resolver} è un pezzo di una libreria nell'user space, questo fa riferimento ad un \textit{name server}. 
-
-\subsubsection{DNS Cache Poisoning}
-
-Analogamente all'ARP è possibile modificare la cache di un DNS da un punto qualsiasi di internet, tuttavia questo non rappresenta più un problema critico. 
-
-\subsubsection{DNS Pharming}
-
-Alcuni NS mettevano i record della sezione \textit{additional records} co un contenuto arbitrario, anche se non relativo alle richieste. 
-Questi dovrebbero contenere risoluzioni per nomi citati nelle altre sezioni. Una volta i DNS mettevano in cache qualsiasi cosa fosse presente in questa sezione. 
-
-Questo è relativamente facile da implementare, comprando un dominio, gestendolo dal punto di vista del server. 
-
-Ormai i NS eseguono verifiche di consistenza, ma è comunque possibile raggiare un NS. Questa vulnerabilità venne scoperta da Kaminsky. L'attaccante potrebbe impersonare il NS inserendo un indirizzo malevolo nella risposta che il NS registra in cache. 
-
-I DNS mettono in cache solo ciò che è relativo alla query, quindi l'attacco deve avvenire nella query. Ma il NS ha un serie di criteri di sicurezza, questo accetta la risposta quando l'IP sorgente, l'ID della richiesta, il resource record e la porta di destinazione e sorgente siano corrette. 
-
-L'attacco funziona se la probabilità di indovinare questi campi sia relativamente alta. 
-Dan Kaminsky nel Febbraio-Luglio del 2008 ha dimostrato come un attacco su un NS ricorsivo sia molto facile se non si prendono adeguate contromisure. 
-L'IP sorgente ed il resource record vengono forgiati o richiesti dall'attaccante. 
-L'ID della richiesta è predicibile, avendo uno spazio degli ID piccoli di 16 bit. 
-Una contromisura standard è di usare la porta sorgente come un'estensione dell'ID. 
-La porta sorgente è fissa, quindi rimane vulnerabile, e deve essere scelta casualmente come l'ID per rendere l'attacco più difficile. 
-
-
-Usare la porta come estensione dell'ID non è ovvio, bisogna avere un sistema operativo che scala sui bind, deve essere in grado di allocare e fare bind alla velocità della rete, per impedire di intasare il traffico in entrata. Si può realizzare ma ha bisogno di sistemi operativi creati appositamente. 
-
-\subsection{Distributed DoS}
-
-Normalmente si parla di DoS distribuiti, poiché questi attacchi derivano da vari punti, questi punti generalmente fanno parte di una botnet. 
-
-Il server ha potenzialmente più di due risorse saturabili, la banda della rete e risorse computazionali, tipicamente la RAM. 
-Un server ha un limite alle sessioni TCP che può servire, deve allocare una certa quantità di RAM per ogni sessione. 
-
-\subsubsection{SYN Flood}
-
-Con un attacco di tipo SYN flood, vengono inviati al server molte SYN allocando buffer per sessioni TCP lasciate vuote, saturando lo spazio. Questo è difficile da evitare, poiché non sono note a priori le risorse necessarie per una data sessione TCP, fino al timeout della sessione. Alcune tecniche permettono di distribuire le risorse in modo adeguato alla ricezione di un SYN. 
-
-\subsubsection{DNS Amplification}
-
-Questo tipo di attacco mira a saturare la banda, e quanto grande possa essere una botnet, difficilmente riesce a saturare la banda di un server. 
-È possibile utilizzare l'infrastruttura dei DNS per amplificare il numero dei pacchetti da inviare ad una vittima. SI possono inviare pacchetti di qualsiasi tipo, basta che siano tanti e grandi. Esiste una tecnica che utilizza il DNS per amplificare i pacchetti, utilizzando un indirizzo IP forgiato, quello della vittima, a cui arriveranno le risposte. 
-La query è creata in modo da avere una risposta grande. Un  DNS ha un massimo di 512 byte per risposta, ma un meccanismo di estensione, da RFC 6891, permette di aumentare fino a 4096 byte, questo viene usato da DNSSec. 
-
-I DNS sono anycast, quindi più di uno rispondono allo stesso IP, si utilizzano strumenti di routing, annunciando quella rotta a vari posti, e solo il più vicino in termini di routing risponde. 
-
-\subsection{Route Hijacking}
-
-
-Questo attacco consiste nell'annunciare nel protocollo di routing da un certo router sotto il controllo dell'attaccante, una rotta che non dovrebbe essere annunciata. 
-In questo modo si crea un bacino di attrazione per raccogliere il traffico destinato ad un router sano. 
-
-Questo viene effettuato dai router secondo lo standard per distribuire il traffico della rete. 
-
-%% TODO
-
-
-Questo viene utilizzato da ISP per contrastare il DDoS, con una tecnica chiamata \textit{Blackholing}. Tutto il traffico e non solo quello legittimo viene scartato. 
-Questo meccanismo non ha un'autorità centrale che possa agire, spesso sono errori di configurazione o usato legittimamente per supportare anycast. 
-Sono osservati spesso con indirizzi non assegnati a rotte molto generiche, usate per inviare spam e poi ritirate molto velocemente. 
-
-
-Non tutti gli ISP sono gestiti con moralità ineccepibile. 
-
-
-Un hijacking su BGP si potrebbe contrastare considerando il prefisso compromesso appartenente ad un ISP. L'ISP può annunciare due indirizzi più specifici che coprono completamente l'indirizzo annunciato dall'attore malevolo. Per le regole di best matching da parte dei router automaticamente vengono ridistribuiti su questi indirizzi più specifici. 
-
-
-% quando telecom pakistan ha tentato di fare black holing su youtube quando il governo ha bannato youtube per contenere vignette satiriche contro la religione islamica. per bgp questo indirizzo viene inoltrato su tutto l'internet e quindi tutto il traffico verso youtube venne ridirezionato verso telecom pakistan. 
-% messa una toppa utilizzando questa tecnica
-
-\subsection{Internet Biggest Security Hole}
-
-Nell'Agosto del 2008 Tony Kapela e Alex Pilosov hanno dimostrto attacchi MitM inter-dominio. Ed è stato successivamente osservato anche nella rete, da attacchi presumibilmente governativi. 
-
-
-In questo attacco l'attaccante controlla un router BGP collegato ad internet. Ne routing hijacking tradizionale questo router non può effettuare il MitM poiché dovrebbe rimandare i pacchetti alla vittima, ma questo non può avvenire dato che ritornerebbe allo stesso attaccante usando route hijacking. 
-
-L'attacco consiste più bacini di collisione per avere lasciare un canale libero per arrivare alla vittima. 
-BGP ha il concetto di \textit{loop avoidance} per impedire la creazione di cicli. Per inoltrare i pacchetti alla vittima, questo passa per la rotta lasciata libera, dopo essere stato raccolto dal router compromesso. 
-
-Il loop avoidance viene integrato nel protocollo inserisce nei pacchetti un percorso per raggiungere una destinazione, in modo che se un router si trova in questo cammino non inoltra il messaggio. 
-In questo modo gli AS da proteggere sono inseriti nell'AS-path. 
-
-Quando il router compromesso manda l'annuncio, inserisce nell'AP-path il percorso che collega questo router compromesso al router vittima, in questo modo le richieste che indirizzate al router vittima passano per questo router compromesso. 
-Per determinare questi AP il router compromesso effettua un traceroute prima di cominciare un attacco, impostando una rotta statica verso la vittima. 
-
-Si considera la macchina dell'attaccante un router, ma in realtà si tratta di un AS. 
-
-Esiste un software chiamato \texttt{mtr} per effettuare un traceroute con i numeri degli AS voluti per raggiungere la destinazione. 
-
 \subsection{Introduzione a PHP}
 
 PHP è un linguaggio ispirato dalla sintassi di C e perl, e può essere utilizzato per espandere HTML con segmenti di PHP nel file stesso. 
@@ -502,21 +295,20 @@ Oltre ad operatori classici di incremento e decremento, esistono operatori di ug
 
 %% TODO esercizi python request
 
-\subsection{Web Security}
+\subsection{Sicurezza Web}
 
 La maggior parte degli attacchi informatici ad oggi avviene tramite il web, per cui è di vitale importante studiare la sicurezza di questi protocolli. 
-I siti web sono esposti a tutti quindi hanno una superficie di attacco molto vasta, inoltre essendo HTTP è stateless, molto fragile. Per permettere di aggirare questa scelta è stato necessario introdurre stringhe di autenticazione, i cookie, è possibile sostituire questi cookie per impersonare altri. Proprio perché queste misure sono state aggiunte successivamente e non implementate direttamente sono vulnerabili. 
+I siti web sono esposti a tutti quindi hanno una superficie di attacco molto vasta, inoltre essendo HTTP stateless, è molto fragile. Per permettere di aggirare questa scelta è stato necessario introdurre stringhe di autenticazione, i cookie, è possibile sostituire questi cookie per impersonare altri. Proprio perché queste misure sono state aggiunte successivamente e non implementate direttamente sono vulnerabili. 
 
 
 Ci sono due grandi famiglie di attacco, lato server e lato cliente. Nel primo si attacca direttamente il sito web, per accedere alle informazioni presenti nel sito web stesso. I secondi sono mirati ad una specifica macchina o utente. 
 
 % L'attacco lato client
 
-Gli attacchi lato server sono i più diffusi. Dei tool utili da utilizzare sono il browser con strumenti di sviluppatore. Curl e wget, strumenti per la linea di comando per creare richieste HTTP. La libreria python requests. Test server creati con php:
-\begin{quote}
-    \texttt{php -S 127.0.0.1:5000}
-\end{quote}
-Server di webhook. 
+Gli attacchi lato server sono i più diffusi. Dei tool utili da utilizzare sono il browser con strumenti di sviluppatore. cURL e wget, strumenti per la linea di comando per creare richieste HTTP, la libreria python requests, server di webhook come \href{https://webhook.site}{webhook.site}, test server creati con php:
+\begin{minted}{bash}
+    php -S 127.0.0.1:5000
+\end{minted}
 
 %% TODO fix fix fix vorp
 
@@ -550,7 +342,7 @@ Attacchi di tipo Revers Shell, fanno creare una shell al serer, verso una macchi
 L'attacco chiamato PingBack è la re-direzione del'output di comandi verso un sito esterno, accessibile. 
 
 
-%% TODO EX WolfrAlpha
+%% TODO EX WolframAlpha
 
 Per \textit{code injection} si intende la possibilità di iniettare codice, eseguito dall'interprete del sito. È necessario che il linguaggio sia interpretato ed è necessari conoscere il linguaggio specifico. 
 Questo potrebbe anche avvenire in linguaggi di programmazione compilati, ma bisogna sfruttare strutture realizzate dal programmatore, come la valutazione di codice a tempo dinamico, come la riflessione. Solitamente sono funzioni di \texttt{evaluate} p \texttt{assert}, le principali in PHP per poter eseguire stringhe come codice. 
@@ -560,7 +352,7 @@ Altri caratteri possono essere apici singoli e doppi, backtick o dollaro, e cara
 
 
 Per iniezione di codice di PHP, alcune pratiche comuni che possono essere vulnerabili sono l'inclusione di di file con li comando \texttt{include}. 
-In questo modo si possono effettuare attacchi di tipo \texttt{Local File Inclusion} (LFI), caricando un file nel filesystem del server stesso, modificando la stringa utilizzata per il percorso del file. 
+In questo modo si possono effettuare attacchi di tipo \textit{Local File Inclusion} (LFI), caricando un file nel filesystem del server stesso, modificando la stringa utilizzata per il percorso del file. 
 
 \begin{minted}{php}
     include 'path/to/file';
@@ -606,7 +398,7 @@ Modificando i percorsi utilizzando quest'attacco è possibile leggere file in po
 Se si riesce a modificare il parametro di un cURL all'interno del codice PHP si possono aprire file interne del file system. 
 
 % ripasso come sono fatti i path
-I percorsi possono essere assoluti o relativi, relativi a dove ci si trova attualmente. I path sono composti da una parte che parla della cartella, \textit{dirname} e finiscono con un file \textit{basenme}, questo può essere un ulteriore cartella oppure un file vero e proprio. Due cartelle sono sempre presenti in tutte le cartelle Linux, create dal Kernel \texttt{.}, la cartella stessa, e \texttt{..}, la cartella superiore. 
+I percorsi possono essere assoluti o relativi, relativi a dove ci si trova attualmente. I path sono composti da una parte che parla della cartella, \textit{dirname} e finiscono con un file \textit{basename}, questo può essere un ulteriore cartella oppure un file vero e proprio. Due cartelle sono sempre presenti in tutte le cartelle Linux, create dal Kernel \texttt{.}, la cartella stessa, e \texttt{..}, la cartella superiore. 
 I path possono essere normalizzati, componendolo nella sua forma più breve, risolvendo tutti i riferimenti a \texttt{.} e \texttt{..}. 
 
 
@@ -802,6 +594,8 @@ Un esempio semplice in PHP è il seguente:
 \begin{minted}{php}
     <?php
     echo 'hello ' . $_GET['name'];
+    ...
+    ?>
 \end{minted}
 Le variabili GET sono contenute nell'URL, quindi creando un URL si possono inserire variabili specifiche per creare una porzione di codice, invocata dal server usato come tramite. Le variabili definite nell'URL vengono riflesse nella pagina stessa. 
 Si utilizza la funzione \texttt{alert} di JavaScript, è il modo migliore per valutare se il contenuto di un campo viene gestito come codice JavaScript e quindi la pagina è suscettibile a XSS. Testando su sé stessi si verifica questa condizione. 
@@ -814,7 +608,7 @@ Questo è un attacco potenziale a tutti gli utenti del sito che riescono ad inne
 Non serve un'interazione con l'utente, il sito è diventato malevolo, non per colpa del sito, ma di un utente malevolo. 
 
 Questi attacchi si evitano sanificando i dati. 
-I caratteri pericolosi sono le parentesi angolate, per definire i tag HTML per inserire codice JavaScript \texttt{<...>}. L'encoding HTML è molto leggibile. In PHP la funzione di escaping HTML si chiama \texttt{htmlspecialchar}. 
+I caratteri pericolosi sono le parentesi angolate, per definire i tag HTML per inserire codice JavaScript \texttt{<...>}. L'encoding HTML è molto leggibile. In PHP la funzione di escaping HTML si chiama \texttt{htmlspecialchars}. 
 
 
 
@@ -840,9 +634,7 @@ Il browser utilizza di default il valore lax.
 
 Questo meccanismo previene CSRF, poiché un attaccante non è in grado di inviare una richiesta autenticata da un indirizzo diverso da quello del cookie di origine. 
 
-\clearpage
-
-\section{Buffer Overflow}
+\subsection{Buffer Overflow}
 
 Un \textit{buffer overflow} o \textit{overrun} è un fenomeno che avviene durante l'esecuzione di un programma, quando vengono scritti più dati di quanti possa contenere. 
 La zona di memoria successiva al buffer viene modificata creando uno stato inconsistente. Questo può essere poco dannoso, un crash o un comportamento anomalo. 
@@ -958,8 +750,8 @@ L'unica possibilità è usare un salto di $\pm$127 byte, questi non sono disponi
 Questo permette di usare codice rilocabile. 
 Questo è facilmente realizzabile con l'opzione PIC, \textit{Position Independent Code}. 
 
-Non è onto quali eseguibili o shell sono presenti sulla macchina. 
-% metaspploit è un ambiente di sviluppo di attacchi, contenenti attacchi già fatti
+Non è noto quali eseguibili o shell sono presenti sulla macchina. 
+% metasploit è un ambiente di sviluppo di attacchi, contenenti attacchi già fatti
 
 Un'altra possibilita è di utilizzare librerie dinamiche o statiche, aggirabili con l'uso diretto delle system call per caricarli. 
 
@@ -1012,7 +804,7 @@ Invece di aprire una socket TCP si potrebbe aprire una socket UDP, queste esisto
 
 Evitare i buffer overflow nella programmazione è molto difficile, cambiando linguaggio però si perde efficienza, e le librerie sicure non sono necessarie per i programmi. Il programmatore nella maggior parte dei casi non utilizza questi strumenti di prevenzione. 
 Si possono introdurre dei canarini, che  ``cantano'' quando trovano lo stack inconsistente. Inseriscono dei valori più o meno casuali nello stack per effettuare delle verifica al ritorno da ciascuna funzione. 
-Tuttavia introducono un overhead, vengono inseriti di default da gcc, e sono disattivabile. 
+Tuttavia introducono un overhead, vengono inseriti di default da gcc, e sono disattivabili. 
 
 Contromisure proattive per vulnerabilità note eseguono processi vulnerabili con utenze non privilegiate, utilizzano IDS per rilevare gli attacchi, applicano dei firewall o proxy applicativa per verificare la correttezza dei protocolli. 
 
@@ -1043,7 +835,7 @@ Alcuni formati rappresentano una stringa non con lo zero finale ma usando il num
 %% TODO add esempio
 
 
-I sistemi moderni sono potetti da questi attacchi in molti modi. Invece di attaccare lo stacco più spesso si effettuano attacchi \textit{heap-based} o tecniche \textit{Return-Oriented Programming} (ROP). 
+I sistemi moderni sono potetti da questi attacchi in molti modi. Invece di attaccare lo stack più spesso si effettuano attacchi \textit{heap-based} o tecniche \textit{Return-Oriented Programming} (ROP). 
 
 
 Il buffer può essere allocato nell'heap allocando delle zone di memoria. 
@@ -1074,7 +866,215 @@ Alcuni strumenti per realizzare questo tipo di attacchi. Lo strumento open-sourc
 
 \clearpage
 
-\section{Pianificazione della Sicurezza e Analisi dei Rischi}
+\section{Vulnerabilità delle Reti}
+
+
+Gli apparati della rete che utilizzano firmware, che è comunque software, possono contenere vulnerabilità. 
+Tipicamente il firmware è scritto in linguaggi compilato, soprattutto il linguaggio C, e può essere vulnerabile a \textit{buffer overflow}. 
+
+Ci si concentra su vulnerabilità non legate al software, ma specifiche della rete e delle sue caratteristiche. 
+Gran parte delle vulnerabilità delle reti sono vulnerabilità dei protocolli di rete. 
+Dato che inserire sicurezza nello standard è costoso, poiché non è sempre necessaria, in ambienti fidati non sono richieste caratteristiche di sicurezza. 
+Per non ridurre l'applicabilità dei protocolli si inserisce di evitare funzioni di sicurezza. 
+
+Su protocolli sono inviati in chiaro e non autenticati, con uno sniffer come Wireshark (Ethereal) è possibile ricostruire sessioni TPC e trovare password, esistono strumenti più sofisticati come \textit{ettercap} e \textit{dsniff}. 
+Protocolli come HTTP vengono inviati su TCP in chiaro, la versione HTTPS implementa il protocollo di sicurezza SSL/TLS. 
+Risulta semplice inviare pacchetti sulla rete, facendo credere che il mittente sia una macchina arbitraria. 
+
+Queste vulnerabilità sono una minaccia solo se è presente un hacker sulla LAN su cui passa il traffico vulnerabile. Questa presenza può essere fisica, su una macchina direttamente collegata alla rete o in controllo remoto di una macchina. 
+
+Le zone critiche sono la LAN dell'utente, di una server farm o di un ISP intermedio. 
+Sono minacce se non ci si fida dell'ambiente ed il traffico è visible. 
+Sniffare su una LAN è facile su reti vecchie, inerentemente broadcast, utilizzando protocolli 10base2, 10baseT e hubs. Questi sono tecnologie utilizzate in reti principalmente ethernet, sono dei cavi fisici adattati per mitigare conflitti e riflessioni. 
+In queste reti con hub è facile sniffare il traffico, con degli switch è leggermente più complesso, ma altrettanto facile. 
+
+Bisogna costringere lo switch ad operare come un hub, quando uno switch satura la sua tabella degli indirizzi si comporta come un hub, non avendo informazioni su uno specifico indirizzo MAC. Il consumo di spazio non è direttamente proporzionale alla grande quantità di traffico. 
+Normalmente queste tabelle sono nell'ordine di decine di migliaia, ed è facilmente saturarla, in questo modo un attaccante può costringere uno switch a cancellare le entry più vecchie, di bassa priorità. Lo switch che si comporta come un hub invia tutti i pacchetti che non sono presenti nella tabella in broadcast, ed in questo modo apprende l'indirizzo MAC di questi pacchetti, e l'attaccante deve continuare ad inviare pacchetti per saturare la tabella. 
+Questa tecnica è molto invasiva, e su ambienti semplici è possibile, mentre in reti più complesse questo può diventare un \textit{Denial of Service} (DoS), non potendo gli switch gestire una quantità così elevata di pacchetti. 
+
+Per \textit{spoofing} o \textit{forgery} si denotano cambiamenti illeciti di dati, tipicamente in rete, di pacchetti o messaggi, come l'indirizzo sorgente. 
+Per \textit{poisoning} si indica l'alterazione di una cache o altro stato, poiché questi apparati invece di controllare se il dato in cache è valido lo usano direttamente, per motivi di efficienza. 
+
+Un famoso tipo di poisoning è l'ARP poisoning, o spoofing. Questa è una vulnerabilità tipica della LAN. 
+Il protocollo ARP è stateless, permette di ottenere l'indirizzo MAC associato ad un certo indirizzo IP, quindi non avendo uno stato, ad ogni ARP reply aggiorna la sua cache senza aver inviato alcuna ARP request. 
+Questa vulnerabilità è \textit{by design}, ed è facilmente visibile dalla macchina avvelenata con un comando \verb|arp -a|. 
+Si potrebbe risolvere con entry statiche, ma questo è il motivo per cui è stato creato il protocollo ARP. 
+Nell'industria si utilizzano entry statiche solamente su IXP, per configurare i router scegliendo solo quelli con cui vuole comunicare. Poiché se almeno una macchina nella rete dell'IXP è compromessa sarebbe facile avvelenare ler arp cache di tutte le altre macchine. 
+
+\subsection{Man in the Middle}
+
+ARP è implementato a livello del kernel, e se questo non funziona l'intera macchina non può funzionare, quindi è necessaria efficienza elevata. 
+Esiste un protocollo chiamato \textit{Virtual Routing Redundancy Protocol} (VRRP) per modificare il default gateway al volo utilizzando ARP replay forgiate. 
+
+In un attacco \textit{Man in the Middle} (MitM), su una LAN un attore avvelena le arp cache degli apparati che vuole sniffare, e questi per comunicare inviano i pacchetti alla macchina del MITM, questi vengono analizzati ed inoltrati alla macchina destinazione. 
+Questo viene realizzato automaticamente dal kernel, abilitando un'impostazione di router. Lo strato IP vede un indirizzo IP diverso, e quindi lo invia alla macchina direttamente connessa. 
+
+Poiché sono finiti gli indirizzi IPv4, ARP è un protocollo che prima o poi verrà sostituito. IPv6 utilizza un protocollo \textit{Neighbor Discovery} (ND), da RFC 4861. Ha lo stesso comportamento di ARP, è stateless quindi vulnerabile allo stesso tipo di attacchi, ma presenta uno standard per la sicurezza \textit{Secure ND} (SeND), che verifica la provenienza dei pacchetti con certificati appartenenti alle macchine interessate. 
+
+
+
+Attacchi MitM possono essere passivi, per leggere il contenuto dei pacchetti che passano sulla rete, effettuando solo sniffing. Un MitM attivo modifica anche i dati provenienti nei pacchetti. 
+
+Il protocollo FTP, \textit{File Transfer Protocol}, usa degli attacchi di tipo MitM attivo per poter condividere file tra due indirizzi IP, questi indirizzi non sono i veri indirizzi delle macchine, poiché in una LAN solo il router lo conosce con la NAT, e quindi deve modificare l'indirizzo ed i numeri di sequenza. 
+Quindi questo attacco viene effettuato dai router quando utilizzano NAT, e macchine nella LAN utilizzano FTP. Questo ormai non è un attacco ma una feature. 
+
+
+Un attacco di tipo MitM può essere attivo o passivo su livelli diversi della pila protocollare. 
+
+L'ARP poisoning avviene al livello uno e due attivo, poiché ha un effetto sugli indirizzi MAC, mentre al livello 3 non modifica i dati, potrebbe modificare i dati del TTL e della checksum del pacchetto IP, ma non modifica i dati sugli indirizzi. È attivo in una modalità non malevola, poiché applica il protocollo. Potrebbe potenzialmente non applicare il protocollo ed inviare il pacchetto così come lo riceve. Mentre al livello quattro si può usare per sniffare il traffico di pacchetti UDP. 
+
+\subsection{Denial of Service}
+
+
+Quando si parla di attacchi DoS, tipicamente si parla di saturare le risorse, questa potrebbe essere la banda della rete, ma ormai questo non è più possibile in LAN, avendo risorse estremamente elevate. Quindi l'atteggiamene tipico è cambiato a saturare le risorse delle singole macchine in una rete. 
+Questo può essere realizzato con un \textit{broadcast storm}, inviando pacchetti a tutte le macchine della LAN, continuamente, poiché ogni broadcast ricevuto è un interrupt da parte del processore. 
+Questo spesso non è causato da un'attaccante, ma da uno switch che è connesso a sé stesso, soprattutto per switch economici che non hanno spanning tree, quindi rappresenta un incidente non intenzionale. 
+
+Altrimenti si potrebbe inibire una singola macchina avvelenando le ARP cache delle macchine nella LAN dirottando tutto il traffico, senza instradarlo a destinazione, oppure si potrebbe applicare un DoS solo su specifici indirizzi o siti. 
+
+\subsection{IP Spoofing}
+
+L'indirizzo IP è facile da modificare per impersonare un'altra macchina. 
+Mentre il MitM in LAN è facile da effettuare, questo non è altrettanto in internet, invece l'IP spoofing è molto semplice da realizzare sulla rete. 
+
+%% TODO
+
+\subsection{DoS con Ping Smurf}
+
+%% TODO
+
+\subsection{TCP DoS: TCP Reset}
+
+Una sessione TCP attiva può essere chiusa forgiando uno specifico pacchetto TCP con il campo RST attivo, scegliendo opportunamente un numero di sequenza. Questo è un problema critico, poiché può essere realizzato anche su internet, non avendo bisogno di una risposta. 
+
+Le sessioni più critiche sono quelle su BGP, la versione esterna EBGP, \textit{External BGP}, una contromisura blanda impone il TTL pari ad numero arbitrario. E rappresenta un altro campo da verificare per resettare la sessione. 
+Un'altra contromisura consiste nell'avere sessioni su indirizzi IP privati, non instradati. La best practice afferma di usare IPSec. 
+
+L'estensione MD5 di Cisco permette di autenticare l'header di TCP, metodo generale usato però solamente su BGP. 
+
+\subsection{TCP Session Hijacking}
+
+Questo attacco prima sniffa il traffico tra due macchine, modificando i pacchetti TCP, attuando ARP poisoning su una delle due macchine, e sostituendola nella comunicazione TCP. 
+
+%% TODO
+
+\subsection{TCP MitM Attivo}
+
+In questo attacco l'attaccante deve tenere traccia di tutti i cambiamenti ai campi che ha creato, e non può staccarsi, altrimenti i numeri di sequenza delle due macchine sarebbero differenti. 
+
+Se sono stati immessi nuovi caratteri, devono andare persi certi caratteri. 
+Nelle primissime implementazioni di TCP si poteva mandare un TCP SYN durante la sessione, e la macchina ricevente resettava i numeri di sequenza. 
+
+%% TODO
+
+\subsection{Vulnerabilità del DNS}
+
+Il DNS è un protocollo non autenticato, ed è possibile fare spoofing. I messaggi sono tipicamente molto lenti, ed è facile intercettare delle richieste, ma solo su reti locali, su reti non fidate non ci si può fidare del suo DNS. 
+Rappresenta una delle minacce più pericolose per il web. 
+
+Dentro il pacchetto \texttt{dsniff} sono presenti tool per effettuare spoofing di DNS. 
+
+Se non ci si può fidare del DNS, è importante autenticare il web server, con protocolli SSL/TLS e HTTPS, oppure autenticando il DNS stesso con DNSSec, poco utilizzato, dato che non è utile nel web. La prassi è l'autenticazione del sito web. 
+
+
+Le nuovi versione dei browser prima di mostrare un sito che non è autenticato mostrando vari avvertimenti. 
+
+Un \textit{resolver} è un pezzo di una libreria nell'user space, questo fa riferimento ad un \textit{name server}. 
+
+\subsubsection{DNS Cache Poisoning}
+
+Analogamente all'ARP è possibile modificare la cache di un DNS da un punto qualsiasi di internet, tuttavia questo non rappresenta più un problema critico. 
+
+\subsubsection{DNS Pharming}
+
+Alcuni NS mettevano i record della sezione \textit{additional records} co un contenuto arbitrario, anche se non relativo alle richieste. 
+Questi dovrebbero contenere risoluzioni per nomi citati nelle altre sezioni. Una volta i DNS mettevano in cache qualsiasi cosa fosse presente in questa sezione. 
+
+Questo è relativamente facile da implementare, comprando un dominio, gestendolo dal punto di vista del server. 
+
+Ormai i NS eseguono verifiche di consistenza, ma è comunque possibile raggiare un NS. Questa vulnerabilità venne scoperta da Kaminsky. L'attaccante potrebbe impersonare il NS inserendo un indirizzo malevolo nella risposta che il NS registra in cache. 
+
+I DNS mettono in cache solo ciò che è relativo alla query, quindi l'attacco deve avvenire nella query. Ma il NS ha un serie di criteri di sicurezza, questo accetta la risposta quando l'IP sorgente, l'ID della richiesta, il resource record e la porta di destinazione e sorgente siano corrette. 
+
+L'attacco funziona se la probabilità di indovinare questi campi sia relativamente alta. 
+Dan Kaminsky nel Febbraio-Luglio del 2008 ha dimostrato come un attacco su un NS ricorsivo sia molto facile se non si prendono adeguate contromisure. 
+L'IP sorgente ed il resource record vengono forgiati o richiesti dall'attaccante. 
+L'ID della richiesta è predicibile, avendo uno spazio degli ID piccoli di 16 bit. 
+Una contromisura standard è di usare la porta sorgente come un'estensione dell'ID. 
+La porta sorgente è fissa, quindi rimane vulnerabile, e deve essere scelta casualmente come l'ID per rendere l'attacco più difficile. 
+
+
+Usare la porta come estensione dell'ID non è ovvio, bisogna avere un sistema operativo che scala sui bind, deve essere in grado di allocare e fare bind alla velocità della rete, per impedire di intasare il traffico in entrata. Si può realizzare ma ha bisogno di sistemi operativi creati appositamente. 
+
+\subsection{Distributed DoS}
+
+Normalmente si parla di DoS distribuiti, poiché questi attacchi derivano da vari punti, questi punti generalmente fanno parte di una botnet. 
+
+Il server ha potenzialmente più di due risorse saturabili, la banda della rete e risorse computazionali, tipicamente la RAM. 
+Un server ha un limite alle sessioni TCP che può servire, deve allocare una certa quantità di RAM per ogni sessione. 
+
+\subsubsection{SYN Flood}
+
+Con un attacco di tipo SYN flood, vengono inviati al server molte SYN allocando buffer per sessioni TCP lasciate vuote, saturando lo spazio. Questo è difficile da evitare, poiché non sono note a priori le risorse necessarie per una data sessione TCP, fino al timeout della sessione. Alcune tecniche permettono di distribuire le risorse in modo adeguato alla ricezione di un SYN. 
+
+\subsubsection{DNS Amplification}
+
+Questo tipo di attacco mira a saturare la banda, e quanto grande possa essere una botnet, difficilmente riesce a saturare la banda di un server. 
+È possibile utilizzare l'infrastruttura dei DNS per amplificare il numero dei pacchetti da inviare ad una vittima. SI possono inviare pacchetti di qualsiasi tipo, basta che siano tanti e grandi. Esiste una tecnica che utilizza il DNS per amplificare i pacchetti, utilizzando un indirizzo IP forgiato, quello della vittima, a cui arriveranno le risposte. 
+La query è creata in modo da avere una risposta grande. Un  DNS ha un massimo di 512 byte per risposta, ma un meccanismo di estensione, da RFC 6891, permette di aumentare fino a 4096 byte, questo viene usato da DNSSec. 
+
+I DNS sono anycast, quindi più di uno rispondono allo stesso IP, si utilizzano strumenti di routing, annunciando quella rotta a vari posti, e solo il più vicino in termini di routing risponde. 
+
+\subsection{Route Hijacking}
+
+
+Questo attacco consiste nell'annunciare nel protocollo di routing da un certo router sotto il controllo dell'attaccante, una rotta che non dovrebbe essere annunciata. 
+In questo modo si crea un bacino di attrazione per raccogliere il traffico destinato ad un router sano. 
+
+Questo viene effettuato dai router secondo lo standard per distribuire il traffico della rete. 
+
+%% TODO
+
+
+Questo viene utilizzato da ISP per contrastare il DDoS, con una tecnica chiamata \textit{Black-holing}. Tutto il traffico e non solo quello legittimo viene scartato. 
+Questo meccanismo non ha un'autorità centrale che possa agire, spesso sono errori di configurazione o usato legittimamente per supportare anycast. 
+Sono osservati spesso con indirizzi non assegnati a rotte molto generiche, usate per inviare spam e poi ritirate molto velocemente. 
+
+
+Non tutti gli ISP sono gestiti con moralità ineccepibile. 
+
+
+Un hijacking su BGP si potrebbe contrastare considerando il prefisso compromesso appartenente ad un ISP. L'ISP può annunciare due indirizzi più specifici che coprono completamente l'indirizzo annunciato dall'attore malevolo. Per le regole di best matching da parte dei router automaticamente vengono ridistribuiti su questi indirizzi più specifici. 
+
+
+% quando telecom pakistan ha tentato di fare black holing su youtube quando il governo ha bannato youtube per contenere vignette satiriche contro la religione islamica. per bgp questo indirizzo viene inoltrato su tutto l'internet e quindi tutto il traffico verso youtube venne reindirizzato verso telecom pakistan. 
+% messa una toppa utilizzando questa tecnica
+
+\subsection{Internet Biggest Security Hole}
+
+Nell'Agosto del 2008 Tony Kapela e Alex Pilosov hanno dimostrato attacchi MitM inter-dominio. Ed è stato successivamente osservato anche nella rete, da attacchi presumibilmente governativi. 
+
+
+In questo attacco l'attaccante controlla un router BGP collegato ad internet. Ne routing hijacking tradizionale questo router non può effettuare il MitM poiché dovrebbe rimandare i pacchetti alla vittima, ma questo non può avvenire dato che ritornerebbe allo stesso attaccante usando route hijacking. 
+
+L'attacco consiste più bacini di collisione per avere lasciare un canale libero per arrivare alla vittima. 
+BGP ha il concetto di \textit{loop avoidance} per impedire la creazione di cicli. Per inoltrare i pacchetti alla vittima, questo passa per la rotta lasciata libera, dopo essere stato raccolto dal router compromesso. 
+
+Il loop avoidance viene integrato nel protocollo inserisce nei pacchetti un percorso per raggiungere una destinazione, in modo che se un router si trova in questo cammino non inoltra il messaggio. 
+In questo modo gli AS da proteggere sono inseriti nell'AS-path. 
+
+Quando il router compromesso manda l'annuncio, inserisce nell'AP-path il percorso che collega questo router compromesso al router vittima, in questo modo le richieste che indirizzate al router vittima passano per questo router compromesso. 
+Per determinare questi AP il router compromesso effettua un traceroute prima di cominciare un attacco, impostando una rotta statica verso la vittima. 
+
+Si considera la macchina dell'attaccante un router, ma in realtà si tratta di un AS. 
+
+Esiste un software chiamato \texttt{mtr} per effettuare un traceroute con i numeri degli AS voluti per raggiungere la destinazione. 
+
+\clearpage
+
+\section{Contromisure}
+
+\subsection{Pianificazione della Sicurezza e Analisi dei Rischi}
 
 La sicurezza informatica non è solamente una questione tecnologica, ma anche un problema gestionale. 
 Bisogna avere un approccio sistematico. 
@@ -1280,7 +1280,7 @@ Alcuni di questi principi si aiutano a vicenda, mentre altri sono antagonisti tr
 Questi principi sono molto importanti e molto noti. 
 %% !! ALL'ESAME CHIEDE INTERAZIONI (anche non in slide)
 
-\subsection{Modelli}
+\subsection{Modelli Architetturali}
 
 I modelli sono schemi astratti che trovano una realizzazione poi completa, e si rivelano particolarmente utili e diffusi nelle loro implementazioni. Permettono di descrivere in astratto ciò che può essere implementato in maniera diversa. 
 
@@ -1335,7 +1335,7 @@ Tipici eventi oggetti di auditing sono autenticazione, richiesta d'accesso, risu
 A seconda dei livelli il modello potrebbe cambiare leggermente. Quando un utente si autentica viene creato un utente che rappresenta l'utente in molti processi, e per ognuno di questi deve essere verificato l'access control. 
 % Su un web server questa viene realizzata da una sessione
 
-% Si possonoa vere utenti che fanno capo alla stessa utenza. 
+% Si possono avere utenti che fanno capo alla stessa utenza. 
 
 Tra un accesso e l'altro un utente può effettuare altre operazioni, usando servizi pubblici. 
 
@@ -1397,12 +1397,42 @@ La matrice di accesso può rappresentare sia diritti modificabili, grant, che im
 Su una stessa colonna il soggetto con più permessi più dare o togliere permessi ad altri soggetti sullo stesso oggetto. 
 L'amministratore si può immaginare come un owner di tutto. 
 
+\subsection{Vulnerability Assessment e Hardening}
+
+Si usa un software automatico che analizza la configurazione ed i bug noti di software per definire una lista di vulnerabilità, questi non saranno ammessi all'esame. Tra questi si ha lynis, bastillie, ora obsoleto, e MBSA. 
+Questi creano un report, e da questo si può scegliere se applicare le modifiche proposte. 
+
+Quindi si tratta il processo di manuale, di cercare vulnerabilità effettive o potenziali. Questo può essere realizzato controllando i processi e servizi in esecuzione, i privilegi ed i permessi del filesystem e degli utenti. 
+C'è una differenza tra utenti senza password ed utenti con la password vuota. Se la password è vuota chiunque si può loggare come quell'utente, mentre se no nc'è la password l'utente non ha il login. 
+Se si è amministratori si possono controllare i log, loggando a nome di un utente, controllando la history della bash. 
+Si possono controllare le porte aperte ed i firewall.  
+
+Hardening è il processo di aumentare la sicurezza del sistema, diminuendo la sua superficie d'attacco. 
+Quindi ha il ruolo di sistemare le problematiche identificate nella parte di vulnerability assessment. 
+Si possono riconfigurare i servizi ed i firewall, si può modificare e compilare il codice sorgente di un software vulnerabile per rimuovere questa vulnerabilità, oppure aggiornando il software quando è disponibile un aggiornamento dei produttori per risolvere il bug. 
+
+% knock-knock per ssh
+
+Azioni tipiche di hardening sono eliminare elementi inutili o minimizzarne i diritti, come utenze, gruppi, servizi o eseguibili. 
+Isolare i servizi, utenze e risorse con permessi DAC, MAC, o con virtualizzazione. 
+
+Proteggere eseguibili mediante wrapping con un software fidato che può filtrare i dati di input non fidati. 
+Proteggere servizi critici con firewall e proxy applicativi. 
+
+
+Quando il bug è troppo grosso, e non si ha la patch, la protezione ultima è spegnere il server. Bisogna essere pronti ad arrivare a quella condizione. Durante un attacco bisogna difendersi. 
+
+
+Bisogna effettuare un log auditing periodico, in un sistema centralizzato, con sistemi di log auditing automatizzati che analizzano i log e riconoscono azioni malevole, questi possono essere collegati automaticamente con sistemi di intrusion response. 
+
+
+I SIEM sono degli strumenti automatizzati che vanno a raccogliere i log che possono essere di una macchina, di un cluster, di un datacenter, di solito enterprise ed un costo non trascurabile, ed offrono una dashboard con una visione globale di tutta l'infrastruttura. 
 
 \clearpage
 
-\section{System Security}
+\section{Sicurezza dei Sistemi}
 
-\subsection{Unix/Linux: Access Control}
+\subsection{Access Control}
 
 L'access control è eseguito dal kernel quando un soggetto vuole accedere ad una risorsa, tramite una syscall. La lingua franca per il controllo di accesso su Unix/Linux è il controllo dei file, poiché tramite file specifici sotto \texttt{/proc} o \texttt{/dev} si può controllare il sistema. Su Windows la situazione è molto diversa. 
 L'autenticazione dipende dal sistema operativo, e crea il primo processo dell'utente. Il processo che fa l'autenticazione è privilegiato, poiché può lanciare processi con le credenziali di utenze diverse. 
@@ -1432,7 +1462,7 @@ Chiaramente bisogna fidarsi del software di database di password, e per evitare 
 
 \href{https://www.passwordcard.org}{Passwordcard} è un servizio che genera una matrice pseudo-casuale e l'utente può determinare una serie di regole per generare la password a partire da una posizione iniziale. Questa matrice può anche essere pubblica, e sapendo che la regola per generarla è sempre la stessa non è possibile determinala senza conoscere la regola. Questo è un modo per creare password difficili senza ricordarsele. 
 
-
+\subsubsection{Sistemi Unix/Linux}
 
 
 I processi accedono alle risorse tramite il Kernel, questo esegue il controllo di accesso, la verifica che l'operazione richiesta di un certo processo tramite una syscall sia conforme alle policy che il sistema ha configurato. 
@@ -1483,7 +1513,7 @@ Si possono cambiare i permessi dei propri file o directory. Però non esistono s
 Per rimuovere un \texttt{inode}, bisogna rimuovere tutti gli hardlink che lo puntano. 
 
 
-Per i processi i ci sono permessi per terminare i processi con \texttt{kill}, queste azioni sono vincolate dai permessi e da vincoli di moduli di sicurezza di Unix. Con \texttt{ptrace} si può accedere al contenuto di un processo, quindi anche alla storia dell'utente. 
+Ci sono permessi per terminare i processi con \texttt{kill}, queste azioni sono vincolate dai permessi e da vincoli di moduli di sicurezza di Unix. Con \texttt{ptrace} si può accedere al contenuto di un processo, quindi anche alla storia dell'utente. 
 
 
 
@@ -1525,7 +1555,7 @@ Questi sono casi limite che potrebbero creare problemi di sicurezza in certi con
 
 
 Questi processi non richiedono permessi ulteriori. 
-POiché questi strumenti hanno espressività limitata, si utilizzano altri strumenti come SELinux o AppAromor, oppure si utilizza il sistema di delega, per effettuare l'accesso tramite un altro processo che effettua un controllo ad hoc, e granulale quanto è necessario. Questo processo è critico, non ha la minimalità dei diritti, ma è stato realizzato con nei sensi della sicurezza, quindi vengono curati. 
+POiché questi strumenti hanno espressività limitata, si utilizzano altri strumenti come SELinux o AppArmor, oppure si utilizza il sistema di delega, per effettuare l'accesso tramite un altro processo che effettua un controllo ad hoc, e granulale quanto è necessario. Questo processo è critico, non ha la minimalità dei diritti, ma è stato realizzato con nei sensi della sicurezza, quindi vengono curati. 
 Sotto Windows certe azioni non si possono effettuare direttamente tramite syscall,ma chiedendo al processo e questo processo fa le sue verifiche. Sotto Unix si utilizzano due tecniche \texttt{sudo} e \texttt{su}, più sotto il punto di vista di comandi che di processo. Questo processo ha un eseguibile con SUID o SGID bit configurato. 
 La quarta tripletta dei permessi di un hardlink sono Set UID (su), Set GID (sg), Sticky (st). 
 
@@ -1540,7 +1570,118 @@ Per cui è più facile trovare un bug in un server privilegiato.
 
 Si può realizzare anche per i gruppi, comportandosi in maniera analoga, su gruppi come \texttt{tty} o \texttt{crontab}, appartengono a root, ma possono essere eseguiti da utenti o un gruppo proprietario di certi file. 
 
-\subsection{Sicurezza delle Reti}
+\subsection{Applicazione su Linux}
+
+Si considera un utente con l'accesso fisico alla macchina, non fidato. 
+I servizi o demoni sono tutti quei processi avviati automaticamente all'avvio della macchina per il suo corretto funzionamento. 
+Su Linux chi gestisce i servizi è \texttt{systmed}, abbastanza diffuso su tutte le distribuzioni. È sistema che inizializza il sistema operativo dopo il booting. 
+
+Il kernel di linux è monolitico, quando inserito in memoria, avvia \texttt{systemd}. 
+Su Linux si possono avere solo processi e servizi. Si può interagire con \texttt{systmed} con \texttt{systemctl}, uno strumento CLI. 
+Oltre ad avviare i servizi si occupa anche di montare il filesystem e le parti virtuali. 
+Le cartelle create virtuali sono \texttt{/dev}, con tutti i dispositivi, \texttt{/proc}, con tutti i processi e \texttt{/sys}. Queste sono interazioni con il kernel in modo diretto, non si sta interagendo con il disco. 
+
+Con \texttt{systemctl} si possono effettuare vari operazioni su delle \textit{unity}, servizi, socket, dispositivi, d-bus, ecc. 
+Si possono avviare, riavviare, spegnere, \texttt{start}, \texttt{restart} e \texttt{stop}. Si può osservare lo stato con \texttt{status}. Si può abilitare o disabilitare l'avvio automatico di un processo all'avvio della macchina con \texttt{enable} e \texttt{disable}. 
+Si può ricaricare la configurazione con \texttt{reload}, senza riavviare il demone, in produzione questo è di interesse per evitare anche i minimi downtime. Il demon deve supportare questo comando, altrimenti non ha effetto. 
+
+
+Sul sistema operativo Linux, tutto è un file, tutte le configurazioni, tutti i demoni, tutti i dispositivi sono file. I file che definiscono come sono composti questi file si trova in \texttt{/lib/systmed/system}, e \texttt{/etc/systemd/system}, quest'ultima viene usata per sovrascrivere senza modificare il file originare in \texttt{/lib}. 
+
+Dentro l'unit file sono presenti tutte le informazioni necessarie per avviare l'unit. I parametri, le variabili di ambiente, le dipendenze, ecc. Le dipendenze rappresentano un grafo, e si crea un albero aciclico, in modo da poterli avviare in un ordine specifico senza problemi. 
+
+Le configurazioni di un servizio si trovano in una sotto-cartella di \texttt{/etc}, chiamata come il nome del servizio. Non si trovano solo file binari, ma solo file testuali di configurazione. 
+Questa cartella \texttt{/etc} contiene la maggior parte delle configurazioni per Linux. 
+Spesso nell'unit file si trova il percorso della configurazione. Si possono leggere i processi da CLI con \texttt{ps aux | grep PID}. 
+
+La configurazione di default normalmente viene creata dal file stesso quando viene installato. 
+Se si edita direttamente il file in \texttt{/etc} e si aggiorna il pacchetto, potrebbe essere sovrascritto, ora su tutte le versioni di Debian sta diventando la norma avere dentro le cartelle di un unit con il suffisso \texttt{.d}. 
+Queste nascono vuote, e quando viene avviato il servizio si ha un include di tutte queste cartella, unisce la configurazione di default, con la configurazione contenuta in tutte queste cartelle, invece di lavorare sulla configurazione original. 
+
+
+Una modifica alla configurazione di un servizio non è mai applicata direttamente, per evitare problematiche. 
+Ogni demone legge il file di configurazione all'accensione, e non lo rilegge fin quando non viene riavviato. Quindi è possibile modificare questo file arbitrarmene senza distruggere il suo comportamento. 
+La maggior parte dei demoni hanno un comando per testare errori logici o sintattici sul suo file di configurazione. 
+Sono comandi relativamente facili che permettono di testare la configurazione. Solo dopo aver verificato il coretto funzionamento si può riavviare il servizio con le nuove configurazioni. 
+
+
+Questo è lo stesso problema comune per i firewall. 
+
+
+La sicurezza informatica per effettuare hardening, ha bisogno di configurare i servizi. 
+
+Il filesystem è la prima linea di difesa del sistema operativo, se fosse possibile modificare arbitrariamente le configurazioni ed i unit file, sarebbe estremamente facile attaccare una macchina Linux. 
+Per cui alcune cartelle del sistema operativo hanno dei permessi di default. La cartella \texttt{/etc} permette la modifica solo a root, ma la lettura ce l'hanno tutto. Poiché nel momento in cui si lavora su una macchina è necessario sapere com'è configurata. 
+
+Le varie cartelle sulla home directory degli utenti sono accessibili solo agli utenti stessi. 
+Una delle tecniche più sbagliate di implementare la sicurezza è nascondere le informazioni, Linux le rende disponibili direttamente. 
+
+
+Su Linux il login è composto da quattro fasi. Nella prima si chiede all'utente le sue credenziali, qualsiasi esse siano. Il processo che chiede le credenziali ha i permessi di root, per cui è estremamente critico, non solo per l'autenticazione, ma anche perché se è presente una vulnerabilità in questo file, è possibile avere accesso ad un processo con i permessi di root. 
+Dopo aver verificato la correttezza delle credenziali, cambia l'utente corrente ed il gruppo corrente per l'utente appena autenticato, con due syscall: \texttt{setreuid()} e \texttt{setregid()}. 
+Una volta eseguiti comandi con \texttt{setre...} non si torna indietro, mentre con \texttt{set...} è possibile. 
+A questo punto si esegue \texttt{execve} della shell, per cambiare il processo corrente da login, il processo di autenticazione, e viene svuotato avviando una nuova shell. 
+Se questa shell ha problemi, si è già nel autenticati con l'utente, quindi si sono diminuiti i permessi. 
+
+Il file contente gli utenti ed i loro attributi è \texttt{/etc/passwd}, mentre il loro hash è contenuto in \texttt{/etc/shadow}. Su \texttt{/etc/group} sono presenti le definizioni dei vari gruppi. Sia \texttt{group} che \texttt{passwd} sono leggibili, mentre \texttt{shadow} solo da root. Per modificare una password bisognerebbe essere possibile modificare questo file, ma non è accessibile da un utente normale. 
+
+Un binario si occuperà di prendere la nuova password ed aprire il file \texttt{shadow} inserendola. 
+
+
+Il file \texttt{passwd} per ogni entry contiene l'username, l'UID, il GID, può contenere attributi extra come l'email, il nome, dove si trova la home directory e qual è la sua shell. 
+
+%% TODO shadow
+
+Il file shadow contiene l'username, l'hash della password, il numero di giorni dall'epoch, passati da quando la password è stata cambiata, tra quanti giorni invece può essere cambiata, giorni dopo il quale deve essere cambiata, prima che  la password scada per quell'utente e prima che l'utente venga disabilitato. 
+
+Si usano tutti questi campi per invogliare l'utente a cambiare la password. 
+
+Se ci sono degli errori di sintassi in questi file, si è bloccati fuori dalla macchina. 
+
+%% TODO smt shadow 
+
+Molti programmi necessitano l'autenticazione, e ci sono molte politiche e modi di autenticarsi. 
+Si possono usare sistemi di autenticazione locale, o centralizzata, come \textit{active directory} su Windows, oppure \textit{radius} usato da Eduroam. 
+La password è concettualmente qualcosa che si conosce, ma spesso si usano autenticazioni differenti, come qualcosa che io sono, come l'impronta o il riconoscimento facciale. 
+
+
+Linux utilizza PAM, \textit{Pluggable Authentication Module}, un system di autenticazione pluggable, permettendo di l'interoperabilità tra molti metodi di autenticazione differenti tra di loro. 
+
+La configurazione di PAM per vari processi è contenuta nella cartella \texttt{/etc/pam.d/}. Questi file di configurazione permettono di abilitare l'autenticazione tramite moduli aggiuntivi di PAM, scaricabili per abilitare funzionalità specifiche. 
+
+Su Linux sudo è il comando che permette di diventare amministratori. Gli utenti amministratori sono utenti che non andrebbero mai usati, poiché se ci si logga come root si può effettuare qualsiasi azione senza alcun controllo. Il modo corretto è avere accountability, bisogna poter identificare il responsabile in caso di errori. 
+Si usa l'eseguibile \texttt{sudo}, in questo modo all'interno dei file di log, c'è scritto esplicitamente che un certo utente ha richiesto i permessi di amministratore per svolgere determinate azioni. 
+Il file \texttt{sudoers} è il file di configurazione che indica chi può diventare root, e piò specificare indicazioni aggiuntive, come abilitare di diventare di root solamente su certi comandi, attraverso espressioni regolari. 
+Questo è un enorme livello di sicurezza, poiché si possono assegnare a specific utenti specifici privilegi di amministratore con granularità infinita. 
+
+
+Ogni processo può loggare, e ci sono dei processi che loggano in maniera interna, dentro al processo stesso è indicato di aprire un file per loggare. Questo è un logging classico e viene evitato, poiché si vuole effettuare logging in modo diverso. Su Linux si ha un nuovo livello di indirezione \texttt{journald}, un pezzo di \texttt{systmed}. 
+Questo demone butta il file di logging su stdout, la maggior parte delle librerie di logging possono essere configurate per stampare in stdout. 
+Questo demone prende questi log e li wrappa in un file. Il meccanismo di log rotate in automatico pulisce i log più vecchi. In questo modo la gestione, manutenzione e pulizia dei log è gestito interamente da \texttt{journald}. 
+Si è creato un layer di astrazione di logging comune, in una cartella \texttt{/var/log}. Una volta avuto un layer di astrazione comune, quando si gestisce un'architettura robusta, oltre a salvare i log in locale, vengono mandati in maniera diretta ad un gestore di log server, in modo che un utente malintenzionato non possa offuscare le sue tracce modificando i log locali. 
+Avendo i log centrati si possono utilizzare i SIEM. 
+
+
+SSH è i protocollo che permette di accedere da remoto. Di default utilizza la porta 22, lato server, mentre ci si connette con il lato client. Questo utilizza vari metodi di autenticane, di default lascia attivo l'accesso via password, che è poco sicuro, poiché è possibile ottenere con bruteforce la password dell'utente. È tuttavia possibile autenticarsi con una coppia di chiavi pubbliche e private, in maniera asincrona. 
+Una volta autenticati si ha una CLI di default dell'utente. 
+
+
+Dentro una macchina si inserisce un firewall che blocca l'accesso a determinate porte. 
+Si vedono le porte aperte con \texttt{netstat -tulnp}. In output si vedranno delle porte connesse solamente all'indirizzo di localhost della stessa macchina, questo è un servizio sicuro poiché non permette ad utenti esterni di connettersi alla macchina. 
+% !! anche detti bindati
+Un processo può legare una porta in modalità di ascolto, ed è possibile scegliere l'indirizzo specifico da cui ascoltare. 
+
+\subsubsection{Procedura Password Recovery}
+
+La procedura standard di password recovery consiste nel modificare le impostazioni di GRUB, premendo \texttt{e} sull'entry di grub che si vuole modificare. Si inserisce un nuovo init, o si modifica specificando il parametro \texttt{/bin/bash}. E si preme \texttt{CTRL+X} per riavviare la macchina. 
+Grub leggendo questa nuova configurazione invece di avviare systemd come init, avvia una shell, con i permessi di root. Systemd non viene avviato, quindi non si nessun servizio o demone avviato, ma non sono necessario. Il filesystem di base viene montato, ed è sufficiente per poter modificare la password. 
+
+Per impedire ad utenti malintenzionati di usare questo metodo per attaccare il sistema, si può inserire una password per accedere alle configurazioni di grub. 
+
+
+\clearpage
+
+\section{Sicurezza delle Reti}
 
 In questa sezione si parlerà di sicurezza delle reti, dopo aver precedentemente discusso le vulnerabilità. Uno degli elementi principali sono i firewall, che seguono il principio di isolamento per partizionare zone di una rete. Questi soggetti non possono comunicare e condividere risorse, solo in maniera controllata. Parlando di reti si parla di comunicazione tra vari soggetti, macchine che possono essere server o client. 
 
@@ -1559,7 +1700,7 @@ L'attacco può essere diretto, a login o su server già esposti. Ci potrebbe ess
 
 Ci sono protocolli vulnerabili, by design, ed altre vulnerabilità come DoS o DDoS, poiché sono effetti collaterali di caratteristiche del protocollo. 
 
-\subsubsection{Livello di Trasporto: Firewall}
+\subsection{Livello di Trasporto: Firewall}
 
 I firewall sono apparecchiature che filtrano selettivamente il traffico di rete, vengono normalmente etichettati non solo come firewall, ma con epiteti, firewall di rete, che possono essere stateful o stateless, i firewall stateless sono router particolari configurati con regole di filtraggio, e non si trovano firewall stateless appositi. 
 Tutti i router permettono di avere access control list, per definire il traffico che può passare. 
@@ -1757,7 +1898,7 @@ Il master manda un heartbeat periodico agli altri router, per informarli che è 
 Quando non ricevono più questi messaggi, allora il master non è più in funzione, e quindi ci sta un'elezione per scegliere un nuovo master, coordinandosi tra di loro. Il protocollo è identico a quello del route bridge. Ciascun router ha un suo identificatore univoco che viene inserito nel messaggio inviato a tutti gli altri router, quando un altro router riceve un messaggio con un ID maggiore, o minore in base all'implementazione, diventa slave, convergendo fino a quando non rimane un unico master. 
 Questo master ha un MAC address diverso, per cui tutta la LAN continua a mandare i pacchetti destinati al gateway all'indirizzo del vecchio master, per cui il nuovo master invia una nuova ARP reply, per aggiornare il default gateway nella LAN. 
 
-\subsubsection{Livello Applicativo: Proxy}
+\subsection{Livello Applicativo: Proxy}
 
 A livello applicativo si usa il concetto di proxy, utilizzate spesso per la sicurezza. Normalmente sono intermediari tra un server ed un client. Normalmente si usano per rilevare comportamenti insicuri degli utenti, per proteggere il client o il server. 
 
@@ -1802,7 +1943,7 @@ In questo modo il confine viene presidiato anche se passa HTTPS, controllando il
 Da un po' di tempo si comincia a parlare di zero-trust, un approccio alla sicurezza che rigetta l'idea di zone fidate e non fidate. Secondo questo approccio nessuno si fida di nessuno, con tutta una serie di problematiche. 
 Per cui sono necessarie molte più contromisure, per gestire il traffico considerato tutto non fidato. 
 
-\subsubsection{Sicurezza del Mezzo Trasmissivo}
+\subsection{Sicurezza del Mezzo Trasmissivo}
 
 Per il mezzo trasmissivo i casi sono tre, cavi in rame o in fibra, o onde elettromagnetiche. Qualcuno può rompere il mezzo, come tagliare il filo, questo non ha contromisure complesse, c'è la possibilità non comune di \textit{wiretapping}, ovvero la capacità di intercettare il traffico in modalità fisica. Sia sui cavi in rame sia in modalità fisica. 
 Per effettuare wiretapping su cavi in ame non è necessario tagliare il cavo, mentre su fibra è possibile solamente tagliando fisicamente il cavo ed inserendo strumenti esterni. Questa è una delle differenze, inoltre i cavi in rame producono emissioni elettromagnetiche, rilevabili da apparecchiature apposite, quindi non è necessario entrare in contatto diretto con il cavo, ma sono necessarie apparecchiature apposite, da certa sensibilità. 
@@ -1827,9 +1968,7 @@ Il vantaggio di questo meccanismo è di poter profilare il traffico in base all'
 
 Il Wi-Fi prevede la crittografia a vari livelli, ed autenticazione tramite captive portal. 
 
-\subsection{NIDS}
-
-\subsubsection{Rilevazione Automatica di Anomalie}
+\subsection{Rilevazione Automatica di Anomalie}
 
 Per problema di indica un attacco, una configurazione errata, pacchetti inattesi, in cui esiste una normalita che non è detto sia chiaramente definita, per una serie di motivi, ma sarebbe utile definirla. 
 
@@ -1886,112 +2025,58 @@ Non esiste una metodologia efficace di valutazione.
 
 Questi sistemi sono molto diffusi, si possono trovare in sistemi più complessi ed integrati chiamati \textit{User and Entity Behavior Analysis}, UEBA, un ibrido con modalità continuous learning. È interessante non tanto per i protocolli, ma quanto per l'user behavior. 
 
-\clearpage
-
-\section{Sicurezza Linux}
-
-Si considera un utente con l'accesso fisico alla macchina, non fidato. 
-I servizi o demoni sono tutti quei processi avviati automaticamente all'avvio della macchina per il suo corretto funzionamento. 
-Su Linux chi gestisce i servizi è \texttt{systmed}, abbastanza diffuso su tutte le distribuzioni. È sistema che inizializza il sistema operativo dopo il booting. 
-
-Il kernel di linux è monolitico, quando inserito in memoria, aviva \texttt{systemd}. 
-Su Linux si possono avere solo processi e servizi. Si può interagire con \texttt{systmed} con \texttt{systemctl}, uno strumento CLI. 
-Oltre ad avviare i servizi si occupa anche di montare il filesystem e le parti virtuali. 
-Le cartelle create virtuali sono \texttt{/dev}, con tutti i dispositivi, \texttt{/proc}, con tutti i processi e \texttt{/sys}. Queste sono interazioni con il kernel in modo diretto, non si sta interagendo con il disco. 
-
-Con \texttt{systemctl} si possono effettuare vari operazioni su delle \textit{unity}, servizi, socket, dispositivi, d-bus, ecc. 
-Si possono avviare, riavviare, spegnere, \texttt{start}, \texttt{restart} e \texttt{stop}. Si può osservare lo stato con \texttt{status}. Si pu abilitare o disabilitare l'avvio automatico di un processo all'avvio con \texttt{enable} e \texttt{disable}. 
-Si può ricaricare la configurazione con \texttt{reload}, senza riavviare il demone, in produzione questo è di interesse per evitare anche i minimi downtime. Il demon deve supportare questo comando, altrimenti non ha effetto. 
+\subsubsection{Network Intrusion Detection System}
 
 
-Sul sistema operativo Linux, tutto è un file, tutte le configurazioni, tutti i demoni, tutti i dispositivi sono file. I file che definiscono come sono composti questi file si trova in \texttt{/lib/systmed/system}, e \texttt{/etc/systemd/system}, quest'ultima viene usata per sovrascrivere senza modificare il file originare in \texttt{/lib}. 
+Un \textit{Network Intrusion Detection System}, (NIDS) è composto da uno sniffer, ma bisogna utilizzare altri metodi su una rete con switch, un database di regole. Insieme ad un motore di rilevamento che unisce l'input che viene dallo sniffer con la conoscenza che si ha di questo database per generare degli alert. 
 
-Dentro l'unit file sono presenti tutte le informazioni necessarie per avviare l'unit. I parametri, le variabili di ambiente, le dipendenze, ecc. Le dipendenze rappresentano un grafo, e si crea un albero aciclico, in modo da poterli avviare in un ordine specifico senza problemi. 
+Ereditano tutti i problemi trattati nel rilevamento automatico delle anomalie. 
 
-Le configurazioni di un servizio si trovano in una sotto-cartella di \texttt{/etc}, chiamata come il nome del servizio. Non si trovano solo file binari, ma solo file testuali di configurazione. 
-Questa cartella \texttt{/etc} contiene la maggior parte delle configurazioni per Linux. 
-Spesso nell'unit file si trova il percorso della configurazione. Si possono leggere i processi da CLI con \texttt{ps aux | grep PID}. 
-
-La configurazione di default normalmente viene creata dal file stesso quando viene installato. 
-Se si edita direttamente il file in \texttt{/etc} e si aggiorna il pacchetto, potrebbe essere sovrascritto, ora su tutte le versioni di Debian sta diventando la norma avere dentro le cartelle di un unit con il suffisso \texttt{.d}. 
-Queste nascono vuote, e quando viene avviato il servizio si ha un include di tutte queste cartella, unisce la configurazione di default, con la configurazione contenuta in tutte queste cartelle, invece di lavorare sulla configurazione original. 
+Il produttore mira a semplificare il quanto più possibile la configurazione, esistono degli strumenti open source, non così semplice rispetto a sistemi enterprise, ma sono trasparenti nel loro funzionamento, ed anche estremamente configurabile. Tra cui snort, disponibile su Windows e Linux. 
 
 
-Una modifica alla configurazione di un servizio non è mai applicata direttamente, per evitare problematiche. 
-Ogni demone legge il file di configurazione all'accensione, e non lo rilegge fin quando non viene riavviato. Quindi è possibile modificare questo file arbitrarmene senza distruggere il suo comportamento. 
-La maggior parte dei demoni hanno un comando per testare errori logici o sintattici sul suo file di configurazione. 
-Sono comandi relativamente facili che permettono di testare la configurazione. Solo dopo aver verificato il coretto funzionamento si può riavviare il servizio con le nuove configurazioni. 
+Gli switch hanno il supporto per quello che viene chiamato port-mirroring, fondamentale per installare un NIDS. Esistono vari tipi di mirroring, il port mirroring copia tutto il contenuto di una porta, si suppone che si possa scegliere in quale direzione o entrambe. 
+
+In altre situazioni potrebbe non essere sufficiente, quindi sono possibili opzioni di mirroring multi-porta o per VLAN. Questo però è limitato ai pacchetti della VLAN che passano per questo switch. 
+Sicuramente esistono strumenti proprietari. 
 
 
-Questo è lo stesso problema comune per i firewall. 
+Il problema è che si perdono alcuni pacchetti, e quindi si ottengono falsi negativi, poiché tra quelli persi potrebbero essere presenti informazioni critiche. 
+
+Quando rileva un'attività sospetta, potrebbe avere una sua memoria di massa su cui scrivere i log o connettersi con il protocollo syslog su qualche server dove scrivere gli alert. Questi possono riconfigurare automaticamente il firewall. 
+Questi vengono detti Intrusion Prevention Systems, (IPS), un NIDS-IPS è tipicamente in configurazione in-line con un firewall incorporato. 
+
+Queste risposte di tipo automatico potrebbero essere problematiche in caso di falsi positivi. 
+
+Un NIDS come un firewall, ma per motivi diversi, non si può limitare a controllare i singoli pacchetti, deve essere stateful. Si deve ricordare della connessione, non solo della quadrupla, per i firewall puri, ma deve guardare anche il payload dei pacchetti. 
+
+Deve seguire la sessione TCP ed applicare regole allo stream di bytes risultante. Questo è molto oneroso, poiché deve avere dei buffer per ciascuna connessione, potendo riordinare i segmenti TCP. 
+
+Deve avere dei buffer per ogni connessione in entrata, quindi deve ricostruire TCP per tutto. 
 
 
-La sicurezza informatica per effettuare hardening, ha bisogno di configurare i servizi. 
+Si può verificare che quando i timeout non sono coordinati l'attacco arrivi, senza che l'IDS se ne accorga. Esistono tecniche di evasione basati su questi aspetti degli IDS. 
 
-Il filesystem è la prima linea di difesa del sistema operativo, se fosse possibile modificare arbitrariamente le configurazioni ed i unit file, sarebbe estremamente facile attaccare una macchina Linux. 
-Per cui alcune cartelle del sistema operativo hanno dei permessi di default. La cartella \texttt{/etc} permette la modifica solo a root, ma la lettura ce l'hanno tutto. Poiché nel momento in cui si lavora su una macchina è necessario sapere com'è configurata. 
+C'è un problema di scalabilità, poiché dovrebbe essere in grado di elaborare tutto il traffico di rete. 
 
-Le varie cartelle sulla home directory degli utenti sono accessibili solo agli utenti stessi. 
-Una delle tecniche più sbagliate di implementare la sicurezza è nascondere le informazioni, Linux le rende disponibili direttamente. 
+Le risorse necessarie dipendono dal numero di pacchetti, la quantità di flussi TCP e la quantità dei segmenti fuori sequenza da riordinare. 
 
+Nel caso dei firewall si è studiato come realizzare cluster in termini di bilanciamelo del carico. 
+Si considerano i flussi, un flusso è una quadrupla indirizzo e porta mittente e destinazione. 
+Una connessione è formata da due flussi. I pacchetti di un flusso devono essere analizzati dallo stesso NIDS nel cluster. 
 
-Su Linux il login è composto da quattro fasi. Nella prima si chiede all'utente le sue credenziali, qualsiasi esse siano. Il processo che chiede le credenziali ha i permessi di root, per cui è estremamente critico, non solo per l'autenticazione, ma anche perché se è presente una vulnerabilità in questo file, è possibile avere accesso ad un processo con i permessi di root. 
-Dopo aver verificato la correttezza delle credenziali, cambia l'utente corrente ed il gruppo corrente per l'utente appena autenticato, con due syscall: \texttt{setreuid()} e \texttt{setregid()}. 
-Una volta eseguiti comandi con \texttt{setre...} non si torna indietro, mentre con \texttt{set...} è possibile. 
-A questo punto si esegue \texttt{execve} della shell, per cambiare il processo corrente da login, il processo di autenticazione, e viene svuotato avviando una nuova shell. 
-Se questa shell ha problemi, si è già nel autenticati con l'utente, quindi si sono diminuiti i permessi. 
+La funzionalità di link aggregation permette di aggregare più link in un solo link logico. 
+Per utilizzare due link paralleli senza spanning tree, autoconfigure con il Link Aggregation Protocol (IEEE 802.3ad). Questo tratta il link come una singola porta, nonostante viaggi su più fili, bilanciando il traffico sui link aggregati. 
 
-Il file contente gli utenti ed i loro attributi è \texttt{/etc/passwd}, mentre il loro hash è contenuto in \texttt{/etc/shadow}. Su \texttt{/etc/group} sono presenti le definizioni dei vari gruppi. Sia \texttt{group} che \texttt{passwd} sono leggibili, mentre \texttt{shadow} solo da root. Per modificare una password bisognerebbe essere possibile modificare questo file, ma non è accessibile da un utente normale. 
+Il traffico viene bilanciato sui vari link, ciascun flusso sullo stesso link, per non desequenziare i pacchetti. Fanno un bilanciamento su base flusso, con al tecnica dell'hash, il link su cui viene inviato il pacchetto è calcolato in base all'has dell'indirizzo sorgente e distinzione. 
 
-Un binario si occuperà di prendere la nuova password ed aprire il file \texttt{shadow} inserendola. 
+Questa configurazione,di link aggregation può essere configurata anche manualmente. 
+Poiché esiste la possibilità di creare un mezzo LAg staticamente, si può usare per fare load balancing per un NIDS. 
 
+Gli HIDS ed i NIDS si occupano di aspetti diversi. Gli Host IDS, (HIDS) sostanzialmente svolgono il compito di antivirus, e controllare la legittimità del comportamento del software e del traffico di rete per un host specifico. 
+Mentre un NIDS analizza solo il traffico nella rete. 
 
-Il file \texttt{passwd} per ogni entry contiene l'username, l'UID, il GID, può contenere attributi extra come l'email, il nome, dove si trova la home directory e qual è la sua shell. 
-
-%% TODO shadow
-
-Il file shadow contiene l'username, l'hash della password, il numero di giorni dall'epoc, passati da quando la password è stata cambiata, tra quanti giorni invece può essere cambiata, giorni dopo il quale deve essere cambiata, prima che  la password scada per quell'utente e prima che l'utente venga disabilitato. 
-
-Si usano tutti questi campi per invogliare l'utente a cambiare la password. 
-
-Se ci sono degli errori di sintassi in questi file, si è bloccati fuori dalla macchina. 
-
-%% TODO smt shadow 
-
-Molti programmi necessitano l'autenticazione, e ci sono molte politiche e modi di autenticarsi. 
-Si possono usare sistemi di autenticazione locale, o centralizzata, come \textit{active directory} su Windows, oppure \textit{radius} usato da Eduroam. 
-La password è concettualmente qualcosa che si conosce, ma spesso si usano autenticazioni differenti, come qualcosa che io sono, come l'impronta o il riconoscimento facciale. 
-
-
-Linux utilizza PAM, \textit{Pluggable Authentication Module}, un system di autenticazione pluggable, permettendo di l'interoperabilità tra molti metodi di autenticazione differenti tra di loro. 
-
-La configurazione di PAM per vari processi è contenuta nella cartella \texttt{/etc/pam.d/}. Questi file di configurazione permettono di abilitare l'autenticazione tramite moduli aggiuntivi di PAM, scaricabili per abilitare funzionalità specifiche. 
-
-Su Linux sudo è il comando che permette di diventare amministratori. Gli utenti amministratori sono utenti che non andrebbero mai usati, poiché se ci si logga come root si può effettuare qualsiasi azione senza alcun controllo. Il modo corretto è avere accountability, bisogna poter identificare il responsabile in caso di errori. 
-Si usa l'eseguibile \texttt{sudo}, in questo modo all'interno dei file di log, c'è scritto esplicitamente che un certo utente ha richiesto i permessi di amministratore per svolgere determinate azioni. 
-Il file \texttt{sudoers} è il file di configurazione che indica chi può diventare root, e piò specificare indicazioni aggiuntive, come abilitare di diventare di root solamente su certi comandi, attraverso espressioni regolari. 
-Questo è un enorme livello di sicurezza, poiché si possono assegnare a specific utenti specifici privilegi di amministratore con granularità infinita. 
-
-
-Ogni processo può loggare, e ci sono dei processi che loggano in maniera interna, dentro al processo stesso è indicato di aprire un file per loggare. Questo è un logging classico e viene evitato, poiché si vuole effettuare logging in modo diverso. Su Linux si ha un nuovo livello di indirezione \texttt{journald}, un pezzo di \texttt{systmed}. 
-Questo demone butta il file di logging su stdout, la maggior parte delle librerie di logging possono essere configurate per stampare in stdout. 
-Questo demone prende questi log e li wrappa in un file. Il meccanismo di log rotate in automatico pulisce i log più vecchi. In questo modo la gestione, manutenzione e pulizia dei log è gestito interamente da \texttt{journald}. 
-Si è creato un layer di astrazione di logging comune, in una cartella \texttt{/var/log}. Una volta avuto un layer di astrazione comune, quando si gestisce un'architettura robusta, oltre a salvare i log in locale, vengono mandati in maniera diretta ad un gestore di log server, in modo che un utente malintenzionato non possa offuscare le sue tracce modificando i log locali. 
-Avendo i log centrati si possono utilizzare i SIEM. 
-
-
-SSH è i protocollo che permette di accedere da remoto. Di default utilizza la porta 22, lato server, mentre ci si connette con il lato client. Questo utilizza vari metodi di autenticane, di default lascia attivo l'accesso via password, che è poco sicuro, poiché è possibile bruteforcare la password dell'utente. È tuttavia possibile autenticarsi con una coppia di chiavi pubbliche e private, in maniera asincrona. 
-Una volta autenticati si ha una CLI di default dell'utente. 
-
-
-Dentro una macchina si inserisce un firewall che blocca l'accesso a determinate porte. 
-Si vedono le porte aperte con \texttt{netstat -tulnp}. In output si vedranno delle porte connesse solamente all'indirizzo di localhost della stessa macchina, questo è un servizio sicuro poiché non permette ad utenti esterni di connettersi alla macchina. 
-% !! anche detti bindati
-Un processo può bindare una porta in modalità di ascolto, ed è possibile scegliere l'indirizzo specifico da cui ascoltare. 
-
-\clearpage
-
-\section{Firewall, NAT ed Intranet}
+\subsection{Linux: \texttt{netfilter}}
 
 I firewall si usano in unione a tutti gli altri strumenti di rete. Un generico router di rete per un customer ha vari strumenti e potenzialità al suo interno, sicuramente ha un router, ed un NAT, per poter mascherare un'intera rete composta da indirizzi IP privati, trasmettendoli su uno o più indirizzi IP pubblici. 
 Per realizzare l'intranet dentro questo router è presente anche uno switch. 
@@ -2070,92 +2155,6 @@ Quando la chain è di input, specificare un output è irrilevante, poiché il pa
 Normalmente si mette un comando di \texttt{LOG} alla fine, per loggare implicitamente tutti i pacchetti che vengono scartati. 
 
 Docker lavora molto con \texttt{iptables}, quindi all'avvio di una macchina docker crea varie tabelle ed entry di configurazione. 
-
-\clearpage
-
-\section{Vulnerabilità Assessment e Hardening}
-
-Si usa un software automatico che analizza la configurazione ed i bug noti di software per definire una lista di vulnerabilità, questi non saranno ammessi all'esame. Tra questi si ha lynis, bastillie, ora obsoleto, e MBSA. 
-Questi creano un report, e da questo si può scegliere se applicare le modifiche proposte. 
-
-Quindi si tratta il processo di manuale, di cercare vulnerabilità effettive o potenziali. Questo può essere realizzato controllando i processi e servizi in esecuzione, i privilegi ed i permessi del filesystem e degli utenti. 
-C'è una differenza tra utenti senza password ed utenti con la password vuota. Se la password è vuota chiunque si può loggare come quell'utente, mentre se no nc'è la password l'utente non ha il login. 
-Se si è amministratori si possono controllare i log, loggandosi a nome di un utente, controllando la history della bash. 
-Si possono controllare le porte aperte ed i firewall.  
-
-Hardening è il processo di aumentare la sicurezza del sistema, diminuendo la sua superficie d'attacco. 
-Quindi ha il ruolo di sistemare le problematiche identificate nella parte di vulnerability assessment. 
-Si possono riconfigurare i servizi ed i firewall, si può modificare e compilare il codice sorgente di un software vulnerabile per rimuovere questa vulnerabilità, oppure aggiornando il software quando è disponibile un aggiornamento dei produttori per risolvere il bug. 
-
-% knock-knock per ssh
-
-Azioni tipiche di hardening sono eliminare elementi inutili o minimizzarne i diritti, come utenze, gruppi, servizi o eseguibili. 
-Isolare i servizi, utenze e risorse con permessi DAC, MAC, o con virtualizzazione. 
-
-Proteggere eseguibili mediante wrapping con un software fidato che può filtrare i dati di input non fidati. 
-Proteggere servizi critici con firewall e proxy applicativi. 
-
-
-Quando il bug è troppo grosso, e non si ha la patch, la protezione ultima è spegnere il server. Bisogna essere pronti ad arrivare a quella condizione. Durante un attacco bisogna difendersi. 
-
-
-Bisogna effettuare un log auditing periodico, in un sistema centralizzato, con sistemi di log auditing automatizzati che analizzano i log e riconoscono azioni malevole, questi possono essere collegati automaticamente con sistemi di intrusion response. 
-
-
-I SIEM sono degli strumenti automatizzati che vanno a raccogliere i log che possono essere di una macchina, di un cluster, di un datacenter, di solito enterprise ed un costo non trascurabile, ed offrono una dashboard con una visione globale di tutta l'infrastruttura. 
-
-\clearpage
-
-\section{Network Intrusion Detection System}
-
-
-Un \textit{Network Intrusion Detection System}, (NIDS) è composto da uno sniffer, ma bisogna utilizzare altri metodi su una rete switchata, un database di regole. Insieme ad un motore di rilevamento che unisce l'input che viene dallo sniffer con la conoscenza che si ha di questo database per generare degli alert. 
-
-Ereditano tutti i problemi trattati nel rilevamento automatico delle anomalie. 
-
-Il produttore mira a semplificare il quanto più possibile la configurazione, esistono degli strumenti open source, non così semplice rispetto a sistemi enterprise, ma sono trasparenti nel loro funzionamento, ed anche estremamente configurabile. Tra cui snort, disponibile su Windows e Linux. 
-
-
-Gli switch hanno il supporto per quello che viene chiamato port-mirroring, fondamentale per installare un NIDS. Esistono vari tipi di mirroring, il port mirroring copia tutto il contenuto di una porta, si suppone che si possa scegliere in quale direzione o entrambe. 
-
-In altre situazioni potrebbe non essere sufficiente, quindi sono possibili opzioni di mirroring multi-porta o per VLAN. Questo però è limitato ai pacchetti della VLAN che passano per questo switch. 
-Sicuramente esistono strumenti proprietari. 
-
-
-Il problema è che si perdono alcuni pacchetti, e quindi si ottengono falsi negativi, poiché tra quelli persi potrebbero essere presenti informazioni critiche. 
-
-Quando rileva un'attività sospetta, potrebbe avere una sua memoria di massa su cui scrivere i log o connettersi con il protocollo syslog su qualche server dove scrivere gli alert. Questi possono riconfigurare automaticamente il firewall. 
-Questi vengono detti Intrusion Prevention Systems, (IPS), un NIDS-IPS è tipicamente in configurazione in-line con un firewall incorporato. 
-
-Queste risposte di tipo automatico potrebbero essere problematiche in caso di falsi positivi. 
-
-Un NIDS come un firewall, ma per motivi diversi, non si può limitare a controllare i singoli pacchetti, deve essere stateful. Si deve ricordare della connessione, non solo della quadrupla, per i firewall puri, ma deve guardare anche il payload dei pacchetti. 
-
-Deve seguire la sessione TCP ed applicare regole allo stream di bytes risultante. Questo è molto oneroso, poiché deve avere dei buffer per ciascuna connessione, potendo riordinare i segmenti TCP. 
-
-Deve avere dei buffer per ogni connessione in entrata, quindi deve ricostruire TCP per tutto. 
-
-
-Si può verificare che quando i timeout non sono coordinati l'attacco arrivi, senza che l'IDS se ne accorga. Esistono tecniche di evasione basati su questi aspetti degli IDS. 
-
-C'è un problema di scalabilità, poiché dovrebbe essere in grado di elaborare tutto il traffico di rete. 
-
-Le risorse necessarie dipendono dal numero di pacchetti, la quantità di flussi TCP e la quantità dei segmenti fuori sequenza da riordinare. 
-
-Nel caso dei firewall si è studiato come realizzare cluster in termini di bilanciamelo del carico. 
-Si considerano i flussi, un flusso è una quadrupla indirizzo e porta mittente e destinazione. 
-Una connessione è formata da due flussi. I pacchetti di un flusso devono essere analizzati dallo stesso NIDS nel cluster. 
-
-La funzionalità di link aggregation permette di aggregare più link in un solo link logico. 
-Per utilizzare due link paralleli senza spanning tree, autoconfigure con il Link Aggregation Protocol (IEEE 802.3ad). Questo tratta il link come una singola porta, nonostante viaggi su più fili, bilanciando il traffico sui link aggregati. 
-
-Il traffico viene bilanciato sui vari link, ciascun flusso sullo stesso link, per non desequenziare i pacchetti. Fanno un bilanciamento su base flusso, con al tecnica dell'hash, il link su cui viene inviato il pacchetto è calcolato in base all'has dell'indirizzo sorgente e distinzione. 
-
-Questa configurazione,di link aggregation può essere configurata anche manualmente. 
-Poiché esiste la possibilità di creare un mezzo LAg staticamente, si può usare per fare load balancing per un NIDS. 
-
-Gli HIDS ed i NIDS si occupano di aspetti diversi. Gli Host IDS, (HIDS) sostanzialmente svolgono il compito di antivirus, e controllare la legittimità del comportamento del software e del traffico di rete per un host specifico. 
-Mentre un NIDS analizza solo il traffico nella rete. 
 
 \clearpage
 
@@ -2302,7 +2301,7 @@ L'attaccante può facilmente impersonare il client, con il relay attack, sopratt
 
 Un nonces è un valore o stringa usato una sola volta, tutti i challenge dovrebbero essere nonce. Alle volte devono essere anche non predicibili. Un nonce può essere un timestamp, un numero di sequenza o un numero casuale. 
 
-Si può autenticare one-way con un segreto condiviso, cifrando $R$ con la chiave segreta. Questo tipo di autenticazione non è vulnerabile dal cyphertext. 
+Si può autenticare one-way con un segreto condiviso, cifrando $R$ con la chiave segreta. Questo tipo di autenticazione non è vulnerabile dal ciphertext. 
 
 Si può autenticare con una chiave pubblica, inviando una challenge $R$, l'interlocutore $B$ invia $[R]_A$. Il segreto di $A$ è solo responsabilità di $A$ di tenerlo segreto. Si può ottenere il challenge inviando da $B$ ad $A$ un challenge cifrato ${R}_A$, a cui $A$ dovrebbe rispondere con $A$. Chi legge il database di $B$ non può impersonare $R$. 
 
@@ -2391,12 +2390,5 @@ L'\textit{Automatic Certificate Management Environment} (ACME) è un protocollo 
 %% TODO add fix, interazione utente-browser
 
 \clearpage
-
-\section{Procedura Password Recovery Linux Standard}
-
-La procedura standard di password recovery consiste nel modificare le impostazioni di GRUB, premendo \texttt{e} sull'entry di grub che si vuole modificare. Si inserisce un nuovo init, o si modifica specificando il parametro \texttt{/bin/bash}. E si preme \texttt{CTRL+X} per riavviare la macchina. 
-Grub leggendo questa nuova configurazione invece di avviare systemd come init, avvia una shell, con i permessi di root. Systemd non viene avviato, quindi non si nessun servizio o demone avviato, ma non sono necessario. Il filesystem di base viene montato, ed è sufficiente per poter modificare la password. 
-
-Per impedire ad utenti malintenzionati di usare questo metodo per attaccare il sistema, si può inserire una password per accedere alle configurazioni di grub. 
 
 \end{document}
