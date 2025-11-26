@@ -1302,7 +1302,7 @@ I modelli architetturali descrivono come deve essere realizzato un sistema. I pr
 
 \subsubsection{Authentication, Authorization and Accounting}
 
-Il primo modello è \textit{Authentication, Authorization and Accounting} (AAA), metodologia introdotta nel 2000, orientata alle reti, definita in IETF RFC 2903. Radius è un protocollo AAA, aperto, per cui è stata creata questa metodologia standard. Questo è un protocollo interoperable e standardizzato da un'altra RFC, esiste un altra versione aggiornata più recente, sempre AAA. 
+Il primo modello è \textit{Authentication, Authorization and Accounting} (AAA), metodologia introdotta nel 2000, orientata alle reti, definita in IETF RFC 2903. RADIUS è un protocollo AAA, aperto, per cui è stata creata questa metodologia standard. Questo è un protocollo interoperable e standardizzato da un'altra RFC, esiste un altra versione aggiornata più recente, sempre AAA. 
 Non necessariamente AAA si abbina ai protocolli, ma hanno un processo molto simile, ora è associato soprattutto alla sicurezza e non solo alle reti. 
 
 
@@ -1644,7 +1644,7 @@ Se ci sono degli errori di sintassi in questi file, si è bloccati fuori dalla m
 %% TODO smt shadow 
 
 Molti programmi necessitano l'autenticazione, e ci sono molte politiche e modi di autenticarsi. 
-Si possono usare sistemi di autenticazione locale, o centralizzata, come \textit{active directory} su Windows, oppure \textit{radius} usato da Eduroam. 
+Si possono usare sistemi di autenticazione locale, o centralizzata, come \textit{active directory} su Windows, oppure \textit{RADIUS} usato da Eduroam. 
 La password è concettualmente qualcosa che si conosce, ma spesso si usano autenticazioni differenti, come qualcosa che io sono, come l'impronta o il riconoscimento facciale. 
 
 
@@ -2391,6 +2391,106 @@ Un altro problema sono gli issuer che non sempre si comportano secondo le esigen
 L'\textit{Automatic Certificate Management Environment} (ACME) è un protocollo per verificare la possessione di domini automatica, ad un costo economico. 
 
 %% TODO add fix, interazione utente-browser
+
+\subsection{Applicazioni}
+
+\subsubsection{TLS}
+
+%% TODO add 20/11/25
+% S: pre master-secret per calcolarlo dopo
+
+% tls 1.3, molto più semplice, difficile da configurare in maniera insicura rispetto a tls 1.2
+Per esempio mettendo in ordine di preferenza una cifratura con NULL, oppure con DH anonimo non c'è autenticazione. TLS 1.3 quindi toglie tutto ciò che è potenzialmente insicuro, rimuovendo delle funzionalità, per cui TLS 1.2 non è deprecato in favore di 1.3. 
+
+\subsubsection{Reti}
+
+A livello due e soprattutto a livello uno, è abbastanza difficile realizzare sicurezza. A livello applicativo si ha TLS o SSH per avere la confidenzialità, in questo caso gli end point, sono almeno uno autenticati. A livello due ci sono una serie di problematiche, in particolare su WiFi dove non ci riesce ad avere un isolamento del mezzo fisico, a differenza di una rete cablata. 
+
+Gli estremi di una connessione utilizzano \textit{Point-to-Point Protocol}, (PPP), sono tipicamente dei router, nel backbone di internet le connessioni viaggiano su PPP. Tipicamente questi estremi sono autenticati, come dial-up e ADSL. 
+I protocolli famosi sono \textit{Password Authentication Protocol}. (PAP), che passa la password in chiaro. Un \textit{Challenge-Response Handshake Protocol} (CHAP), che si basa sul meccanismo challenge-response, ne esiste una versione proprietaria di Microsoft, chiamato MS-CHAP. 
+Il framework \textit{Extensible Authentication Protocol}, (EAP) è un layer intermedio per poter utilizzare più protocolli di crittografica, come se fosse un multiplexer, inserendo un nuovo campo intermedio che punta al protocollo giusto. 
+
+Quest'ultimo è standardizzato da RFC 3748, con una quarantina di metodi identificati da una sigla. Usa tecniche simili a TLS, ed è possibile realizzare autenticazione usando un qualsiasi metodo. 
+
+Quando si parla di autenticazione di livello due su LAN si parla di IEEE 802.1x, una versione di EAP che viaggia su LAN, chiamata anche \textit{EAP over LAN} EAPoL. Sono presenti SAP, switch e le macchine degli utenti, principalmente in una LAN. Il server è un apparato di rete. Questa è più compatibile, poiché è il sistema operativo che deve implementare questo protocollo, quindi trasparente dal punto di vista dell'utente. Mentre per apparati senza utente è più difficile potersi autenticare in questo modo. 
+Una delle autenticazioni possibili in EAPoL, c'è la necessità di inserire una password e specificare l'utente che si vuole connettere, la stessa questione di un'autenticazione di un'utente su di un sistema. L'apparato di rete all'altro end point dovrebbe conoscere tutti gli utenti. Non è possibile replicare questo utente su tutti gli apparati di rete, se non in caso di utenti di tipo amministrativo. 
+
+Quando ci si autentica su rete, è necessario un server centrale, il protocollo tra i più importanti è RADIUS, molto vecchio, di tipo AAA. Standardizzato da RFC 2865 e 2866, viaggia su UDP, e paradossalmente no nha sicurezza propria, quindi non si può utilizzarlo su reti insicure, bisognerebbe utilizzare in questi casi IPSec per rendere sicuro il livello tre. 
+Si parla dell'apparato utente; il server RADIUS, non proprio un apparato di rete ma una macchina server contenente il processo RADIUS; il database degli utenti, che potrebbe essere su una macchina separata con un DBMS, oppure usando ldap. ldap deriva da uno standard OSI dedicato al servizio di directory, di elenco telefonico, uno strumento estremamente flessibile anche in ambito di sicurezza Inoltre, è anche un protocollo per accedere a questo database. 
+L'apparato di rete si chiama \textit{Network Access Server} (NAS), potrebbe essere uno switch, un sap, client del server RADIUS. Anche i computer normali possono autenticarsi da un server RADIUS. 
+Esistono altri protocolli più vecchi come tacacs e tacacs+, ed uno più recente chiamato diaeater. %% TODO nome
+
+
+RADIUS e EAPoL possono essere usati insieme, il primo potrebbe essere sostituito da un captive portal per autenticarsi. 
+Il client nella terminologia EAPoL si chiama supplicant, e si può usare EAPoL con l'authenticator, un SAP o un router. L'authenticator fa da passa carte, sa che c'è una connessione in corso, ma non conosce la semantica dei pacchetti al suo interno, semplicemente racchiude questo pacchetto del supplicant in un pacchetto RADIUS. 
+Prima il supplicant si deve ``autenticare'' su EAP, informando l'authenticator della sua identità. Questo richiede al server una challenge, passando l'identità. A cui il supplicant risponde con le credenziali, per mezzo dell'authenticator. 
+
+
+Semplicemente inserendo un utente generico, assegnando un accesso che può essere ristretto. Ci sono vari tipi di restrizioni, in particolari sono due quelle tipiche, una restrizione alla qualità del servizio e la seconda è sui protocolli e sui siti che si possono utilizzare. 
+Gli apparati utente possono essere ristretti in base ad un ruolo specificato nel messaggio Radius-Access-Accept, passato all'authenticator. Questo ruolo può avere dei permessi e policy diverse. 
+Si può specificare per un traffico la banda massima, o anche la banda minima garantita. Queste informazioni sono cruciali per i protocolli di management, estremamente critici. Avere una banda minima garantita deve passare per rispondere ad eventi avversi. In base al ruolo che il server comunica a questo apparato, quest'ultimo configura dei filtri e delle policy di scheduling per quel traffico. 
+La configurazione di questa funzionalità su tanti apparati non è banale su tanti apparati. Normalmente, su apparati dello stesso vendor, si possono usare strumenti specifici per poter definire un inventario di tutti gli apparati, potendo effettuare operazioni a tappeto. Su ciascun ruolo si specificano i permessi, e la velocità dei vari traffici, ed i default. In seguito si può realizzare il rilascio su tutti gli apparati di questa configurazione, visualizzando se è stata caricata con successo. 
+Alla prossima autenticazione un apparato avrà quel profilo di traffico, a cui verranno applicate le policy definite in questo modo. 
+
+
+Questi meccanismi non si pongono il problema della confidenzialità, mentre la segretezza è molto simile sia in rete globale che locale. Per la confidenzialità si hanno più problematiche, poiché non è possibile determinare chi è connesso alla rete. Ha una storia di vulnerabilità molto vasta. 
+Protocolli passati come wep, vulnerabile, sono ancora presenti negli apparati wireless per retrocompatibilità, questo usava RC4 per la segretezza e CRC-32 per l'integrità, ma facilmente attaccabile. 
+Inoltre usava una chiave di 40 bit. WPA è un protocollo migliore con chiavi di 128 bit, key rollover, ed integrità con MAC ed un frame counter, per impedire di poter mandare lo stesso pacchetto sulla stessa linea. 
+Questi hanno una serie di vulnerabilità, si è evoluto con 802.11i, WPA2, utilizzando AES. L'ultima versione WAP3 consente la PFS, con uno scambio di chiavi migliore. 
+
+
+
+A livello tre è importante il concetto di \textit{Virtual Private Network} (VPN). Gl iISP offrono connettività a basso prezzo, questo basso prezzo deriva da varie caratteristiche, è best effort, e non offre confidenzialità. Per ottenere la connettività tra due host, un ISP crea un circuito virtuale, utilizzando tutti i fili e le connessioni a sua disposizione. Questo viene realizzato con il protocollo MPLS, che viaggia su IP, un add-on per l'internet. 
+Avendo un circuito virtuale si ha un collegamento come se fosse suo. 
+
+Il traffico che un ISP ha già in chiaro è vulnerabile, quindi si potrebbe avere la necessità di mettere in sicurezza un certo collegamento, sia dal punto di vista della qualità del servizio, sia dal punto di vista della crittografia. Si potrebbe togliere il circuito virtuale e ricavare la VPN esclusivamente da internet. 
+
+Esistono due accezioni di VPN, una fornita da un ISP per creare un circuito virtuale, non necessariamente usando tecniche crittografiche, e l'uso di una VPN per sicurezza usando una VPN crittografata per QoS, \textit{Quality of Service}, la rete sottostante può essere una VPN o una rete qualsiasi. 
+
+Può essere usata una VPN per creare reti aziendali, intranet distribuite o 
+
+
+Si usa IPSec per rendere sicuro il livello tre. Esistono due protocolli, di cui si usa sempre solo uno, \textit{Encapsulating Security Payload} (ESP), con confidenzialità opzionale, ed integrità ed autenticazione dei dati. Ormai è uno standard per le comunicazioni. 
+% Si potrebbe avere integrità per ... o un fw sulla rete
+L'\textit{Authentication Header} (AH), è raramente usato, soprattutto con l'utilizzo di NAT. 
+
+ESP ha due modalità, per connettere due intranet creando un tunnel con indirizzi pubblici, al cui interno si passano pacchetti con indirizzi privati delle intranet. L'IP originale viene inserito dentro il pacchetto IPSec, mandato sul tunnel. La grandezza del pacchetto IP è fissato, per cui è disponibile una MTU più bassa. L'altra modalità è transport, dove l'IP originale non è necessario, poiché si tratta di una comunicazione dall'esterno verso una intranet. Assomiglia ad un protocollo di trasporto, vivendo sopra IP, con i dati effettivi che si vuole mandare alla intranet. 
+Non è strettamente necessario, ma è più efficiente, non avendo un header in più. 
+
+Nella tunnel mode si usa un nuovo header, insieme ad un header ESP, cifrando il vecchio pacchetto IP, con una sezione di trailer ESP finali. 
+Se si usano degli apparati che iniziano a processare il pacchetto prima di averlo visto tutto, quindi si può inserire nel trailer verifiche di integrità ed informazioni non necessarie. Si cifra solamente la parte di header ed il payload del pacchetto IP originario. 
+%% TODO pacchetto transport mode
+Una security association (SA) tra due macchine prevedere gli indirizzi, i metodi, algoritmi e chiavi. Inoltre, si usa un numero SPI, \textit{Security Parameter Index}, che viene usato per associare una connessione ad una VPN. Infatti, si potrebbero realizzare due tunnel, questo viene inviato nell'header IPSec. 
+Può essere molto più piccolo di tutto ciò che viene sopra. 
+
+
+La security policy è una politica di firewalling che determina quali pacchetti possono entrare nel tunnel ed arrivare all'intranet, e viceversa. 
+
+Esiste un protocollo chiamato \textit{Internet Key Exchange} (IXE), che negozia gli algoritmi di cifratura, integrità ele chiavi di sessione, generando in automatico delle SA. Questo è il protocollo per mettere in chiaro IPSec. 
+
+Windows utilizza anche un'altro protocollo ormai obsoleto PPTP, che aveva necessità di un'ulteriore porta per un protocollo di gestione, problematico per i firewall se non conoscono questo protocollo. Utilizza un tunnel GRE, datato. 
+
+
+Il protocollo \textit{Layer2 Transport Protocol}, (L2TP) usato da Microsoft, trattando una VPN come se fosse una connessione PTP, poiché viaggia dentro UDP, bisogna usare un livello intermedio, appunto L2TP, poterlo incapsulare in UDP. Questo protocollo non prevede autenticazione, è poco pratico richiedendo un segreto condiviso o un certificato, e poco efficiente, avendo una MTU ridotta. 
+
+\subsubsection{Posta Elettronica e File}
+
+Ci sono state varie generazioni di posta elettronica crittografata, la più famosa è la PEC, che in Italia ha lo steso valore legale di una raccomandata con ricevuta di ritorno. C'è un apparato centrale per certificare gli operatori che possono scambiarsi una PEC. 
+La ricezione stessa sul server da luogo ad effetti legali, non basta avere la PEC, bisogna anche guardarla. Se non si ha intenzione di guardarla è meglio non mandarla. 
+PGP, \textit{Pretty Good Privacy}, metodo obsoleto per inviare mail cifrata. S/MIME, richiede un certificato da RSA, per cifrare le mail, quindi difficilmente pratico, protocollo standardizzato, un formato per creare mail firmate e cifrate incapsulato nella posta. 
+
+Si possono crittografare anche i documenti, con più destinatari usando S/MIME, dalla stessa chiave pubblica, e EFS, \textit{Encrypted Filesystem Windows XP}, che consiste in una chiave pubblica e privata associata all'utenza, quest'ultima viene persa se si cancella l'utenza, quindi si perde la possibilità di cifrare o decifrare. Per questo è stato richiesto un agente di recupero in grado di leggere tutti i file, ma questo rende inutile la crittografia. 
+
+
+Un altro aspetto importante tratta della confidenzialità dei file, poiché una macchina non si può considerare sicura, può essere rubata, il filesystem potrebbe essere remoto, ecc. La cifratura potrebbe essere realizzata a livello di file, directory, filesystem, richiedendo una parte crittografia all'interno del kernel, oppure a livello di partizione o disco. 
+
+L'idea è di installare strumenti nel Kernel, oppure già presenti, come Windows EFS, per cifrare e decifrare i file, in modo trasparente dal punto di vista dell'utente. Si può scrivere e leggere senza alcun supporto specifico, anche se molto più lento dei filesystem normali. Windows BitLocker è una cifratura a livello di disco, basato su TPM, che cifra anche la partizione di boot, quindi la decifratura deve avvenire prima di caricare il kernel. 
+
+Su Linux si può usare fscrypt, un modulo per crittografare al livello di directory, ZFS a livello di filesystem, e dm-crypt a livello di partizione. 
+
+
+Può essere necessario avere password usate una sola volta, queste sono chiamate OTP, le più famose sono usate per autenticare l'accesso ad una risorsa. Entrambe le parti hanno un segreto condiviso ed un contatore che deve essere sincronizzato, questo contatore $C$ deve essere monotono crescente. Idealmente si crea un HMAC a partire dal contatore ed il segreto condiviso, di cui si scambia un derivato digitale di 6-8 cifre per autenticare. 
+Un'applicazione molto comune sono per le 2FA, con un ampio supporto, spesso richiesto da diverse applicazioni, ed anche su sistemi hardware.  
 
 \clearpage
 
