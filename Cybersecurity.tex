@@ -2492,6 +2492,153 @@ Su Linux si può usare fscrypt, un modulo per crittografare al livello di direct
 Può essere necessario avere password usate una sola volta, queste sono chiamate OTP, le più famose sono usate per autenticare l'accesso ad una risorsa. Entrambe le parti hanno un segreto condiviso ed un contatore che deve essere sincronizzato, questo contatore $C$ deve essere monotono crescente. Idealmente si crea un HMAC a partire dal contatore ed il segreto condiviso, di cui si scambia un derivato digitale di 6-8 cifre per autenticare. 
 Un'applicazione molto comune sono per le 2FA, con un ampio supporto, spesso richiesto da diverse applicazioni, ed anche su sistemi hardware.  
 
+\subsection{Blockchain}
+
+Le blockchain per come nasce è un servizio p2p. 
+
+Nel 2008 viene pubblicato in maniera molto informale un technical report con il titolo ``Bitcoin: A Peer-toPeer Electronics Cash System'', che prevedeva aspetti interessanti non necessariamente nuovi, ma formavano un nuovo concetto. 
+
+Il mondo rispetto all'aspetto tecnologico si è molto concentrato sull'aspetto finanziario, nel 2010 appare la prima transazione reale in BTC. Il codice per Bitcoin è open source, quindi chiunque è in grado di generare la sua moneta virtuale. 
+
+Nel 2015 c'è un momento importante, la comunità si accorge che con la blockchain si può fare un po' tutto, con il concetto di \textit{smart contracts}. 
+
+% Il linguaggio con cui i BTC esprimono certe cose 
+I governi cominciano a mettere tutto su blockchain, il risultato di questo entusiasmo non è così motivato dal punto di vista tecnologico. 
+Contemporaneamente nasce il DLT, dal punto di vista energetico molto più efficiente. 
+
+L'utilizzo di Ethereum che passa a PoS è l'atteggiamento più efficiente attualmente possibile. 
+
+
+I Bitcoin sono una valuta basta sulla tecnologia chiamata blockchain. 
+
+Lo stato di una struttura dati in un certo istante di tempo descrive com'è realizzata quella struttura in quell'istante. L'esempio interessante è di database, che è interessante da parte di una blockchain per il suo accesso. 
+Con transazione si intende un cambiamento tra due stati consecutivi, come una query su di un database. 
+
+Ci sono dei modi per rappresentare uno stato, il primo è esplicitamente descrivendo in un certo istante cos'è presente, il secondo è, partendo da uno stato iniziale, mostrando tutte le transazioni per arrivare a quello stato. 
+Il secondo approccio cresce linearmente nel tempo, e non è così conveniente. 
+Entrambi questi approcci sono stati, e continuano ad essere usati, il primo per Ethereum, ed il secondo adottato dal mondo Bitcoin. 
+
+Nel caso di bitcoin saranno gli stati correnti dei vari account, che si potrebbe realizzare in maniera corrente con un database. 
+
+DLT risolve un problema fondamentale, che si basa su tanti soggetti che devono accordarsi su transazioni senza fidarsi a vicenda. 
+Non si fidano a vicenda, poiché se possibile potrebbero ingannarsi a vicenda. Queste transazioni sono registrate su di un libro mastro, funziona molto bene per la criptovaluta, è un log di tutte le transazioni accettate, infatti una transazione proposta può essere rifiutata. 
+Ogni partecipante ha una copia del ledger, è replicato da ogni partecipante. Se il ledger non è replicato quantomeno è replicato lo stato della blockchain in un certo istante. 
+
+Il consenso è un accordo nel tempo su cos'è una buona copia che tutti o la maggioranza vedono, ottenuta in maniera distribuita. Non c'è un'autorità centrale, c'è una minoranza che vuole giocare sporco, e per questo è improbabile compromettere questo accordo. 
+Poiché non ci si fida di nessuno capire quali sono le transazioni accettate non è così ovvio, gli onesti si fidano della maggioranza, decisa a due terzi, i disonesti non si fidano della maggioranza perché non sono d'accordo. Tutto ciò che va contro la maggioranza non è considerato. 
+
+Ci sono una serie di potenziali applicazioni di impatto di tipo legale, come il registro di attività immobiliari, delle imprese, il tracciamento dei pacchi, l'anagrafe, ecc. 
+
+Si applicano in situazioni dove sono presenti tanti soggetti che non si fidano l'uno con l'altro. Con dei dati da aggiornare sulla base di certe regole. 
+
+
+I nodi sono delle macchine che devono essere delle macchine che girano il DLT, sono i soggetti che si mettono d'accordo. 
+
+Le regole di consenso sono le regole che devono verificare le transazioni per essere accettate. 
+
+
+% Le regole potrebbero 
+In certe situazioni le regole possono essere estremamente complesse, si può partire da un programma che si chiama ??
+
+Una transazione per essere accettata ha un suo ciclo di vita, ??
+
+
+Ci sono degli utenti veri, che fanno due cose, leggono e scrivono ??
+
+Un blocco è un pezzo del ledger, e la blockchain è una sequenza di blocchi, qualche volta viene usato come sinonimo di ledger o della rete sottostante. Quando si parla di una rete strutturata allo stesso modo si parla di blockchain. 
+
+
+Le transazioni sono i pagamenti, una buona copia deve essere conforme alle regole della contabilità. 
+Solo i proprietari possono spendere i soldi, non possono essere spenti nuovamente, non si può controllare la creazione della moneta, non si può realizzare il charge back, e possibili altre condizioni per bloccare i conti. 
+
+Si controlla per impedire si tratti di una transazione malformata. Le transazioni accettate devono essere conformi alle regole di consenso, che sono in qualche modo cablate tra tutti i nodi. Tendenzialmente i nodi si possono mettere d'accordo per modificare le regole. 
+
+% ledger immutabile
+% senza autorità centrale non si può modificare -> se ci sono dati personali
+% tutti i nodi n un certo istante condividono contenuto ledger: concordano sul contenuto
+
+% classificazione DLT
+
+
+%% TODO 
+
+% effetti architetturali
+
+Ci sono degli identificatori per i vari utenti. 
+
+Il ledger che deve avere certe qualità di contenuto, formato e consistenza. 
+
+I nodi che devono far girar eil server, spesso associato ad un identificatore, diverso da quello di un utente, ma spesso un nodo è associato ad un UID. Si traduce in criptovaluta che viene accreditata. 
+
+C'è un protocollo di messaggistica p2p tra i nodi, in modo da inviare in broadcast i nodi accettati, e le transazioni in attesa, tra i nodi di una rete overlay. 
+
+Poi c'è un algoritmi di consenso distribuito, in modo da raggiungere il consenso in modo che utenti disonesti non possano vincere transazioni malformate. 
+
+Un'entità opzionale sono gli smart contracts, collegati agli executor, per valutarli. 
+
+Per i permissioned DLT è necessaria un'entità di certificazione sulla rete, per i nodi e gli utenti. Determina quali nodi partecipano alla DLT e quali utenti possono usare la DLT. 
+
+Non vengono effettuati controlli per unirsi alla DLT come un nodo o utente. C'è il concetto di incentivo per i nodi, per incentivare un utente a spendere di più per aiutare al funzionamento della blockchain pubblica. Tendenzialmente questa ricompensa è in forma di criptovaluta. Nasce assieme alla blockchain, ogni blockchain potrebbe averne una, può essere scambiata per moneta reale, che necessita di punti di scambio, oppure usata all'interno della blockchain. 
+
+Si potrebbero avere delle DLT pubbliche, permissionless, che sono pensate per realizzare altro e non la criptovaluta, ma hanno una criptovaluta per incentivare il suo utilizzo. 
+
+Normalmente un reward è data a chi partecipa in qualche tipo di lavoro tangibile, come la creazione di un nuovo blocco, ma non è strettamente indispensabile. 
+
+
+Gli identificatori sono coppie di chiavi pubbliche e private, gli utenti hanno degli asset che sono rappresentati nella DLT. 
+Il proprietario di un asset può specificare la chiave pubblica in un ledger, o equivalenti crittografici. 
+
+%% TODO ?? identifiers and their use
+
+Se gli utenti si mettessero tutti d'accordo potrebbero cambiare lo stato di altri utenti. 
+Un utente che vuole sapere uno stato può chiedere ad un nodo e questo potrebbe rispondergli un'informazione sbagliata. 
+
+Esiste una tecnica chiamata struttura ?? 
+Queste viene usata per verificare l'origine dell'informazione. 
+
+
+La signature è verificata contro la chiave pubblica registrata per l'asset a cui si vuole accedere. Alternativamente si può usare l'hash, verificando la sua presenza nel ledger, quindi usare l'hash o meno è irrilevante. 
+
+
+Le tecniche di scoperta di nuovi nodi, si individuano ricorsivamente dai nodi vicini, chiedendo i loro direttamente connessi. 
+??
+Esiste la possibilità di inviare messaggi in broadcast, soltanto una volta, con il protocollo gossip. Se riceve altri messaggi non li rimanda a tutti gli altri. 
+% Ciascun messaggio passa su un arco un numero costante di volte. 
+Ogni nuova transazione o in attesa viene inviata in broadcast, ancora non accettata dal ledger. 
+Nel momento in cui un messaggio deve essere noto a tutti, una transazione accettata per motivi di efficienza viene contenuta in blocchi. 
+
+
+Il ledger viene incrementato con le transazioni. Poiché vengono accettate in blocchi, il ledger aumenta di blocchi, che diventano l'unità strutturale del ledger. 
+
+
+%% !! ciclo di vita di una transazione
+Potrebbe aver bisogno di transazioni precedenti, può chiedere ai nodi lo stato della blockchain. 
+L'utente manda la transazione ad un nodo, questo la invia a tutta la rete. Un altro nodo che la riceve la mette in un insieme di transazioni in attesa, e prova ad inserirla nel nuovo blocco del ledger, tramite l'algoritmo di consenso. 
+I nodi vanno a risolvere un puzzle crittografico a partire da un blocco creato da loro, dal primo a cui arriva parte il gioco. 
+
+
+Quando il consenso è raggiunto, viene inviato verso tutti i nodi, quando viene ricevuto questa transazione accettata ??
+
+
+I blocchi vengono concatenati l'uno con l'altro, inserendo l'hash crittografico del blocco precedente nell'header del blocco corrente. 
+Nell'header viene anche inserito l'hash dell'insieme delle transazioni. 
+
+Il ricevente del messaggio che chiede al vecchio nodo la storia della blockchain può determinare se ci sono state delle modifiche, poiché se si sono modificate le transazioni, bisogna modificare anche l'hash della transazione, ma bisogna modificare anche l'hash del blocco contenuto nel blocco successivo, e così via si dovrebbero cambiare tutti gli hash della catena. Quindi è sufficiente l'hash dell'ultimo blocco per poter verificare l'integrità dell'intera catena. Invece di verificare tutti i dati della catena. 
+
+Questo atteggiamento di chaining rende la blockchain un sistema particolarmente sicuro dal punto di vista dei dati. 
+
+Ciascuna transazione è associata ad un utente, e questo utente per poter ??
+
+% evoluzione
+% in cui 
+%% TODO ledger state for a cryptocurrency
+
+
+
+
+
+
+
 \clearpage
 
 \end{document}
