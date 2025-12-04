@@ -2636,8 +2636,130 @@ Ciascuna transazione è associata ad un utente, e questo utente per poter ??
 
 
 
+% La blockchain ha varie caratteristiche, può memorizzare lo stato dei dati 
+Esistono tre possibili approcci alla blockchain, una rete può essere permissioned e privata, dove il ledger è privato e viene gestita da un consorzio di utenti interni. Il caso opposto consiste in una con nodi permissivi e ledger pubblico. 
 
 
+L'utente dimostra di poter fare una transazione inserendo la propria chiave privata, e questo lo manda con il protocollo P2P a tutti gli altri nodi, e lo inserisce in un insieme di transazioni candidate. Questo in base all'algoritmo di consenso prova ad inserirlo nel ledger. 
+
+Le regole secondo cui questa struttura dati di evolvere determinano se questa transazione può procedere o meno. Sono una parte importante poiché definiscono il comportamento della blockchain, per le criptovalute la regola di consenso consiste nel possedere la quantità di denaro necessaria. 
+
+Ciascuna transazione ha degli input, 
+
+Per poter spendere un UTXO, bisogna firmare una transazione che li spende
+
+
+%% TODO add ^^ fix / idk
+
+% Bisogna sommare per ciascun UTXO
+
+Lo stato del ledger per una criptovaluta può avere due rappresentazione, una implicita \textit{Unspent Transaction Output}, (UTXO). 
+Questi rappresentano il capitale spendibile degli utenti in possesso delle chiavi private collegate alle chiavi pubbliche connesse a transazioni non spese. Nel ledger i nodi sono transazioni, questi usano delle transazioni in input per creare delle transazioni in output, queste in output possono essere spese o non spese. Lo stato è dato da tutte le UTXO presenti. Questo è il modello per Bitcoin. 
+Potenzialmente per spendere dei soldi, bisognerebbe avere vari requisiti non necessariamente solo la firma. 
+
+Altrimenti si possono memorizzare esplicitamente lo stato dei vari conti, questo si può contenere in una \textit{Authenticated Data Structure}, (ADS). 
+
+IUna struttura dati autenticata è un modo semplice per mantenere l'integrità delle sue parti. Contiene degli elementi, un hash crittografico $h$ con i suoi contenuti. Questo viene chiamato \textit{root hash} o base. Ciascuna query inviata a questo ADS con una conferma che può essere verificata contro l'hash $h$. Si può verificare l'integrità dei dati ottenuti, senza avere accesso alla struttura, solamente con l'hash crittografico. 
+
+
+
+La prova deve essere costruita e confrontata con un root hash fidato. Per strutture ad alberi, come Merkle Hash Tree (MTH), si considera il cammino dalla radice alla fogli contenente i dati di interesse. Ogni arco rappresenta una coppia di nodi. 
+
+Si indica con R o L, per rappresentare da quale figlio si è arrivato al genitore, fino ad arrivare alla radice. 
+
+È facile convincersi che ci sia una sicurezza, poiché è crittograficamente difficile ingannare chi è che codifica una prova, dato che dovrebbe trovare una collisione e questo è impossibile. 
+
+
+Sapendo che a prova è integra, verificata con un hash, si può cambiare $v_{2,0}$ ed inserirne un altro, ottenendo un altro root hash, senza riporre fiducia nel root hash. 
+
+%% TODO huh? idk fix this shit
+
+Questa è una verifica a posteriori dell'integrità
+
+
+L'idea è che il ledger non solo contiene l'hash delle transazioni, ma anche un hash $B$ di una struttura dati autenticata che è lo stato finale di tutte le transazioni rappresentato esplicitamente. 
+
+Usando una ADS si ha una struttura dati esplicita dello per rappresentare lo stato della blockchain. Questo è il modello utilizzato da Ethereum, memorizza in un ADS stati di elementi software. 
+
+\subsection{Distributed Consensus Algorithm}
+
+% Nel caso dell'applicativo della criptovaluta, può essere molto più 
+
+Ciascuna run dell'algoritmo di decisione può essere oneroso, %% quindi si possono eseguire in batch sullo stesso blocco. 
+Si vuole fare in modo che tutti i nodi onesti accettino lo stesso blocco. Questi dovrebbero controllare la correttezza di ogni transazione dello stesso blocco. 
+Dovrebbero contrastare attacchi di tipo bizantino. L'unica cosa che un'attaccante non può fare è impersonare un nodo, poiché richiederebbe di conoscere la sua chiave privata. Questi nodi bizantini stanno in silenzio e compromettono il meccanismo di consenso operando con altri nodi bizantini. 
+
+
+Nell'ambito di un algoritmo di consenso in un certo istante ci può essere un nodo chiamato leader, che propone un nuovo blocco, dal pull delle transazioni candidate. Questo blocco contiene solo le transazioni di di consenso, e viene inviato agli altri nodi in broadcast, tutti gli altri rispondono in broadcast, e viene accettato se la maggioranza è positiva. Questo è un metodo sbagliato poiché è vulnerabile ad attacco Sybil. 
+L'attacco consiste nel creare molti nodi, in blockchain permissionless, dove chiunque può generare dei nodi, di più dei nodi onesti, per vincere ogni votazione.
+Se il consenso è realizzato come descritto, a maggioranza, allora l'attaccante può creare più nodi dei nodi onesti. 
+
+Una blockchain può essere permissionless, se è resiliente ad un attacco Sybil. Si potrebbe resistere assegnando a ciascun nodo una sua chiave privata, rendendo la rete permissioned. Oppure per DLT permissionless bisogna evitare la creazione arbitraria di nuovi nodi, si può inserire un costo alla partecipazione al voto, in questo modo l'attaccante è disincentivato a creare molti nodi. Si hanno vari costi come la \textit{Proof of Work}, dove il costo è il calcolo di certe computazioni, e \textit{Proof of Stake}, la garanzia di aver messo della criptovaluta per votare. 
+Chiunque deve spendere qualcosa in questa configurazione, chi si comporta in maniera onesta spenda poco, chi ha molti nodi finti deve spendere tanto, questo non necessariamente è una spesa in termini economici. 
+
+Helium usa una \textit{Proof of Coverage} per hotspots LoRa, non si basa su una certa valuta, per realizzare un lavoro utile alla blockchain, rispetto alla proof of work dove bisogna computare inutilmente, per sprecare del tempo di computazione. Inoltre, non necessariamente questa \textit{Proof} deve essere digitale, ma bisogna mostrare una verifica digitale di aver realizzato un certo lavoro. 
+
+L'attacco eclipse si basa su una vulnerabilità del protocollo P2P. In questo attacco l'attaccante controlla una certa quantità di nodi. Si suppone che l'attaccante è riuscito ad isolare la vittima. 
+Nei protocolli P2P un nodo è vicino ad un meccanismo di selezione per altri nodi. 
+Quindi se l'attaccante continua ad inviare alla vittima richieste P2P, per arrivare alla rete dovrà passare per l'attaccante. Se l'algoritmo di creazione dei vicini non è correttamente configurato, rende possibile questo attacco. 
+Quando la vittima è isolata rispetto al resto della rete, si possono inviare blocchi fittizi con i pochi nodi dell'attaccante. La vittima quindi vede una divergenza tra i nodi normali. 
+I nodi malevoli possono inserire pagamenti malevoli, e questi svaniscono quando si stacca il nodo malevolo, la chain legittima viene inoltrata a questi nodi. 
+
+
+La priam soluzione consiste nel Proof-of-Work (PoW) nel technical report di Bitcoin, è molto lento, ma scala in modo veloce su molti nodi. 
+La \textit{Byzantine-Fault-Tolerance}, (BZT) funziona solo su un numero piccolo di nodi in DLT permissioned. 
+La Proof-of-Stake è utilizzabile solo su permissionless DLT, è veloce e scalabile, ma ha alcune considerazioni di sicurezza. Si basa su un approccio BFT, scegliendo un sottoinsieme di nodi. 
+
+L'unico modo per aumentare il throughput nelle blockchain è di diminuire la latenza. 
+
+\subsubsection{Proof-of-Work}
+
+Un nodo per proporre un blocco, nella configurazione PoW, deve risolvere un problema crittografico, altrimenti non viene accettato da nessuno. Questo pattern può essere risolto solamente enumerando tutte le possibili soluzioni. Quando viene inviato un blocco con la PoW ad altri nodi, questi verificano le transazioni e verificano che il puzzle crittografico sia risolto. Non è presente alcun altro meccanismo o comunicazione con il mittente, per questo è scalabile. 
+Per determinare se un nodo ha accettato un blocco, senza ricevere risposta, bisogna verificare se il nodo si comporta come se l'avesse accettato. Questa accettazione è implicita. Per gestire il prossimo blocco questo deve inserire nell'header l'hash del blocco precedente, quindi sta investendo sul fatto che il blocco che ha ricevuto sia accettato da tutti, quindi si tratta del primo che lo ha ricevuto. Dato il blocco precedente $P$, trovare il blocco successivo consiste nel trovare un header contenente l'hash dell'header precedente. 
+Il puzzle crittografico consiste nel calcolare l'hash, in modo che sia minore di una certa soglia. C'è un campo apposito per effettuare l'enumerazione, ed ad ogni giro bisogna ricalcolare l'hash crittografico. 
+L'idea è che sostanzialmente l'hash dell'header di $B$ è un hash delle transazioni di $B$, del blocco precedente e di un valore $x$ arbitrario. Con un atteggiamento brute force si vuole trovare un $x$ tale da ottenere un hash che rispetta il vincolo sulla soglia. 
+Se la soglia è bassa le prove sono molte, mentre se la soglia è alta si accettano quasi tutte. 
+I nodi competono per calcolare il prossimo blocco, poiché c'è un incentivo in questo calcolo. Il creatore del blocco ha un vantaggio, per cui compete con gli altri nella creazione del blocco più velocemente. 
+Per come è realizzato bitcoin, periodicamente la soglia viene cambiata ogni dieci minuti. Ci sono dei blocchi particolari che circa una volta a settimana, numerati, quindi multipli di certi valori, e quando i blocchi sono quelli che devono aggiornare la soglia implementa un ciclo a controreazione e se la soglia è maggiore di dieci minuti, rende la soglia più facile, se è minore, rende il problema più difficile abbassando la soglia. Bitcoin si auto-tara, e tutti verificano che la regola sia stata ricalcolata correttamente. Aiuta ad implementare una regola di consenso che ha sempre lo stesso tempo. 
+
+Non si basa sulla votazione, ma sulla quantità di hash al secondo che si possono generare, per cui è resistente in base all'attacco Sybil. Poiché questo atteggiamento è di tipo probabilistico due nodi possono risolvere il prossimo blocco con due soluzioni differenti, e questi vengono mandati in broadcast. Si creano quindi due catene, poiché ogni nodo si deve concentrare solamente su una di queste. Dopo un po' i nodi realizzano la regola della catena più lunga, scegliendo quella che cresce di più poiché è quella dove si lavora di più. 
+
+Nel ramo scartato le transazioni vengono rimesse tra quelle non accettate, oppure vengono rifiutate. In questo modo ci può essere double spending, una transazione può essere rimossa in un ramo, e si può rispendere. C'è un problema di confermazione di transazione, detta anche finality. Una Transazione è considerata in maniera definitiva se si ha un blocco immutabile per sempre, questa non è una garanzia fornita da PoW. Dipende dalla probabilità di avere un nuovo ramo che cresce a velocità maggiore, questo è più difficile da stimare all'aumentare dei blocchi. 
+
+Generalmente più blocchi sono superiori, più la transazione si considera confermata, ma non c'è una conferma definitiva. Bisogna avere un numero sufficientemente grande di blocchi, dipendentemente dalla %%
+
+Un attaccante per attaccare un blocco dovrebbe ricalcolare tutti i blocchi al di sopra, quindi più un blocco $b$ profondo, più è sicuro. 
+
+Chi controlla la maggioranza del poter di calcolo può creare catene di calcolo più veloce di tutti gli altri, può prendere tutti i reward, sconfermare blocchi confermati di recente, ci sono dei cambiamenti o regole di consenso. %% TODO ??
+
+PoW è molto lento, ma il vero problema consiste nella grande quantità di risorse energetiche richieste. La gran parte dei cosiddetti mining pool per Bitcoin utilizzano hardware molto performante, fino a pochi anni fa un grande business per le schede grafiche erano proprio i mining pool bitcoin. 
+
+\subsubsection{Bytanzinte-Fault-Tollerance}
+
+Il BFT è un metodo usato nelle DLT permissioned e permissionless, utilizzato insieme a Proof-of-State, (PoS). 
+Non solo il leader manda il blocco a tutti, e si ha una conferma, ma tutti i nodi devono indicare di aver ricevuto una maggioranza di voti, per cui accettano. Quest'ulteriore dettaglio garantisce che la maggioranza sia composta da almeno due terzi dei nodi, è resiliente ad un terzo dei suoi nodi malevoli. Questo meccanismo non funziona se sono presenti più di un terzo di nodi malevoli, analogamente al PoW, l'attaccante vince se ha una certa quantità di nodi, nel PoW era almenno la metà. 
+
+
+Un voto è dato da una firma di tipo crittografico, l'atteggiamento con le firme ha finality, o un blocco ha due terzi delle firme, oppure non viene accettato, altrimenti non viene accettato. Nell'ambito delle blockchain private si sa il numero dei nodi permessi, quindi non si possono realizzare attacchi Sybil. Questo meccanismo richiede un numero quadratico di messaggi, per cui non è scalabile, usandolo solo in DLT permissioned. 
+
+\subsubsection{Proof-of-Stake}
+
+I nodi bloccano una quantità di criptovaluta per ottenere il diritto di partecipare al consenso. Il consenso è rappresentato da un sottoinsieme dei nodi, che vengono chiamati il comitato. Sostanzialmente il comitato fa BFT, elegge un leader che determina la dimensione del blocco. 
+La taglia $C$ di questo comitato è costante, anche se il numero di nodi aumenta. $C$ deve essere abbastanza basso per utilizzare BFT. 
+Possono usare anche deleghe per la scelta dei componenti del comitato, oppure può essere cambiato in maniera ciclica, in maniera Round Robin. 
+Quest'idea è l'approccio di Ethereum, se si vuole più potere, bisogna inserire più stake e quindi più nodi coinvolti nel PoS. Oppure si possono avere come dati estratti una probabilità proporzionale ai fondi bloccati. 
+
+Più soldi si hanno, più potere si ha nel meccanismo di consenso, ma non possono essere creati da uno script, quindi resiste ad attacchi Sybil, se l'attaccante controlla una frazione dei nodi, può controllare una frazione del comitato. Se riesce ad avere più di due terzi del circolante, può prendere possesso del comitato, essenzialmente con un attacco Sybil. Questa è una critica alle blockchain che creano tutti i soldi all'inizio e inseriti in un account gestito da una fondazione, che può avere un controllo completo. 
+
+Questo non è un atteggiamento intuitivo, se non costa niente operare su più fork, i nodi potrebbero andare avanti più fork, ottenendo su ciascun fork un incentivo, ma le transazioni tra i due nodi non sono le stesse, quindi gli approcci PoS devono essere affiancati da meccanismi che limitano le fork. 
+
+%% TODO add tabella riassuntiva blockchain
+
+\subsubsection{Scalabilità}
+
+Ci sono tre proprietà desiderabili, la decentralizzazione, dove ogni nodo ha un numero limitato e costante di risorse, quindi chiunque può partecipare. La scalabilità, l'aumento del throughput all'aumento dei nodi. E la sicurezza, più ci sono nodi più l'attaccante deve spendere. 
+
+È stato supposto che non si possono avere tutte queste qualità insieme, infatti tutte le DLT sono un compromesso.
 
 \clearpage
 
