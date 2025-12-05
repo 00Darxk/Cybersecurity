@@ -2761,6 +2761,147 @@ Ci sono tre proprietà desiderabili, la decentralizzazione, dove ogni nodo ha un
 
 È stato supposto che non si possono avere tutte queste qualità insieme, infatti tutte le DLT sono un compromesso.
 
+\subsection{Smart Contracts}
+
+L'utilizzo di un algoritmo BFT con un numero di nodi limitato rende la rete molto veloce, e questo è il modello per blockchain usate in ambiente industriale e bancario per processare una grande quantità di dti al secondo. 
+
+
+Fin'ora si è parlato di regole di consenso cablate nel sistema stesso della blockchain, quando si scelgono le transazioni per metterle nel blocco. 
+
+
+
+Ci sono delle regole di tipo contabile, in particolare se si spendono dei soldi %% TODO qualcosa ??
+
+Invece la creazione di denaro è possible nella blockchain, ma il valore di un Bitcoin diminuisce all'aumentare del numero del numero di Bitcoin in circolazione. 
+
+
+Uno smart contract è un software di validazione a supporto dei nodi, per il supporto dell'esecuzione dei contratti. 
+
+Questa è la blockchain programmabile, chi ha inserito nella blockchain una parte di programmabilità. 
+
+Supponendo esiste un modo per programmare uno smart contracts. %% TODO
+
+La transazione è essa stessa legata in maniera stretta all'esecuzione di questo software, e se esegue con successo, il cambiamento di stato programmato nello smart contracts si applica, altrimenti c'è una sorta di rollback e la transazione non viene messa nel blocco. 
+
+Una cosa importante è che questo non è un vero contratto, è solamente un software eseguito dai nodi durante la fase di validazione. 
+
+L'approccio di chi supporta le blockchain afferma che il codice è legge, è valido nell'ambito della blockchain e viene eseguito così com'è scritto, ma questo non è sensato dal punto di vista legale. Supponendo esistano dei contratti legali, in qualche modo rappresentati in linguaggio naturale, questi possono essere supportai da smart contracts, e si suppone che chi iha programmato lo smart contracts rispetti quello che viene descritto nel contratto. 
+
+
+Quando uno decide invece di avere un server centralizzato a cui fidarsi, una blockchain con gli smart contracts deve effettuare dei compromessi.  
+Avendo un server centralizzato, bisogna fidarsi del server centralizzato, deve essere programmato da qualcuno e bisogna fidarsi che in ogni istante il software che gira su questo software non avvantaggi nessuno. 
+
+La blockchain si basa sul concetto di hash concatenati. C'è un aspetto importante da capire, per gli input e gli output, di tutte le transazioni e lo stato della blockchain, sono tutti pubblici, poiché vanno in broadcast, per cui non c'è alcun tipo di confidenzialità. Per cui tutti i nodi conoscono tutti. I dati personali devono essere gestiti in modo confidenziale, e questo approccio della blockchain non lo rispetta. Non si possono cancellare le transazioni vecchie, quindi neanche si può onorare il diritto alla cancellazione dei dati personali. 
+% Quindi c'è la possibilità della validità giuridica. %% TODO or smt
+
+Uno smart contracts è attaccato a questi UTXO per dire che questa quantità di criptovaluta 
+
+Il linguaggio è scritto in una specie di assembly, byte code, non Turing completo. 
+
+
+Questa semantica è un caso notevole degli smart contracts, come per i Bitcoin si può spendere un UTXO solo se si ha la chiave pubblica. Una volta speso, non può essere rispeso. 
+L'unico cambiamento di stato che può effettuare questo contratto è spendere o non spendere un UTXO. Ha un limite intrinseco, il linguaggio non prevede di scambiare o avere variabili. 
+
+Un'altra possibilità gli smart contracts possono essere memorizzati come byte code, espressi in qualche modo, come una specie di entità assestante con un suo conto corrente. Si dice che si tratta come un soggetto, e può avere degli output veri e propri che vengono inseriti e dati in output alla blockchain, oppure possono cambiare un proprio stato. 
+
+
+Certe volte invece di memorizzare il bytecode nella blockchain, per risparmiare spazio si memorizza solamente un suo hash crittografico. La transazione deve mettere a disposizione un codice, il cui hash crittografico è quello memorizzato in blockchain. 
+Il consenso deve offrire sia il bytecode, che il suo hash crittografico, il bytecode verrà poi eseguito dai vari nodi e poi dimenticato, poiché considera solamente l'hash. Inoltre, alla prossima transazione si invierà un nuovo bytecode, e dimenticato subito dopo l'esecuzione. 
+Questo conviene quando le transazioni sono poche, ed il codice è grande. Mentre se le transazioni sono tante ed il codice è piccolo, è conveniente inserirlo direttamente in blockchain. Questo è effettivamente codice usa e getta, e bisogna comunque inviarlo e calcolarne l'hash. 
+Una delle regole di consenso impone prima di verificare che la transazione sia valida rispetto all'hash crittografico, e poi viene eseguita con il codice fornito. 
+Se ci sono sia tante transazioni che codice grande, in base al numero di transazioni si decide se inserirlo o no all'interno della blockchain. In termini di occupazione di memoria e di banda occupata si determina il compromesso più accettabile. Tendenzialmente lo spazio è più costoso che il tempo, per cui se non si ha bisogno di avere confidenzialità, ma solo integrità, invece di memorizzare un bytecode, si può inviare insieme ad ogni transazione, dato che la blockchain non conosce il codice, ma solo l'hash. 
+
+Nelle versioni successive di Algorand è stato affiancato da smart contract verificati tramite hash. 
+
+C'è anche la possibilità di non solo memorizzare il bytecode, ma anche il codice sorgente, più facilmente analizzabile. In alcune blockchain si inserisce solamente il codice sorgente, e la compilazione viene effettuata dalla blockchain, avendo una certezza, data dall'integrità della blockchain, su cos'è il codice compilato che verrà eseguito. 
+
+Ci sono degli esperimenti dove non solo si memorizza il codice, ma anche una versione in linguaggi comprensibile da un umano. 
+
+
+Il mondo degli smart contract è molto frammentato al livello tecnologico, si hanno un certo numero di problemi generali. Questi sono software generali usati dagli utenti, con riferimento ai DLT permissionless è tutto più critico questo aspetto della sicurezza. Non è molto verosimile nell'ambito di DLT permissioned, poiché tutti i soggetti e nodi sono identificati dalle loro chiavi pubbliche e private, quindi siccome tutti quanti devono cooperare c'è una necessità di collaborare in ambito di sfiducia. 
+%% TODO ultimo commento sulla fiducia/sfiducia non so a quale DLT s'è riferito
+
+Un problema ricorrente è quello della fermata, la terminazione dell'algoritmo di consenso. Non è possibile determinare se un qualsiasi programma, in un'idioma Turing completo, vada a termine. 
+Non tutti i programmi sono abbastanza semplici da poterlo determinare. 
+
+Un altro problema consiste in un consumo elevato di risorse dallo smart contracts. 
+
+Nelle DLT permissioned il problema è relativo, poiché i nodi possono essere messi in timeout, mentre nel DLT permissionless questo è un problema critico. 
+
+Si può limitare l'espressività degli smart contracts, nelle DLT permissionless, questo è l'approccio di Bitcoin, che associa gli smart contracts ad un semplice linguaggio incompleto. 
+Alternativamente si può richiedere un pagamento per l'utilizzo delle risorse. Si può determinare a chi va a carico la spesa di quella esecuzione, normalmente sono trasferite a chi crea il blocco, poiché chi crea il blocco è oneroso, e generalmente si ha un'infrastruttura, ed è più conveniente che venga eseguito da queste infrastrutture. 
+
+
+Il modello di Ethereum si hanno due account, posseduti dagli utenti, EOA, che necessita di una chiave privata, ed è identificato da una chiave pubblica. 
+Inoltre, ci sono gli smart accounts, associati ad uno smart contracts. 
+%% !! 
+L'esecuzione consuma quello che si chiama gas, FAIRY TAIL REFERENCEEE ci sono dei metodi, delle operazioni generati da utenti che fanno transazioni o da altri smart contract.
+ma che cos'è un'operazione' PUO CAMBIARE LO TATO DI UN oggetto, come un 
+%% @author shikooo8
+
+%% TODO cry
+
+%% TODO cry harder
+
+La transazione è sempre generata da un EOA, ma il contratto nella sua esecuzione può chiamare altri contratti e tutta questa esecuzione di codice, avviene tutta per la stessa transazione. 
+
+
+%% TODO add campi ETH
+
+Il campo nonce viene incrementato ad ogni passaggio, ed ogni transazione si accetta quello con nonce maggiore per evitare attacchi. 
+%% TODO add gas
+Se il numero di transazioni è molto alto, s eil numero di richieste è maggiore di quanto la blockchain può mandare, i nodi cominciano a fare cherry picking, si scelgono le ciliege, quelle più mature, quindi le transazioni con il prezzo del gas più alto. 
+La domanda fa aumentare il prezzo, aumenta immediatamente. 
+
+Se il prezzo del gas medio è maggiore di quanto accettabile, gli utenti non usano più la blockchain. 
+
+Ad un certo punto bisogna effettuare la stima del gas, per capire quali sono i costi. 
+
+%% TODO add
+
+Anche l'esecuzione di questi altri contatti è pagato dal mittente. 
+
+
+Un contratto non può essere cancellato, ma può auto-distruggersi, e deve necessariamente mandare il suo balance corrente ad un altro indirizzo, questa primitiva è resa disponibile da Ethereum stesso, e non può essere effettuato in maniera sistematica, ma solamente dal proprietario del contratto. 
+Si suppone non possa essere avviato da altri utenti. 
+
+Quindi nell'ambito dei contratti si crea un sistema che assomiglia ad un access control, non tutti possono chiamare tutte queste operazioni. 
+
+%% TODO codice
+
+La primitiva \texttt{emit} invia un messaggio all'esterno, per informare di un evento. 
+Si presume che qualche altro pezzo di software all'esterno lavori con queste informazioni. 
+Tendenzialmente si inserisce in blockchain quello che necessariamente deve essere messo in blockchain, poiché il costo di esecuzione al suo interno è molto alto. 
+
+I fondi possono richiedere un'autenticazione da più fattori. 
+
+
+Si possono includere librerie nel codice stesso dello smart contract, o si possono chiamare direttamente dalla blockchain. 
+
+Remix è un emulatore, editore e debugger, utilizzabile per Ethereum, esiste anche una versione locale, senza metterli in blockchain. 
+
+C'è un famoso bug, poiché gli smart contracts sono open source, è possibile individuare ed usare vulnerabilità per dare il consenso a transazioni malevole. 
+
+Per cui è stato creato un consorzio di Ethereum, ed i nodi hanno effettuato il rollback di un attacco, ed una parte della comunità ha continuato a mandare avanti la blockchain con l'attacco, poiché è stato l'errore di configurazione ad averlo causato. 
+Ad oggi sono presenti queste due versioni, Ethereum classic, che mantiene questo attacco, ed un'altra dov'è stato effettuato il rollback. 
+
+
+Eseguire uno smart contract su un nodo permissionless è costoso, e sono presenti dei meccanismi per ridurre il costo di queste operazioni. 
+Esistono tanti modi, alcuni ottimistici, e quindi semplici, altri basati su strumenti crittografici abbastanza complessi, e potrebbero coinvolgere blockchain addizionali, chiamate side-chain. 
+
+
+%% TODO add tabella blockchains e vari consensi. 
+
+\clearpage
+
+\section{Sicurezza Sistemi Windows}
+
+% parte di system security
+% più complicata di unix per vari motivi
+
+Windows ha un'architettura particolare, un po' più moderna rispetto a Linux, nasce come un reference monitor, la versione NT. Ha al suo interno anche un MAC, ed utilizza la virtualizzazione come strumento di sicurezza e nel kernel stesso. 
+
+
 \clearpage
 
 \end{document}
