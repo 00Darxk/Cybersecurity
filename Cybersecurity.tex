@@ -2492,7 +2492,9 @@ Su Linux si può usare fscrypt, un modulo per crittografare al livello di direct
 Può essere necessario avere password usate una sola volta, queste sono chiamate OTP, le più famose sono usate per autenticare l'accesso ad una risorsa. Entrambe le parti hanno un segreto condiviso ed un contatore che deve essere sincronizzato, questo contatore $C$ deve essere monotono crescente. Idealmente si crea un HMAC a partire dal contatore ed il segreto condiviso, di cui si scambia un derivato digitale di 6-8 cifre per autenticare. 
 Un'applicazione molto comune sono per le 2FA, con un ampio supporto, spesso richiesto da diverse applicazioni, ed anche su sistemi hardware.  
 
-\subsection{Blockchain}
+\clearpage
+
+\section{Blockchain}
 
 Le blockchain per come nasce è un servizio p2p. 
 
@@ -2989,5 +2991,219 @@ Il nuovo approccio basato su MSIX e UWP, il primo è un formato di pacchettizzaz
 Certe applicazioni devono essere compatibili con vecchie versioni, per cui attualmente non girerebbero su Windows, vengono integrate usando una parte virtualizzata del registro e del filesystem per isolarle in un ambiente a loro utile. 
 
 \clearpage
+
+\section{SecOps}
+
+Il SOC è il braccio operativo di CISO. 
+Il SOC è un team dedicato alla sicurezza, responsabile del monitoraggio, la rilevazione di attacchi o anomalie, la risposta ad incidenti, ed implementare ed aumentare la sicurezza. 
+Questo informa il CISO una sorta di metriche sugli incidenti ed i thread. 
+
+
+Ha bisogno di rilevamento correlati tra varie sorgenti, la correlazione non è necessariamente indispensable, ma gli strumenti più recenti usano informazioni su attacchi noti per verificare effetti trasversali. 
+
+Ci sono due punti di vista per questi strumenti, centralizzati sugli endpoint o sull'organizzazione. 
+
+%% TODO
+
+Questi due strumenti nascono in maniera separata, indipendentemente, ma hanno percorso un cammino di convergenza e molti strumenti in commercio hanno entrambi queste funzionalità. 
+
+Gli EDR, \textit{Endpoint Detection Response}, sono la prima linea di difesa degli endpoint, in seguito è stata arricchita con molte funzionalità, che possono coinvolgere la rete e strumenti di risposta pro-attivi. 
+
+
+La storia dei SIEM è diversa, inizialmente era solo collezione di log centralizzato, sopratutto per realizzare ricerche e forensics. In seguito sono nati i SIEM, che cominciavano a correlare dati provenienti da vari log. Questo poteva essere molto utile per mostrare la conformità su tutta una serie di framework e normative. 
+Con l'era dei big data, questa grande mole di dati che viene collezionata dai SIEM viene memorizzata e processata con tecniche note nell'ambito dei big data. 
+
+In seguito ci si è spostati verso il cloud con servizi, e strumenti open-source per collezionare e cercare in modo scalabile dati. Anche al livello del management per presentare e mostrare questi dati, come strumenti di tipo ELK, per l'elaborazione e visualizzazione dei dati. 
+
+Questa situazione evolve fino ad avere un ambiente sempre più capillare, con UEBA, \textit{User and Entity Behavior Analytics}, con una risposta che può decidere cosa fare, EBR, SIEM, che collaborano tra di loro. 
+
+
+Gli strumenti principale sono gli anti-virus, effettuano uno scan periodico della memoria, ed un aggiornamento di tipo centralizzato, da cui viene effettuato un push con i nuovi aggiornamenti. 
+I componenti di questo strumento sono un motore, che sostanzialmente realizza una scansione del filesystem e della memoria, producendo un database delle firme, che viene dal produttore. E ciò che viene rilevato come malevolo viene inserito in questo database delle firme note, aggiornandolo. 
+
+Il database delle firme è molto particolare, sostanzialmente una rappresentazione sotto forma di un automa a stati finiti deterministici di una serie di espressioni regolari in or logico tra di loro, per effettuare una scansione della memoria lineare verificando un gran numero di firme, potendo scalare su questo numero. 
+Questa è una funzione molto utile, poiché sono molto elevate, e con strumenti di threat intelligence il loro numero è in costante aumento. 
+
+\subsection{EDR}
+
+Gli EDR, sono un'evoluzione degli anti-virus, con l'idea di un'evoluzione degli endpoint, e si pongono come obiettivo oltre al rilevamento anche effettuare delle risposte come isolare un processo, o l'host per evitare di propagare l'attacco. È compatibile con la threat intelligence per condividere le firme, a supporto delle analisi forensi, in grado di isolare un problema o malware non noto, per cui bisogna capire se si tratta effettivamente di un qualcosa di malevolo, in un processo chiamato threat hunting. 
+
+
+Analizza i processi, la loro creazione e terminazione, gli argomenti passati, gli hash degli eseguibili, con la differenza che gli EDR possono operare non solo come scansione, ma possono operare anche attaccandosi al filesystem. 
+Possono individuare i cambiamenti ai registri, con la threat intelligence possono analizzare una grande quantità di URL malevoli, controllando l'attività di rete, loggando eventuali query a questi siti. 
+Analizzano l'attività di utenti, come login e logout, tentativi di privilege escalation. 
+Analizzano l'esecuzione di codice in memoria, da librerie dinamiche, o attività di esecuzione in zone di memoria sospette, come per attacchi ROP. Potrebbe conoscere gli entrypoint leciti di una specifica libreria e controllare se c'è un salto illecito a questa libreria, sospendendo il processo, loggando e cercando al suo interno se sono presenti dei malware noti. 
+Offrono il monitoraggio dei log, del sistema, ed i cambiamenti delle configurazioni di sistema, che gli EDR possono verificare ed inviare alert. 
+
+
+Rispetto ai signature database degli anti-virus, hanno bisogno informazioni sui malware molto più elaborate, non solo sulle firme, m anche grazie ad euristiche di attacco, TTP, modelli basati sull'intelligenza artificiale, IoC, \textit{Indicator of Compromise}. 
+Insieme a questi si ha una serie di script automatici, da usare in risposta a rilevamenti di qualche tipo, programmabile o configurato dal produttore. 
+L'agente stesso può ricevere aggiornamenti, con nuove capacità di detection. 
+
+
+La console dell'EDR può essere centralizzata da cui poter 
+
+Un endpoint può essere isolato per evitare movimenti laterali, ma la console può essere ammessa per analizzare le entry, può cancellare file o interrompere processi. Può effettuare il rollback delle modifiche, può iniziare la raccolta dei dati forensi, prima che un malware effettua le sue modifiche, inviandoli al SOC. 
+
+La risposta può essere automatica, o manuale, tramite il SOC, avendo una lista di cose da voler fare in maniera automatica. 
+
+
+L'evoluzione dell'EDR è il XDR, \textit{eXtended Detection and Response}. La console vista all'EDR, come una macchina in una sala di controllo, locale all'organizzatone, con gli XDR è nel cloud. Infatti, gli XDR nascono per lavorare nel cloud, non è detto che sia disponibile localmente. Hanno capacità di correlare le informazioni provenienti da tanti endpoint, dai sistemi che maneggiano le identità degli utenti, possono prendere input da non soltanto gli endpoint, ma anche da altri strumenti, come i NIDS, DNS, possono contenere essi stessi strumenti di questo genere. 
+Può avere al suo interno sistemi per la gestione sicura delle email, può avere degli strumenti per loggare l'attività del cloud, mostrando le attività e gli API chiamati, dato che l'utilizzo delle cloud è pervasivo in tutti gli ambienti. 
+
+La gestione degli accessi e le autenticazioni vengono a loro volta inviati alla cloud, e questo fa parte di quello che l'XDR considera il suo lavoro, se c'è un altro strumento esterno che fa collezione di log lo può inviare e collaborare tra di loro, come SIEM
+Questo permette di riconoscere attacchi che provengono da sorgenti diverse, anche contemporaneamente in maniera integrata. 
+
+\subsection{SIEM}
+
+I SIEM nascono come log management, e collezione di tutta questa mole di dati, l'idea è di avere un rilevamento e risposta in tempo reale su questi dati. 
+
+La scansione e la ricerca di anomalie poteva essere effettuata periodicamente come un anti-virus. Adesso le funzionalità si sono aggiornate. Principalmente si tratta di loggare gli eventi e correlarli tra di loro, ed inviando notifiche ed informazioni, per agevolare il lavoro sulla raccolta dei dati. Le architetture del SIEM sono piuttosto articolate. 
+Il SIEM può basarsi su agenti presenti sugli endpoint, l'agente più banale può essere un syslog client, o più complicato, come IDS. 
+Queste informazioni possono essere collezionati o processati per renderli in forma normalizzata. Tutto questo può essere inserito come raw data in un data lake o processato ed arricchito con altre informazioni, avendo una struttura molto flessibile. È importante che questo core del SIEM sia molto scalabile, in grado di mantenere una grande quantità di dati, e con strumenti ad hoc non è possibile. 
+
+
+I dati che vengono da queste fonti esterne sono in qualche modo grezzi, legati all'IP o al nome della macchina. La fase di normalizzazione ed enrichment di questi dati introducono dati di contesto, che per chi utilizza il SIEM, come il SOC, può inserire per averli pronti associati ai dati per avere una visualizzazione più usabile. 
+Possono essere relativi alla sua posizione o al comportamento della macchina. Se si hanno buoni dati si possono stabilire in modo efficiente i comportamenti. 
+
+Il CMBD, \textit{Configuration Management Database}, è uno strumento che permette di archiviare le configurazione dei sistemi e gestirli con versioning, spesso basati su sistemi di versioning come git. 
+
+Una volta che tutti questi dati sono all'interno del data lake scalabile ed indicizzato in maniera adeguata, dato che chi realizza il SIEM, sa bene come vanno utilizzati. 
+Tutto questo può andare ad un motore di detection con un atteggiamento rule based o basato su algoritmi di ML. 
+Ad input di questo componente di detection, vengono inseriti dati provenienti dal data lake, e dati arricchiti, con contesti aggiuntivi, subito prima del processamento, ma dopo averli estratti dal data lake. 
+La scelta su quale dei due effettuare prima dipende sia dall'arricchimento, da come questi dati variano nel tempo, ecc. 
+Un'informazione che nel momento in cui è stata raccolta non è considerata come malevola, nell'analisi può essere riconosciuta come malevola, o si conosce il comportamento con più precisione, quindi si arricchisce, avendo delle regole migliori. 
+L'output sono degli alert che possono essere inviati in molti modi, a SOAR, o salvati come incidente riconosciuto nel data lake. Questo può essere visualizzato da una dashboard, per il SOC. 
+
+\subsection{SOAR}
+
+Gli alert possono essere inviati ad un SOAR, \textit{Security Orchestration, Automation and Response}, questo è una piattaforma che si può connettere al SIEM, all'EDR, TIP, sistemi di ticketing esterno, firewalls, gateway, ecc. 
+
+Dall'esterno vengono dati che vengono gestiti insieme ad un CMBD, per arricchire e popolare il sistema di incident tracking, questo sistema tiene traccia di un incidente e interagisce con il SOC tramite la dashboard per applicare i cosiddetti playbook. Questi sono sostanzialmente degli script, in linguaggi più o meno proprietari o grafici, che il SOC decide di inserire nel sistema per avere una serie di attività di risposta pre-configurate che il SOAR può realizzare automaticamente. 
+
+Per le questioni relative ai sistemi di cybersecurity l'evoluzione del ticket dipende dal playbook effettuato dal SOAR. 
+Attualmente questi due mondi di SIEM e XDR convergono. Il SIEM evolve per includere il mondo SOAR, e colleziona sugli endpoint con degli agenti appositi, che colleziona dati che normalmente non verrebbero collezionati. 
+Contemporaneamente l'XDR è un'evoluzione che può elaborare dati tipicamente del SIEM come log, tra più dispositivi. 
+
+Sistemi più sofisticati sono basati sul clout, real-time, anomaly-based (UEBA). 
+
+\subsection{Zero-Trust}
+
+La filosofia di zero trust, più moderno, ignora i concetti di perimetro fidato e non, considerando tutti gli endpoint non fidati. I due mondi sono complementari, lo zero trust è la prima linea di difesa, e dietro ci sono i SIEM e XDR. 
+Sono implementati da servizi che si occupano di autenticazione, logging o riconfigurazione. 
+
+OSSEC è piuttosto vecchio, che ha dato origine a Wazuh, entrambi open-source. 
+
+\clearpage
+
+\section{Cyber Threat Intelligence}
+
+L'idea della \textit{Cyber Threat Intelligence}, è che prima si hanno le informazioni fornite al SOC, prima riescono ad operare. Queste informazioni sono molto varie e tante, e possono venire da molte fonti, quindi sono di difficile gestione. 
+
+Ci sono vari tipi di dati, il primo più importante è l'\textit{Indicator of Compromise}, (IoT), di vario tipo, domini, email IP, hash, stringhe, pathname, ecc. Sono dati grezzi, con commenti opzionali, in grande quantità. 
+Possono essere notizie, su un nuovo tipo di attacco, un gruppo che sta effettuando una certa campagna, sfruttando vulnerabilità specifiche, su determinati software. Queste possono avvenire sul surface web normale o anche sul dark web, con competenze adeguate. 
+
+Ci sono pattern di attacco, come TTP, o MITTRE ATT\&CK. 
+
+
+Ci sono altri dati sulla base di organizzazioni, se sta effettuando certe campagne, se è noto un certo malware. Tutti questi dati possono essere pensati in relazione tra di loro. Tutti questi dati devono essere messi in relazione tra di loro, e queste relazioni devono essere comunicate con strumenti appositi. 
+Le fonti da cui vengono questi dati possono essere pubbliche, o private, solo per certi soggetti, come consorzi industriali o enti pubblici. Un SOC governativo potrebbe dare dati di threat intelligence a pubbliche amministrazioni centrali. 
+Possono essere fonti interne. 
+
+Questi dati possono essere completi o parziali, le informazioni su un certo attacco vengono accumulate nel tempo, quindi all'inizio sono parziali ed inaccurate. Quando un XDR rileva di aver trovato dei file che matchano un qualche IoC, non è detto sia un falso positivo. 
+
+Esistono una serie di linguaggi e standard per rappresentare e trasmettere questi dati. 
+
+%% TODO add esempio wannacry per linguaggi:
+
+\subsection{Regole Sigma}
+
+Le regole sigma sono un linguaggio per poter scambiare regole di rilevamento per strumenti automatizzati, come dei SIEM, queste sono regole per i log. Può essere espressa in yaml, un linguaggio con una sintassi differente da JSON, migliore per la leggibilità e scrittura manuale, mantenendo le stesse strutture di JSON, un po' ispirato a python, dato che l'indentazione è semantica. 
+
+In realtà è un'estensione di JSON, quindi si può inserire un pezzo di JSON al suo interno. 
+
+Queste regole possono essere usate per configurare un SIEM, indipendentemente dal tipo di strumento, esistono strumenti per convertire le regole sigma nei linguaggi specifici del SIEM. 
+
+
+Tipicamente le regole sigma vengono fornite, nei servizi di sicurezza. 
+I tag forniti in una regola sigma, sono di vario tipo, se sono del tipo \texttt{attack.<nome>} fanno parte di un tipo di attacco, possono essere del tipo \texttt{t...}, identificando l'attacco o la versione specifica dell'attacco. 
+
+\subsection{Yara}
+
+Yara è unno strumento per creare regole per identificare malware o file sospetti, si possono inserire stringhe o espressioni regolari. Può viaggiare come parte di un formato chiamato STIX/TAXII. 
+
+Una regola Yara contiene dei metadati, una lista di stringhe o espressioni regolari da matchare, ed una serie di condizioni da verificare per dover inviare la notifica, queste condizioni possono essere messe in or o and logico. 
+Può verificare se un processo eseguibile usa un certo DLL, si usa la libreria \texttt{pe}, dal formato Windows degli eseguibili, \textit{Portable Executable} per verificare queste condizioni. 
+
+\subsection{STIX}
+
+È un linguaggio strutturato per analizzare e condividere dati, machine e human readable, anche se raramente viene letto e modificato manualmente. Esprime molti di questi concetti di cyber threat intelligence e relazione tra di loro. 
+
+Questo è uno standard JSON-only, contiene oggetti nel STIX Domain Objects (SDO), permette di esprimere pattern di attacco, il fatto che esiste una certa campagna con una certa distruzione, l'identità dei soggetti attaccanti o vittime, IoC, un malware, metadati che risultano da qualche tipo di analisi del malware stesso, o dati osservati non necessariamente malevoli, certi threat actor, strumenti e vulnerabilità note, ecc. 
+
+Questi possono essere in relazioni di molti tipi, specificate nella regola yara. 
+Ci sono dei vincoli ovvi, ma che non sono descritti da standard. 
+
+
+\subsection{TAXII}
+
+TAXII è un protocollo di trasporto, per comunicare in modo standardizzato informazioni da STIX, tra client e server, che possono richiedere e rispondere, o sotto forma di publisher subscriber. 
+
+Sono presenti una serie di piattaforme e software open source per pubblicare o ricevere dati di questo tipo. Le più famose sono OpenCTI. 
+Non tutti questi feed sono pubblici, alcuni sono privati secondo la classificazione iniziale. 
+
+Questi arrivano in real-time, collezionano analizzano e rispondono a certi eventi. 
+
+\subsection{MITRE ATT\&CK}
+
+MITRE è un'organizzazione abbastanza famosa, ha introdotta l'idea di CVE database, il formato standard di memorizzazione di dati sulle vulnerabilità, STIX e TAXII. 
+
+ATT\&CK sono una serie di tattiche e tecniche basate su osservazioni dal mondo reale, riguardo il comportamento degli attaccanti. 
+
+I concetti sono tre, da TTP, \textit{Tactics, Technique, Procedures}. Le tattiche ovvero l'obiettivo dell'attaccante, le tecniche o sotto-tecniche per raggiungere quell'obiettivo, e le procedure sono la specifica implementazione di uno specifico threat actor. 
+
+Altri concetti importanti sono i gruppi, ovvero i threat actor, classificati con codici, le campagne di certi threat actor, ovvero una serie di attacchi di un gruppo specifico con intento e procedure potenzialmente omogenee, i software e malware specifici. 
+
+Per ciascuna tattica ci sono una serie di possibili tecniche, visualizzati su una matrice ATT\&CK. MITRE ha standardizzato tre matrici, per il mondo enterprise, mobile ed i sistemi di controllo industriali, poiché le tattiche e le tecniche cambiano tra questi mondi. 
+
+
+
+L'obiettivo di queste matrici non è di costruire un framework, ma uno strumento per assistere nel rilevamento e l'analytics, threat intelligence, per emulare attacchi e valutare i sistemi. 
+
+Questo è orientato a capire attacchi avanzati comme \textit{Advanced Persistent Threats}, (APT). 
+
+\subsection{CAPEC}
+
+I CAPEC sono classificazioni di pattern di attacchi noti e comuni, pubblicamente disponibili. Questi non si riferiscono ad una specifica vulnerabilità, ma sono tecnica come design pattern per attacchi. 
+
+CAPEC si incentra sulla sicurezza applicativa, spesso associato ad una CWE, \textit{Common Weakness Enumeration}, offerta da MITRE, che rappresenta il modo in cui si implementa la tattica di CAPEC. La weakness è un tipo di vulnerabilità, il CAPEC è un modo di sfruttare una vulnerabilità ed un TTP se invece fanno parte del comportamento dell'avversario. 
+
+\subsection{CWE}
+
+La CWE è una sorta di astrazione rispetto a duna CVE, è un'istanza di una specifica CVE, ed una CAPEC è una tecnica astratta che utilizza queste CWE. 
+
+\subsection{Attack Trees}
+
+Gli attack trees sono delle configurazioni visuali o concettuali per poter visualizzare un possibile attacco complesso, suddividendolo in sotto-obiettivi. 
+L'idea è che questo albero possa mostrare tutti i cammini potenziali che un attaccante può prendere per raggiungere un certo obiettivo. 
+
+Non esiste una versione standard, un certo numero di varianti permette di inserire nell'albero anche delle difese che si vogliono inserire. 
+L'idea è che questi possono essere utilizzati nell'analisi del rischio, più è facile arrivare ad un certo obiettivo, più è elevato il rischio. Gli attacchi possono essere etichettati con un certo numero di informazioni di threat intelligence. 
+
+\subsection{Wazuh}
+
+Wazuh fornisce una serie di agenti di raccolta dei log, di risposta e rilevamento. Sulla dashboard sono elencati i vari agenti, e varie categorie come endpoint security, threat intelligence, ecc. Offre una serie di framework come DSS per la compliance dei dati per le carte di credito, possono essere installati una serie di moduli aggiuntivi. C'è anche una sezione relativa alla cloud, potendosi attaccare ad API di AWS, Azure, ecc. 
+
+Si può effettuare l'auditing, nel configuration assessment, tuttavia, non realizza hardening, si può usare per dimostrare di rispettare certe normative. 
+
+Selezionando un agente, si mostra il sommario del sistema, il numero di eventi nel tempo, nel vulnerability detection vengono elencate le CVE associate alla vulnerabilità. Non viene mostrata direttamente la descrizione, ma sono facilmente ottenibili dal database offerto da MITRE con una ricerca manuale, oppure dal sito di Wazuh associato sulla pagina di inventario della vulnerabilità
+Si possono comprendere facilmente cercando per le CWE specifiche alla CVE corrispondente. 
+Wazuh mostra i file o eseguibili connessi a questa vulnerabilità, in maniera molto semplice. 
+
+Sempre dalla dashboard si può visualizzare l'inventario di tutti gli eventi e vulnerabilità individuate. Può analizzare gli eventi quasi in tempo reale. 
+
+
+Il configuration assessment è ampiamente automatizzabile, effettuando un certo numero di test, mostrando se sono passati, falliti o non applicabili. Ciascuno di questi ha un suo identificatore, mostra una descrizione, una possibile risoluzione e la compliance a varie normative o standard. 
+Mostra una serie di gruppi di regole, per i controllo relativi alla compliance del GDPR, nella dashboard apposita, può quindi automatizzare il lavoro da compilare per queste normative. 
 
 \end{document}
