@@ -2554,272 +2554,289 @@ Un'applicazione molto comune sono per le 2FA, con un ampio supporto, spesso rich
 
 \section{Blockchain}
 
-Le blockchain per come nasce è un servizio p2p. 
+\begin{itemize}
+    \item Le blockchain nasce come un servizio p2p, da Napster nel 1999   
+    \item Nel 2008 viene pubblicato in maniera molto informale un technical report con il titolo ``Bitcoin: A Peer-to-Peer Electronics Cash System'', che prevedeva aspetti interessanti non necessariamente nuovi, ma formavano un nuovo concetto 
+    \item Il mondo si è molto concentrato sull'aspetto finanziario rispetto a quello tecnologico, nel 2010 appare la prima transazione reale in BTC. 
+    \item Il codice per Bitcoin è open source, quindi chiunque è in grado di generare la sua moneta virtuale, cominciano ad apparire monete virtuali nel 2011
+    \item Nel 2015 c'è un momento importante, la comunità si accorge che le blockchain si possono applicare in modo generale, con il concetto di \textit{smart contracts}
+    \item Dal 2017 i governi cominciano a mettere tutto su blockchain, il risultato di questo entusiasmo non è così motivato dal punto di vista tecnologico. 
+    Contemporaneamente nasce il DLT, dal punto di vista energetico molto più efficiente
+    \item Dal 2022, l'utilizzo di Ethereum che passa a PoS è l'atteggiamento più efficiente attualmente possibile 
+\end{itemize}
 
-Nel 2008 viene pubblicato in maniera molto informale un technical report con il titolo ``Bitcoin: A Peer-toPeer Electronics Cash System'', che prevedeva aspetti interessanti non necessariamente nuovi, ma formavano un nuovo concetto. 
+I Bitcoin sono una valuta basata sulla tecnologia chiamata blockchain, l'insieme delle variazioni di questa tecnologia si chiamano \textit{Distributed Ledger Technologies}, DLT. 
 
-Il mondo rispetto all'aspetto tecnologico si è molto concentrato sull'aspetto finanziario, nel 2010 appare la prima transazione reale in BTC. Il codice per Bitcoin è open source, quindi chiunque è in grado di generare la sua moneta virtuale. 
-
-Nel 2015 c'è un momento importante, la comunità si accorge che con la blockchain si può fare un po' tutto, con il concetto di \textit{smart contracts}. 
-
-% Il linguaggio con cui i BTC esprimono certe cose 
-I governi cominciano a mettere tutto su blockchain, il risultato di questo entusiasmo non è così motivato dal punto di vista tecnologico. 
-Contemporaneamente nasce il DLT, dal punto di vista energetico molto più efficiente. 
-
-L'utilizzo di Ethereum che passa a PoS è l'atteggiamento più efficiente attualmente possibile. 
-
-
-I Bitcoin sono una valuta basta sulla tecnologia chiamata blockchain. 
-
-Lo stato di una struttura dati in un certo istante di tempo descrive com'è realizzata quella struttura in quell'istante. L'esempio interessante è di database, che è interessante da parte di una blockchain per il suo accesso. 
+Lo stato di una struttura dati in un certo istante di tempo descrive com'è realizzata quella struttura in quell'istante. L'esempio interessante è di database, usato da parte di una blockchain per gestire il suo accesso. 
 Con transazione si intende un cambiamento tra due stati consecutivi, come una query su di un database. 
 
-Ci sono dei modi per rappresentare uno stato, il primo è esplicitamente descrivendo in un certo istante cos'è presente, il secondo è, partendo da uno stato iniziale, mostrando tutte le transazioni per arrivare a quello stato. 
+Ci sono dei modi per rappresentare uno stato, il primo è esplicitamente descrivendo in un certo istante cos'è presente, per intero; il secondo è, partendo da uno stato iniziale, mostrare tutte le transazioni per arrivare a quello stato. 
 Il secondo approccio cresce linearmente nel tempo, e non è così conveniente. 
 Entrambi questi approcci sono stati, e continuano ad essere usati, il primo per Ethereum, ed il secondo adottato dal mondo Bitcoin. 
+Per bitcoin si potrebbero salvare gli stati correnti dei vari account su un database per salvarne lo stato.
 
-Nel caso di bitcoin saranno gli stati correnti dei vari account, che si potrebbe realizzare in maniera corrente con un database. 
 
-DLT risolve un problema fondamentale, che si basa su tanti soggetti che devono accordarsi su transazioni senza fidarsi a vicenda. 
-Non si fidano a vicenda, poiché se possibile potrebbero ingannarsi a vicenda. Queste transazioni sono registrate su di un libro mastro, funziona molto bene per la criptovaluta, è un log di tutte le transazioni accettate, infatti una transazione proposta può essere rifiutata. 
-Ogni partecipante ha una copia del ledger, è replicato da ogni partecipante. Se il ledger non è replicato quantomeno è replicato lo stato della blockchain in un certo istante. 
+DLT risolve un problema fondamentale, che si basa su tanti soggetti che devono accordarsi su transazioni senza fidarsi a vicenda, poiché se possibile potrebbero ingannarsi a vicenda. 
+Queste transazioni sono registrate su di un \textit{ledger} o libro mastro, funziona molto bene per la criptovaluta, è un log di tutte le transazioni accettate, dato che possono anche essere rifiutate. 
+Ogni partecipante ha una copia del ledger, se il ledger non è replicato quantomeno è replicato lo stato della blockchain in un certo istante su ogni soggetto. 
 
 Il consenso è un accordo nel tempo su cos'è una buona copia che tutti o la maggioranza vedono, ottenuta in maniera distribuita. Non c'è un'autorità centrale, c'è una minoranza che vuole giocare sporco, e per questo è improbabile compromettere questo accordo. 
-Poiché non ci si fida di nessuno capire quali sono le transazioni accettate non è così ovvio, gli onesti si fidano della maggioranza, decisa a due terzi, i disonesti non si fidano della maggioranza perché non sono d'accordo. Tutto ciò che va contro la maggioranza non è considerato. 
+Poiché non ci si fida di nessuno, capire quali sono le transazioni accettate non è così ovvio, gli onesti si fidano della maggioranza, decisa a due terzi, i disonesti non si fidano della maggioranza perché non sono d'accordo. Tutto ciò che va contro la maggioranza non è considerato. 
 
 Ci sono una serie di potenziali applicazioni di impatto di tipo legale, come il registro di attività immobiliari, delle imprese, il tracciamento dei pacchi, l'anagrafe, ecc. 
 
 Si applicano in situazioni dove sono presenti tanti soggetti che non si fidano l'uno con l'altro. Con dei dati da aggiornare sulla base di certe regole. 
 
 
-I nodi sono delle macchine che devono essere delle macchine che girano il DLT, sono i soggetti che si mettono d'accordo. 
-
+I nodi sono delle macchine che eseguono la DLT, rappresentano i soggetti che si mettono d'accordo. 
 Le regole di consenso sono le regole che devono verificare le transazioni per essere accettate. 
 
+In certe situazioni le regole possono essere estremamente complesse, si può partire da un programma che permette di definirle in modo semplificato per l'utente finale, oppure attraverso linguaggi proprietari della specifica DLT. 
 
-% Le regole potrebbero 
-In certe situazioni le regole possono essere estremamente complesse, si può partire da un programma che si chiama ??
-
-Una transazione per essere accettata ha un suo ciclo di vita, ??
+Una transazione per essere accettata deve essere sottomessa, e validata dalla regole di consenso, tutte quelle rifiutate vengono scartate e solo quelle accettate vengono scritte nel ledger. 
 
 
-Ci sono degli utenti veri, che fanno due cose, leggono e scrivono ??
+Ci sono degli utenti veri, che effettuano due azioni, leggono il ledger e creano nuove transazioni.  
 
 Un blocco è un pezzo del ledger, e la blockchain è una sequenza di blocchi, qualche volta viene usato come sinonimo di ledger o della rete sottostante. Quando si parla di una rete strutturata allo stesso modo si parla di blockchain. 
 
 
-Le transazioni sono i pagamenti, una buona copia deve essere conforme alle regole della contabilità. 
-Solo i proprietari possono spendere i soldi, non possono essere spenti nuovamente, non si può controllare la creazione della moneta, non si può realizzare il charge back, e possibili altre condizioni per bloccare i conti. 
+Per l'applicazione su criptovalute, le transazioni sono i pagamenti, una buona copia del ledger deve essere conforme alle regole della contabilità. 
+Solo i proprietari possono spendere i soldi, non possono essere spenti nuovamente, non si può controllare la creazione della moneta, non si può realizzare il charge back, e sono possibili altre condizioni per bloccare i conti. 
 
-Si controlla per impedire si tratti di una transazione malformata. Le transazioni accettate devono essere conformi alle regole di consenso, che sono in qualche modo cablate tra tutti i nodi. Tendenzialmente i nodi si possono mettere d'accordo per modificare le regole. 
+Si controlla per impedire che si tratti di una transazione malformata. Le transazioni accettate devono essere conformi alle regole di consenso, che sono in qualche modo cablate su tutti i nodi. Tendenzialmente i nodi si possono mettere d'accordo per modificare le regole. 
 
-% ledger immutabile
-% senza autorità centrale non si può modificare -> se ci sono dati personali
-% tutti i nodi n un certo istante condividono contenuto ledger: concordano sul contenuto
-
-% classificazione DLT
+Il ledger è immutabile, transazioni accettate non possono essere modificate o ritirate. Non si ha un'autorità centrale, quindi non si può modificare il ledger. Questo potrebbe essere un problema in caso vengano inseriti nel ledger dati personali che si vuole rimuovere. 
+Tutti i nodi in un certo istante condividono il ledger, concordandosi sul suo contenuto. 
 
 
-%% TODO 
+\subsection{Classificazione DLT}
 
-% effetti architetturali
+Una DLT può essere \textit{permissioned} o \textit{permissionless}. Nella prima solo utenti, nodi, autorizzati possono unirsi alla DLT, e quindi si hanno piccole reti veloci, generalmente appartenenti a consorzi industriali o bancari, che potrebbero essere esposti al pubblico. 
+Nella seconda chiunque può unirsi alla rete, chiunque può contribuire alle transazioni eseguendo la DLT. Questi creano grandi e lente reti. Questo è l'approccio usato da Bitcoin. 
+La velocità è relativa al passaggio da uno stato ad un altro della blockchain. 
 
-Ci sono degli identificatori per i vari utenti. 
+Inoltre si possono dividere in DLT private e pubbliche, e questa distinzione dipende dall'accesso al ledger. In una DLT privata solo i nodi autorizzati possono accedere al ledger, per leggere o scrivere o solamente in lettura. I nodi implementano un processo di access control. Mentre in una DLT pubblica tutti possono leggere il ledger ed inviare transazioni, non si usa alcun access control al livello dei nodi. 
 
-Il ledger che deve avere certe qualità di contenuto, formato e consistenza. 
 
-I nodi che devono far girar eil server, spesso associato ad un identificatore, diverso da quello di un utente, ma spesso un nodo è associato ad un UID. Si traduce in criptovaluta che viene accreditata. 
 
-C'è un protocollo di messaggistica p2p tra i nodi, in modo da inviare in broadcast i nodi accettati, e le transazioni in attesa, tra i nodi di una rete overlay. 
+Esistono tre possibili approcci alla blockchain, una rete può essere permissioned e privata, dove il ledger è privato e viene gestita da un consorzio di utenti interni. Il caso opposto consiste in una con nodi permissivi e ledger pubblico. 
 
-Poi c'è un algoritmi di consenso distribuito, in modo da raggiungere il consenso in modo che utenti disonesti non possano vincere transazioni malformate. 
 
-Un'entità opzionale sono gli smart contracts, collegati agli executor, per valutarli. 
+L'utente dimostra di poter effettuare una transazione inserendo la propria chiave privata, e questo lo manda con il protocollo p2p a tutti gli altri nodi, e lo inserisce in un insieme di transazioni candidate. Questo in base all'algoritmo di consenso prova ad inserirlo nel ledger. 
 
-Per i permissioned DLT è necessaria un'entità di certificazione sulla rete, per i nodi e gli utenti. Determina quali nodi partecipano alla DLT e quali utenti possono usare la DLT. 
+Le regole secondo cui questa struttura dati si evolve determinano se questa transazione può procedere o meno. Sono una parte importante poiché definiscono il comportamento della blockchain, per le criptovalute la regola di consenso consiste nel possedere la quantità di denaro necessaria. 
 
-Non vengono effettuati controlli per unirsi alla DLT come un nodo o utente. C'è il concetto di incentivo per i nodi, per incentivare un utente a spendere di più per aiutare al funzionamento della blockchain pubblica. Tendenzialmente questa ricompensa è in forma di criptovaluta. Nasce assieme alla blockchain, ogni blockchain potrebbe averne una, può essere scambiata per moneta reale, che necessita di punti di scambio, oppure usata all'interno della blockchain. 
+\subsection{Elementi Architetturali}
+
+Ci sono degli identificatori per i vari utenti, chiamati anche indirizzi. 
+Il ledger che deve avere certe qualità di contenuto, formato e consistenza, e dev rispettare molto regole. 
+
+I nodi che eseguono la DLT, spesso sono associati ad un identificatore, diverso da quello di un utente, ma spesso un nodo è associato ad un UID. Si traduce in criptovaluta che viene accreditata all'utente. 
+
+C'è un protocollo di messaggistica p2p tra i nodi, in modo da inviare in broadcast solo sui nodi della rete di overlay, le transazioni accettate ed in attesa. 
+
+Si usa un algoritmo di consenso distribuito, in modo da raggiungere il consenso in modo che utenti disonesti non possano vincere, aggiungendo transazioni malformate al ledger.  
+Un'entità opzionale sono gli smart contracts, collegati agli executor, per valutarli, che sfruttano le capacità delle blockchain. 
+
+Per i permissioned DLT è necessaria un'entità di certificazione sulla rete, per i nodi e gli utenti, che garantisce l'access control. Determina quali nodi partecipano alla DLT e quali utenti possono usare la DLT. 
+
+Mentre per una permissionless non vengono effettuati controlli per unirsi alla DLT come nodo o utente. Tuttavia c'è il concetto di incentivo per i nodi, per favorire un utente a spendere di più per aiutare al funzionamento della blockchain pubblica. 
+Tendenzialmente questa ricompensa è in forma di criptovaluta. Nasce assieme alla blockchain, ogni blockchain potrebbe averne una, può essere scambiata con la moneta reale, che necessita di punti di scambio, oppure usata all'interno della blockchain. 
 
 Si potrebbero avere delle DLT pubbliche, permissionless, che sono pensate per realizzare altro e non la criptovaluta, ma hanno una criptovaluta per incentivare il suo utilizzo. 
 
 Normalmente un reward è data a chi partecipa in qualche tipo di lavoro tangibile, come la creazione di un nuovo blocco, ma non è strettamente indispensabile. 
 
+\subsubsection{Identificatori}
 
-Gli identificatori sono coppie di chiavi pubbliche e private, gli utenti hanno degli asset che sono rappresentati nella DLT. 
-Il proprietario di un asset può specificare la chiave pubblica in un ledger, o equivalenti crittografici. 
+Gli identificatori sono coppie di chiavi pubbliche e private, generati autonomamente in DLT permissionless. Più chiavi sono associate ad un utente maggiore è la confidenzialità. Gli utenti hanno degli asset che sono rappresentati nella DLT, sotto forma di criptovaluta o smart contracts.  
+Il proprietario di un asset può specificare la chiave pubblica in un ledger, o equivalenti crittografici, usando un hash, per indicarne la proprietà. 
 
-%% TODO ?? identifiers and their use
+Gli utenti agiscono su questi asset tramite le transazioni, attraverso le regole di consenso, che impongono che solo certi utenti possono gestire certi asset. In questo modo solo il proprietario di una moneta è in grado di spenderla. Ma si può estendere anche agli smart contracts. 
 
 Se gli utenti si mettessero tutti d'accordo potrebbero cambiare lo stato di altri utenti. 
-Un utente che vuole sapere uno stato può chiedere ad un nodo e questo potrebbe rispondergli un'informazione sbagliata. 
+Un utente che vuole sapere uno stato potrebbe chiedere ad un nodo e questo potrebbe rispondergli un'informazione sbagliata, essendo malevolo. 
+Esiste una tecnica chiamata struttura di Markle Hash Tree per verificare l'origine dell'informazione e risolvere questo problema. 
 
-Esiste una tecnica chiamata struttura ?? 
-Queste viene usata per verificare l'origine dell'informazione. 
-
-
+Tutti gli utenti dimostrano la loro identità firmando la transazione con la loro chiave private. 
 La signature è verificata contro la chiave pubblica registrata per l'asset a cui si vuole accedere. Alternativamente si può usare l'hash, verificando la sua presenza nel ledger, quindi usare l'hash o meno è irrilevante. 
 
+\subsubsection{Protocollo p2p}
 
-Le tecniche di scoperta di nuovi nodi, si individuano ricorsivamente dai nodi vicini, chiedendo i loro direttamente connessi. 
-??
-Esiste la possibilità di inviare messaggi in broadcast, soltanto una volta, con il protocollo gossip. Se riceve altri messaggi non li rimanda a tutti gli altri. 
-% Ciascun messaggio passa su un arco un numero costante di volte. 
-Ogni nuova transazione o in attesa viene inviata in broadcast, ancora non accettata dal ledger. 
-Nel momento in cui un messaggio deve essere noto a tutti, una transazione accettata per motivi di efficienza viene contenuta in blocchi. 
+I nuovi nodi si individuano ricorsivamente dai nodi vicini, chiedendo i loro direttamente connessi. Le connessioni tra i vari nodi sono di tipo peer-to-peer sulla rete di overlay, realizzata sopra la rete fisica su cui opera la blockchain. 
+Esiste la possibilità di inviare messaggi in broadcast, soltanto una volta, con il protocollo gossip, questo invia ai vicina tutti i messaggi ricevuti. Se riceve altri messaggi non li rimanda a tutti gli altri, per cui ciascun messaggio passa su un arco un numero costante di volte. 
 
+Ogni nuova transazione o in attesa, non ancora accettata dal ledger, viene inviata in broadcast. 
+
+\subsubsection{Ledger}
+
+Nel momento in cui un messaggio deve essere noto a tutti viene inviato un blocco, per motivi di efficienza, contenente tutte le nuove transazioni accettate ed inserite nel ledger. 
 
 Il ledger viene incrementato con le transazioni. Poiché vengono accettate in blocchi, il ledger aumenta di blocchi, che diventano l'unità strutturale del ledger. 
 
+Tutte queste transazioni deve essere conformi alle regole di consenso specifiche per quella blockchain, ed il loro ordine nel ledger è importante, per cui queste regole potrebbero guardare alle transazioni passate. 
 
-%% !! ciclo di vita di una transazione
-Potrebbe aver bisogno di transazioni precedenti, può chiedere ai nodi lo stato della blockchain. 
-L'utente manda la transazione ad un nodo, questo la invia a tutta la rete. Un altro nodo che la riceve la mette in un insieme di transazioni in attesa, e prova ad inserirla nel nuovo blocco del ledger, tramite l'algoritmo di consenso. 
-I nodi vanno a risolvere un puzzle crittografico a partire da un blocco creato da loro, dal primo a cui arriva parte il gioco. 
+La maggior parte della complessità di una DLT è nell'aggiunta di un blocco al ledger. 
 
+\subsubsection{Transazioni}
 
-Quando il consenso è raggiunto, viene inviato verso tutti i nodi, quando viene ricevuto questa transazione accettata ??
+Si considera un utente $u$, che genera una nuova transazione $tx$. 
+Potrebbe aver bisogno di transazioni precedenti, può chiedere ai nodi lo stato della blockchain, per realizzare una transazione corretta. 
+Dopo aver validato la transazione, $u$ firma $tx$ per garantire la propria identità. 
 
+L'utente $u$ manda la transazione $tx$ ad un nodo $n$, questo la invia in broadcast a tutta la rete. Un nodo diverso $m$ che la riceve la mette in un insieme di transazioni in attesa, e ne verifica la correttezza sintattica per scartare transazioni malformate. In seguito $m$ prova ad inserire $tx$ nel nuovo blocco $B$ del ledger, tramite l'algoritmo di consenso. 
+I nodi vanno a risolvere un puzzle crittografico a partire da un blocco creato da loro, il primo nodo a cui arriva avvia il gioco. 
 
-I blocchi vengono concatenati l'uno con l'altro, inserendo l'hash crittografico del blocco precedente nell'header del blocco corrente. 
-Nell'header viene anche inserito l'hash dell'insieme delle transazioni. 
-
-Il ricevente del messaggio che chiede al vecchio nodo la storia della blockchain può determinare se ci sono state delle modifiche, poiché se si sono modificate le transazioni, bisogna modificare anche l'hash della transazione, ma bisogna modificare anche l'hash del blocco contenuto nel blocco successivo, e così via si dovrebbero cambiare tutti gli hash della catena. Quindi è sufficiente l'hash dell'ultimo blocco per poter verificare l'integrità dell'intera catena. Invece di verificare tutti i dati della catena. 
-
-Questo atteggiamento di chaining rende la blockchain un sistema particolarmente sicuro dal punto di vista dei dati. 
-
-Ciascuna transazione è associata ad un utente, e questo utente per poter ??
-
-% evoluzione
-% in cui 
-%% TODO ledger state for a cryptocurrency
+Quando il consenso su $B$ è raggiunto, viene inviato verso tutti i nodi, quando viene ricevuto questo nuovo blocco, il nodo ricevente aggiorna il proprio ledger con tutte le transazioni contenute. 
+Da questo punto in poi tutte le transazioni in $B$ sono considerate accettate, quindi $tx$ è accettata dalla blockchain. 
 
 
+I blocchi vengono concatenati l'uno con l'altro, inserendo l'hash crittografico del blocco precedente nell'header del blocco corrente. Nell'header viene anche inserito l'hash dell'insieme delle transazioni. 
 
+Il ricevente del messaggio che chiede al vecchio nodo la storia della blockchain può determinare se ci sono state delle modifiche, poiché se si sono modificate le transazioni, bisogna modificare anche l'hash della transazione, ma per modificare questo hash bisogna modificare anche l'hash del blocco, contenuto nel blocco successivo, e così via. Si dovrebbero cambiare tutti gli hash della catena. Quindi è sufficiente l'hash dell'ultimo blocco per poter verificare l'integrità dell'intera catena. Invece di verificare tutti i dati della catena. 
 
-% La blockchain ha varie caratteristiche, può memorizzare lo stato dei dati 
-Esistono tre possibili approcci alla blockchain, una rete può essere permissioned e privata, dove il ledger è privato e viene gestita da un consorzio di utenti interni. Il caso opposto consiste in una con nodi permissivi e ledger pubblico. 
+Questo atteggiamento di chaining rende la blockchain un sistema particolarmente sicuro dal punto di vista dei dati. Questa è una proprietà delle strutture di dati autenticate. 
 
+\subsection{Authenticated Data Structures: ADS}
 
-L'utente dimostra di poter fare una transazione inserendo la propria chiave privata, e questo lo manda con il protocollo P2P a tutti gli altri nodi, e lo inserisce in un insieme di transazioni candidate. Questo in base all'algoritmo di consenso prova ad inserirlo nel ledger. 
-
-Le regole secondo cui questa struttura dati di evolvere determinano se questa transazione può procedere o meno. Sono una parte importante poiché definiscono il comportamento della blockchain, per le criptovalute la regola di consenso consiste nel possedere la quantità di denaro necessaria. 
-
-Ciascuna transazione ha degli input, 
-
-Per poter spendere un UTXO, bisogna firmare una transazione che li spende
-
-
-%% TODO add ^^ fix / idk
-
-% Bisogna sommare per ciascun UTXO
-
-Lo stato del ledger per una criptovaluta può avere due rappresentazione, una implicita \textit{Unspent Transaction Output}, (UTXO). 
-Questi rappresentano il capitale spendibile degli utenti in possesso delle chiavi private collegate alle chiavi pubbliche connesse a transazioni non spese. Nel ledger i nodi sono transazioni, questi usano delle transazioni in input per creare delle transazioni in output, queste in output possono essere spese o non spese. Lo stato è dato da tutte le UTXO presenti. Questo è il modello per Bitcoin. 
+Lo stato del ledger per una criptovaluta può avere due rappresentazioni, una implicita \textit{Unspent Transaction Output}, (UTXO), ed una esplicita \textit{Authenticated Data Structure}, (ADS). 
+UTXO rappresenta il capitale spendibile degli utenti in possesso delle chiavi private collegate alle chiavi pubbliche connesse a transazioni non spese, quindi capitale libero. 
+Il ledger è rappresentato tramite un digrafo aciclico, dove i nodi sono le transazioni. 
+Gli input di un nodo, una transazione, sono delle transazioni che vengono ``spese'' per effettuare questa transazione. Ogni transazione ha degli output, delle transazioni a loro volta che possono essere spese o non spose, queste sono le UTXO. 
+Lo stato è quindi definito da tutti gli output non spesi delle transazioni. 
+Questi usano delle transazioni in input per creare delle transazioni in output, queste in output possono essere spese o non spese. Lo stato è dato da tutte le UTXO presenti. 
 Potenzialmente per spendere dei soldi, bisognerebbe avere vari requisiti non necessariamente solo la firma. 
-
-Altrimenti si possono memorizzare esplicitamente lo stato dei vari conti, questo si può contenere in una \textit{Authenticated Data Structure}, (ADS). 
-
-IUna struttura dati autenticata è un modo semplice per mantenere l'integrità delle sue parti. Contiene degli elementi, un hash crittografico $h$ con i suoi contenuti. Questo viene chiamato \textit{root hash} o base. Ciascuna query inviata a questo ADS con una conferma che può essere verificata contro l'hash $h$. Si può verificare l'integrità dei dati ottenuti, senza avere accesso alla struttura, solamente con l'hash crittografico. 
+Questo è il modello per Bitcoin. 
 
 
 
-La prova deve essere costruita e confrontata con un root hash fidato. Per strutture ad alberi, come Merkle Hash Tree (MTH), si considera il cammino dalla radice alla fogli contenente i dati di interesse. Ogni arco rappresenta una coppia di nodi. 
+Altrimenti si possono memorizzare esplicitamente lo stato dei vari conti, tramite una struttura dati autenticata, ADS, che mappa gli tutti gli indirizzi al loro conto. Queste strutture sono realizzate per avere un'integrità facile da verificare, anche parzialmente. 
+Un ADS contiene degli elementi ed associa a questa collezione un hash crittografico chiamato \textit{root hash} o base. 
+Ciascuna query inviata a questo ADS è associata ad una conferma che può essere verificata contro l'hash $h$. Si può verificare l'integrità dei dati ottenuti senza avere accesso alla struttura, solamente con l'hash crittografico $h$. Non è necessario calcolare l'hash di ognuno dei suoi componenti. 
+Questa prova deve essere costruita e confrontata con un root hash fidato. 
 
-Si indica con R o L, per rappresentare da quale figlio si è arrivato al genitore, fino ad arrivare alla radice. 
+\subsubsection{Merkel Hash Tree: MTH}
 
-È facile convincersi che ci sia una sicurezza, poiché è crittograficamente difficile ingannare chi è che codifica una prova, dato che dovrebbe trovare una collisione e questo è impossibile. 
+Per strutture ad alberi, come \textit{Merkle Hash Tree}, MTH, si considera il cammino dalla radice alla foglia contenente i dati di interesse come la prova. Ogni nodo contiene un hash calcolato sulla concatenazione del contenuto dei suoi due figli, quindi il loro hash. Questo processo parte dalle foglie contenenti l'hash dei dati di interesse, che devono essere ordinati. A questo punto si può calcolare l'hash del livello superiore fino a raggiungere la radice. 
+Un nodo $v_{i,j}$ si trova al $i$-esimo livello dell'albero alla $j-$esima posizione di quel livello. 
 
+%% TODO add img merkle hash tree
 
-Sapendo che a prova è integra, verificata con un hash, si può cambiare $v_{2,0}$ ed inserirne un altro, ottenendo un altro root hash, senza riporre fiducia nel root hash. 
-
-%% TODO huh? idk fix this shit
-
-Questa è una verifica a posteriori dell'integrità
-
-
-L'idea è che il ledger non solo contiene l'hash delle transazioni, ma anche un hash $B$ di una struttura dati autenticata che è lo stato finale di tutte le transazioni rappresentato esplicitamente. 
-
-Usando una ADS si ha una struttura dati esplicita dello per rappresentare lo stato della blockchain. Questo è il modello utilizzato da Ethereum, memorizza in un ADS stati di elementi software. 
-
-\subsection{Distributed Consensus Algorithm}
-
-% Nel caso dell'applicativo della criptovaluta, può essere molto più 
-
-Ciascuna run dell'algoritmo di decisione può essere oneroso, %% quindi si possono eseguire in batch sullo stesso blocco. 
-Si vuole fare in modo che tutti i nodi onesti accettino lo stesso blocco. Questi dovrebbero controllare la correttezza di ogni transazione dello stesso blocco. 
-Dovrebbero contrastare attacchi di tipo bizantino. L'unica cosa che un'attaccante non può fare è impersonare un nodo, poiché richiederebbe di conoscere la sua chiave privata. Questi nodi bizantini stanno in silenzio e compromettono il meccanismo di consenso operando con altri nodi bizantini. 
+È facile convincersi che ci sia una sicurezza, poiché è crittograficamente difficile ingannare chi è che codifica una prova, dato che dovrebbe trovare una collisione e questo è impossibile, basandosi su una funzione di hash resistente alle collisioni. 
 
 
-Nell'ambito di un algoritmo di consenso in un certo istante ci può essere un nodo chiamato leader, che propone un nuovo blocco, dal pull delle transazioni candidate. Questo blocco contiene solo le transazioni di di consenso, e viene inviato agli altri nodi in broadcast, tutti gli altri rispondono in broadcast, e viene accettato se la maggioranza è positiva. Questo è un metodo sbagliato poiché è vulnerabile ad attacco Sybil. 
-L'attacco consiste nel creare molti nodi, in blockchain permissionless, dove chiunque può generare dei nodi, di più dei nodi onesti, per vincere ogni votazione.
+La prova per un dato $m_i$ è data da una serie di passi, formati da coppie. Queste coppie contengono l'hash di un nodo, indicato con $L$ o $R$. 
+Sulla base del percorso $p$ da $m_i$ alla radice esclusa, per ogni nodo $v$ visitato si ha un passo della prova, etichettando il passo con $L$ o $R$, se si entra sul nodo genitore da sinistra o destra, e si salva l'hash del fratello, ovvero dell'altro figlio del nodo su cui si è entrati. Questo si ripete per ogni nodo attraversato. 
+
+Arrivando alla radice si ha una serie di hash, corrispondenti a sottoalberi non attraversati, questi hash possono essere utilizzati, calcolando l'hash del dato $m_i$ per calcolare il root hash, e disponendo di una versione verificata della base, si può verificare l'integrità dell'albero completo. 
+
+Sapendo che la prova è integra, verificata con un hash, si può cambiare l'hash del primo passo, della foglia, ed inserirne un altro, ottenendo un altro root hash valido, per non fidarsi della base precedente. Si può aggiornare la base senza modificare l'intero albero. 
+
+Questa è una verifica a posteriori dell'integrità. 
+
+
+L'idea è che il ledger non solo contiene l'hash delle transazioni, ma anche un hash $B$ di una struttura dati autenticata che è lo stato finale di tutte le transazioni, rappresentato esplicitamente. 
+
+Usando una ADS si ha una struttura dati esplicita per rappresentare lo stato della blockchain. Questo è il modello utilizzato da Ethereum, memorizza in un ADS stati di elementi software. 
+
+L'header dei blocchi contiene il root hash dell'ADS utilizzata per contenere le transazioni. 
+
+\subsection{Algoritmi di Consenso Distribuiti}
+
+Ciascuna run dell'algoritmo di decisione può essere oneroso, quindi si possono eseguire in batch sullo stesso blocco. 
+Questo algoritmo distribuito deve permettere a tutti i nodi onesti di accettare lo stesso blocco, e le sue transazioni nello stesso ordine. Questi dovrebbero controllare la correttezza di ogni transazione dello stesso blocco. 
+Dovrebbero contrastare attacchi di tipo bizantino. Un'attaccante non può impersonare un nodo, poiché richiederebbe di conoscere la sua chiave privata. Questi nodi bizantini stanno in silenzio e compromettono il meccanismo di consenso operando con altri nodi bizantini. 
+Attacchi al consenso hanno l'obiettivo di accettare transazioni non conformi alle regole di consenso, manomettendo la correttezza, modificare il contenuto di blocchi già accettati da almeno un nodo, manomettendo l'integrità e permettendo certi azioni illecite riguardo possibili criptovalute. 
+Inoltre, potrebbero effettuare DoS impedendo di accettare alcuna transazione. 
+
+\subsubsection{Consenso a Maggioranza ed Attacco Sybil}
+
+Nell'ambito di un algoritmo di consenso, un approccio banale permette in un certo istante di avere un nodo chiamato leader, che propone un nuovo blocco, dall'insieme delle transazioni candidate. Questo blocco contiene solo le transazioni di consenso, e viene inviato agli altri nodi in broadcast, tutti gli altri rispondono in broadcast, e viene accettato se la maggioranza è positiva. Questo è un approccio vulnerabile ad attacco Sybil. 
+
+L'attacco consiste nel creare molti nodi, in blockchain permissionless dove chiunque può generare dei nodi, di più dei nodi onesti, per vincere ogni votazione. 
 Se il consenso è realizzato come descritto, a maggioranza, allora l'attaccante può creare più nodi dei nodi onesti. 
 
-Una blockchain può essere permissionless, se è resiliente ad un attacco Sybil. Si potrebbe resistere assegnando a ciascun nodo una sua chiave privata, rendendo la rete permissioned. Oppure per DLT permissionless bisogna evitare la creazione arbitraria di nuovi nodi, si può inserire un costo alla partecipazione al voto, in questo modo l'attaccante è disincentivato a creare molti nodi. Si hanno vari costi come la \textit{Proof of Work}, dove il costo è il calcolo di certe computazioni, e \textit{Proof of Stake}, la garanzia di aver messo della criptovaluta per votare. 
-Chiunque deve spendere qualcosa in questa configurazione, chi si comporta in maniera onesta spenda poco, chi ha molti nodi finti deve spendere tanto, questo non necessariamente è una spesa in termini economici. 
+Questo problema non si pone su blockchain permissioned, dove l'aggiunta dei nodi è garantita da una CA, assegnando ad ogni nodo una chiave privata. 
 
-Helium usa una \textit{Proof of Coverage} per hotspots LoRa, non si basa su una certa valuta, per realizzare un lavoro utile alla blockchain, rispetto alla proof of work dove bisogna computare inutilmente, per sprecare del tempo di computazione. Inoltre, non necessariamente questa \textit{Proof} deve essere digitale, ma bisogna mostrare una verifica digitale di aver realizzato un certo lavoro. 
+Una blockchain può essere permissionless, ma deve poter essere resiliente a questo attacco. 
+Si potrebbe resistere evitando la creazione arbitraria di nuovi nodi, si può inserire un costo alla partecipazione al voto, in questo modo l'attaccante è disincentivato a creare molti nodi. Si hanno vari costi come la \textit{Proof of Work}, dove il costo è il calcolo di certe computazioni, e \textit{Proof of Stake}, la garanzia di aver pagato della criptovaluta per votare. 
+Chiunque deve spendere qualcosa in questa configurazione; chi si comporta in maniera onesta spenda poco, chi ha molti nodi finti deve spendere tanto, questo non necessariamente è una spesa in termini economici. 
 
-L'attacco eclipse si basa su una vulnerabilità del protocollo P2P. In questo attacco l'attaccante controlla una certa quantità di nodi. Si suppone che l'attaccante è riuscito ad isolare la vittima. 
-Nei protocolli P2P un nodo è vicino ad un meccanismo di selezione per altri nodi. 
-Quindi se l'attaccante continua ad inviare alla vittima richieste P2P, per arrivare alla rete dovrà passare per l'attaccante. Se l'algoritmo di creazione dei vicini non è correttamente configurato, rende possibile questo attacco. 
-Quando la vittima è isolata rispetto al resto della rete, si possono inviare blocchi fittizi con i pochi nodi dell'attaccante. La vittima quindi vede una divergenza tra i nodi normali. 
-I nodi malevoli possono inserire pagamenti malevoli, e questi svaniscono quando si stacca il nodo malevolo, la chain legittima viene inoltrata a questi nodi. 
+Helium usa una \textit{Proof of Coverage} per hotspot LoRa, non si basa su una certa valuta, ma realizza un lavoro utile alla blockchain, senza computare inutilmente, per sprecare del tempo di computazione, come per la proof of work. Inoltre, non necessariamente questa \textit{Proof} deve essere digitale, ma bisogna mostrare una verifica digitale di aver realizzato un certo lavoro o speso un certo costo. 
 
-
-La priam soluzione consiste nel Proof-of-Work (PoW) nel technical report di Bitcoin, è molto lento, ma scala in modo veloce su molti nodi. 
-La \textit{Byzantine-Fault-Tolerance}, (BZT) funziona solo su un numero piccolo di nodi in DLT permissioned. 
-La Proof-of-Stake è utilizzabile solo su permissionless DLT, è veloce e scalabile, ma ha alcune considerazioni di sicurezza. Si basa su un approccio BFT, scegliendo un sottoinsieme di nodi. 
+La prima soluzione consiste nel Proof of Work (PoW), definito nel technical report di Bitcoin, è molto lento, ma scala in modo veloce su molti nodi. 
+La \textit{Byzantine Fault Tolerance}, (BZT) funziona solo su un numero piccolo di nodi in DLT permissioned. 
+La Proof of Stake è utilizzabile solo su permissionless DLT, è veloce e scalabile, ma ha alcune considerazioni di sicurezza. Si basa su un approccio BFT, scegliendo un sottoinsieme di nodi. 
 
 L'unico modo per aumentare il throughput nelle blockchain è di diminuire la latenza. 
 
-\subsubsection{Proof-of-Work}
+\subsubsection{Attacco Eclipse}
 
-Un nodo per proporre un blocco, nella configurazione PoW, deve risolvere un problema crittografico, altrimenti non viene accettato da nessuno. Questo pattern può essere risolto solamente enumerando tutte le possibili soluzioni. Quando viene inviato un blocco con la PoW ad altri nodi, questi verificano le transazioni e verificano che il puzzle crittografico sia risolto. Non è presente alcun altro meccanismo o comunicazione con il mittente, per questo è scalabile. 
-Per determinare se un nodo ha accettato un blocco, senza ricevere risposta, bisogna verificare se il nodo si comporta come se l'avesse accettato. Questa accettazione è implicita. Per gestire il prossimo blocco questo deve inserire nell'header l'hash del blocco precedente, quindi sta investendo sul fatto che il blocco che ha ricevuto sia accettato da tutti, quindi si tratta del primo che lo ha ricevuto. Dato il blocco precedente $P$, trovare il blocco successivo consiste nel trovare un header contenente l'hash dell'header precedente. 
-Il puzzle crittografico consiste nel calcolare l'hash, in modo che sia minore di una certa soglia. C'è un campo apposito per effettuare l'enumerazione, ed ad ogni giro bisogna ricalcolare l'hash crittografico. 
-L'idea è che sostanzialmente l'hash dell'header di $B$ è un hash delle transazioni di $B$, del blocco precedente e di un valore $x$ arbitrario. Con un atteggiamento brute force si vuole trovare un $x$ tale da ottenere un hash che rispetta il vincolo sulla soglia. 
+L'attacco eclipse si basa su una vulnerabilità del protocollo p2p. In questo attacco l'attaccante controlla una certa quantità di nodi, non necessariamente la maggioranza. Si suppone che l'attaccante è riuscito ad isolare la vittima. 
+Nei protocolli p2p un nodo è vicino, tramite un meccanismo di selezione per altri nodi. 
+Quindi se l'attaccante continua ad inviare alla vittima richieste p2p, per arrivare alla rete dovrà passare per l'attaccante. Se l'algoritmo di creazione dei vicini non è correttamente configurato, rende possibile questo attacco. 
+Quando la vittima è isolata rispetto al resto della rete, si possono inviare blocchi fittizi con i pochi nodi dell'attaccante. La vittima quindi vede una divergenza tra i nodi normali. 
+I nodi malevoli possono inserire pagamenti non conformi, e questi svaniscono quando si stacca il nodo malevolo, la chain legittima viene inoltrata ai nodi vittima dopo aver ottenuto il risultato voluto.  
+
+Questo tipo di attacco è indipendente dall'algoritmo di consenso è si basa sulla vulnerabilità dei protocolli p2p per la scelta dei vicini. Quindi i protocolli p2p, non trattati nel corso, dovrebbero adottare opportune contromisure. 
+Si potrebbe rilevare in approcci PoW, misurando un hash power basso anomalo. 
+
+\subsubsection{Proof of Work: PoW e Consensus Attack}
+
+Un nodo per proporre un blocco, nella configurazione PoW, deve risolvere un problema crittografico, altrimenti non viene accettato da nessuno. Questo problema può essere risolto solamente enumerando tutte le possibili soluzioni. Quando viene inviato un blocco con la PoW ad altri nodi, questi verificano le transazioni e verificano che il puzzle crittografico sia risolto. Non è presente alcun altro meccanismo o comunicazione con il mittente, per questo è scalabile. 
+Per determinare se un nodo ha accettato un blocco, senza ricevere risposta, bisogna verificare se il nodo si comporta come se l'avesse accettato. Questa accettazione è implicita. 
+
+Per gestire il prossimo blocco questo deve inserire nell'header l'hash del blocco precedente, quindi sta investendo sul fatto che il blocco che ha ricevuto sia accettato da tutti. Supponendo che il blocco $P$ ricevuto precedentemente sia stato accettato da tutti i nodi, trovare il blocco successivo consiste nel trovare un header contenente l'hash dell'header di $P$. In questo modo verifica in maniera implicita dal comportamento degli altri nodi se $P$ è stato effettivamente accettato. 
+
+Il puzzle crittografico consiste nel calcolare un hash, in modo che sia minore di una certa soglia. C'è un campo apposito per effettuare l'enumerazione, ed ad ogni giro bisogna ricalcolare l'hash crittografico. 
+L'idea è che sostanzialmente l'hash dell'header del blocco $B$ è un hash delle transazioni di $B$, del blocco precedente e di un valore $x$ arbitrario. Con un atteggiamento brute force si vuole trovare un $x$ tale da ottenere un hash che rispetta il vincolo sulla soglia. 
 Se la soglia è bassa le prove sono molte, mentre se la soglia è alta si accettano quasi tutte. 
+
 I nodi competono per calcolare il prossimo blocco, poiché c'è un incentivo in questo calcolo. Il creatore del blocco ha un vantaggio, per cui compete con gli altri nella creazione del blocco più velocemente. 
-Per come è realizzato bitcoin, periodicamente la soglia viene cambiata ogni dieci minuti. Ci sono dei blocchi particolari che circa una volta a settimana, numerati, quindi multipli di certi valori, e quando i blocchi sono quelli che devono aggiornare la soglia implementa un ciclo a controreazione e se la soglia è maggiore di dieci minuti, rende la soglia più facile, se è minore, rende il problema più difficile abbassando la soglia. Bitcoin si auto-tara, e tutti verificano che la regola sia stata ricalcolata correttamente. Aiuta ad implementare una regola di consenso che ha sempre lo stesso tempo. 
+Per come è realizzato bitcoin, periodicamente la soglia viene cambiata ogni dieci minuti. Ci sono dei blocchi particolari che circa una volta a settimana, numerati e multipli di certi valori vengono inviati per aggiornare la soglia. 
+Quando i nodi ricevono questi blocchi implementano un ciclo a controreazione e se la soglia impiega un tempo maggiore di dieci minuti, rende la soglia più facile, se è minore, rende il problema più difficile abbassando la soglia. 
+In questo modo bitcoin si auto-tara, e tutti verificano che la regola sia stata ricalcolata correttamente. Aiuta ad implementare una regola di consenso che ha sempre lo stesso tempo. 
 
-Non si basa sulla votazione, ma sulla quantità di hash al secondo che si possono generare, per cui è resistente in base all'attacco Sybil. Poiché questo atteggiamento è di tipo probabilistico due nodi possono risolvere il prossimo blocco con due soluzioni differenti, e questi vengono mandati in broadcast. Si creano quindi due catene, poiché ogni nodo si deve concentrare solamente su una di queste. Dopo un po' i nodi realizzano la regola della catena più lunga, scegliendo quella che cresce di più poiché è quella dove si lavora di più. 
+Non si basa sulla votazione, ma sulla quantità di hash al secondo che si possono generare, per cui è resistente in base all'attacco Sybil. Poiché questo atteggiamento è di tipo probabilistico, due nodi possono risolvere il prossimo blocco con due soluzioni differenti, e questi vengono mandati in broadcast. Si creano quindi due catene, poiché ogni nodo si deve concentrare solamente su una di queste. Dopo un po' i nodi applicano la regola della catena più lunga, scegliendo quella che cresce di velocemente, essendo quella dove si lavora di più e scartano l'altra. 
 
-Nel ramo scartato le transazioni vengono rimesse tra quelle non accettate, oppure vengono rifiutate. In questo modo ci può essere double spending, una transazione può essere rimossa in un ramo, e si può rispendere. C'è un problema di confermazione di transazione, detta anche finality. Una Transazione è considerata in maniera definitiva se si ha un blocco immutabile per sempre, questa non è una garanzia fornita da PoW. Dipende dalla probabilità di avere un nuovo ramo che cresce a velocità maggiore, questo è più difficile da stimare all'aumentare dei blocchi. 
+Nel ramo scartato le transazioni vengono rimesse tra quelle non accettate, oppure vengono rifiutate. In questo modo ci può essere double spending, una transazione può essere rimossa in un ramo, e si può rispendere. C'è un problema di conferma di transazione, detta anche finality. Una transazione è considerata accettata in maniera definitiva se si ha un blocco immutabile per sempre, questa non è una garanzia fornita da PoW. Dipende dalla probabilità di avere un nuovo ramo che cresce a velocità maggiore, questo è più difficile da stimare all'aumentare dei blocchi. 
 
-Generalmente più blocchi sono superiori, più la transazione si considera confermata, ma non c'è una conferma definitiva. Bisogna avere un numero sufficientemente grande di blocchi, dipendentemente dalla %%
+Generalmente più blocchi sono aggiunti, più la transazione si considera confermata, ma non c'è una conferma definitiva. Bisogna avere un numero sufficientemente grande di blocchi, dipendentemente dall'importanza della transazione. Generalmente i livelli di profondità vanno da 1 a 6. 
 
-Un attaccante per attaccare un blocco dovrebbe ricalcolare tutti i blocchi al di sopra, quindi più un blocco $b$ profondo, più è sicuro. 
+Un attaccante per attaccare un blocco dovrebbe ricalcolare tutti i blocchi al di sopra, quindi più un blocco $b$ è profondo, più è sicuro. 
 
-Chi controlla la maggioranza del poter di calcolo può creare catene di calcolo più veloce di tutti gli altri, può prendere tutti i reward, sconfermare blocchi confermati di recente, ci sono dei cambiamenti o regole di consenso. %% TODO ??
+Chi controlla la maggioranza del poter di calcolo può creare catene più velocemente di tutti gli altri. Può prendere tutti i reward, rifiutare blocchi confermati di recente, modificare regole di consenso. 
 
-PoW è molto lento, ma il vero problema consiste nella grande quantità di risorse energetiche richieste. La gran parte dei cosiddetti mining pool per Bitcoin utilizzano hardware molto performante, fino a pochi anni fa un grande business per le schede grafiche erano proprio i mining pool bitcoin. 
+PoW è molto lento, ma il vero problema consiste nella grande quantità di risorse energetiche richieste. La gran parte dei cosiddetti mining pool per Bitcoin utilizzano hardware molto performante e costoso a livello energetico, fino a pochi anni fa un grande business per le schede grafiche erano proprio i mining pool bitcoin. 
 
-\subsubsection{Bytanzinte-Fault-Tollerance}
+\subsubsection{Bytanzinte Fault Tollerance: BFT}
 
-Il BFT è un metodo usato nelle DLT permissioned e permissionless, utilizzato insieme a Proof-of-State, (PoS). 
+Il BFT è un metodo usato nelle DLT permissioned o permissionless insieme a PoS. 
+Si inviano $O(N^2)$ messaggi, la maggior parte in parallelo, rispetto al numero dei nodi. 
 Non solo il leader manda il blocco a tutti, e si ha una conferma, ma tutti i nodi devono indicare di aver ricevuto una maggioranza di voti, per cui accettano. Quest'ulteriore dettaglio garantisce che la maggioranza sia composta da almeno due terzi dei nodi, è resiliente ad un terzo dei suoi nodi malevoli. Questo meccanismo non funziona se sono presenti più di un terzo di nodi malevoli, analogamente al PoW, l'attaccante vince se ha una certa quantità di nodi, nel PoW era almenno la metà. 
 
 
-Un voto è dato da una firma di tipo crittografico, l'atteggiamento con le firme ha finality, o un blocco ha due terzi delle firme, oppure non viene accettato, altrimenti non viene accettato. Nell'ambito delle blockchain private si sa il numero dei nodi permessi, quindi non si possono realizzare attacchi Sybil. Questo meccanismo richiede un numero quadratico di messaggi, per cui non è scalabile, usandolo solo in DLT permissioned. 
+Un voto è dato da una firma di tipo crittografico, l'atteggiamento con le firme ha finality, o un blocco ha due terzi delle firme, oppure non viene accettato. Nell'ambito delle blockchain private si sa il numero dei nodi permessi, quindi non si possono realizzare attacchi Sybil. Questo meccanismo richiede un numero quadratico di messaggi, per cui non è scalabile, usandolo solo in DLT permissioned. 
 
-\subsubsection{Proof-of-Stake}
+\subsubsection{Proof of Stake: PoS}
 
-I nodi bloccano una quantità di criptovaluta per ottenere il diritto di partecipare al consenso. Il consenso è rappresentato da un sottoinsieme dei nodi, che vengono chiamati il comitato. Sostanzialmente il comitato fa BFT, elegge un leader che determina la dimensione del blocco. 
-La taglia $C$ di questo comitato è costante, anche se il numero di nodi aumenta. $C$ deve essere abbastanza basso per utilizzare BFT. 
+Su DLT permissionless, per realizzare BFT si applica PoS. I nodi bloccano una quantità di criptovaluta per ottenere il diritto di partecipare al consenso. Il consenso è rappresentato da un sottoinsieme dei nodi, che vengono chiamati il comitato. Sostanzialmente il comitato implementa BFT, elegge un leader che determina la dimensione del blocco. 
+La taglia $C$ di questo comitato è costante, anche se il numero di nodi $N$ aumenta. $C$ deve essere abbastanza basso per utilizzare BFT. 
 Possono usare anche deleghe per la scelta dei componenti del comitato, oppure può essere cambiato in maniera ciclica, in maniera Round Robin. 
 Quest'idea è l'approccio di Ethereum, se si vuole più potere, bisogna inserire più stake e quindi più nodi coinvolti nel PoS. Oppure si possono avere come dati estratti una probabilità proporzionale ai fondi bloccati. 
 
 Più soldi si hanno, più potere si ha nel meccanismo di consenso, ma non possono essere creati da uno script, quindi resiste ad attacchi Sybil, se l'attaccante controlla una frazione dei nodi, può controllare una frazione del comitato. Se riesce ad avere più di due terzi del circolante, può prendere possesso del comitato, essenzialmente con un attacco Sybil. Questa è una critica alle blockchain che creano tutti i soldi all'inizio e inseriti in un account gestito da una fondazione, che può avere un controllo completo. 
 
-Questo non è un atteggiamento intuitivo, se non costa niente operare su più fork, i nodi potrebbero andare avanti più fork, ottenendo su ciascun fork un incentivo, ma le transazioni tra i due nodi non sono le stesse, quindi gli approcci PoS devono essere affiancati da meccanismi che limitano le fork. 
-
-%% TODO add tabella riassuntiva blockchain
+Questo non è un atteggiamento intuitivo, se non costa niente operare su più fork, i nodi potrebbero mandare avanti più fork, ottenendo su ciascun fork un incentivo, ma le transazioni tra i due nodi non sono le stesse, quindi gli approcci PoS devono essere affiancati da meccanismi che limitano le fork. 
 
 \subsubsection{Scalabilità}
 
+%% TODO add tabella riassuntiva blockchain
+
 Ci sono tre proprietà desiderabili, la decentralizzazione, dove ogni nodo ha un numero limitato e costante di risorse, quindi chiunque può partecipare. La scalabilità, l'aumento del throughput all'aumento dei nodi. E la sicurezza, più ci sono nodi più l'attaccante deve spendere. 
 
-È stato supposto che non si possono avere tutte queste qualità insieme, infatti tutte le DLT sono un compromesso.
+È stato supposto che non si possono avere tutte queste qualità insieme, infatti tutte le DLT sono un compromesso. Tuttavia non è stato dimostrato non possa esistere una soluzione a tutte e tre queste caratteristiche. 
 
 \subsection{Smart Contracts}
 
@@ -2829,46 +2846,43 @@ L'utilizzo di un algoritmo BFT con un numero di nodi limitato rende la rete molt
 Fin'ora si è parlato di regole di consenso cablate nel sistema stesso della blockchain, quando si scelgono le transazioni per metterle nel blocco. 
 
 
-
-Ci sono delle regole di tipo contabile, in particolare se si spendono dei soldi %% TODO qualcosa ??
-
+Ci sono delle regole di tipo contabile, in particolare se si spendono dei soldi non si possono spendere nuovamente, quindi non si può duplicare o creare il denaro. 
 Invece la creazione di denaro è possible nella blockchain, ma il valore di un Bitcoin diminuisce all'aumentare del numero del numero di Bitcoin in circolazione. 
 
 
-Uno smart contract è un software di validazione a supporto dei nodi, per il supporto dell'esecuzione dei contratti. 
+Uno smart contract è un software di validazione a supporto dei nodi, per il supporto dell'esecuzione dei contratti. Questo permette di creare regole di consenso aggiuntive a supporto di specifiche applicazioni. 
 
-Questa è la blockchain programmabile, chi ha inserito nella blockchain una parte di programmabilità. 
-
-Supponendo esiste un modo per programmare uno smart contracts. %% TODO
-
-La transazione è essa stessa legata in maniera stretta all'esecuzione di questo software, e se esegue con successo, il cambiamento di stato programmato nello smart contracts si applica, altrimenti c'è una sorta di rollback e la transazione non viene messa nel blocco. 
-
-Una cosa importante è che questo non è un vero contratto, è solamente un software eseguito dai nodi durante la fase di validazione. 
-
-L'approccio di chi supporta le blockchain afferma che il codice è legge, è valido nell'ambito della blockchain e viene eseguito così com'è scritto, ma questo non è sensato dal punto di vista legale. Supponendo esistano dei contratti legali, in qualche modo rappresentati in linguaggio naturale, questi possono essere supportai da smart contracts, e si suppone che chi iha programmato lo smart contracts rispetti quello che viene descritto nel contratto. 
+Inserendo la possibilità di definire smart contracts in una blockchain si inserisce una componente programmabile, quindi si definiscono queste ``blockchain programmabili''. 
 
 
-Quando uno decide invece di avere un server centralizzato a cui fidarsi, una blockchain con gli smart contracts deve effettuare dei compromessi.  
-Avendo un server centralizzato, bisogna fidarsi del server centralizzato, deve essere programmato da qualcuno e bisogna fidarsi che in ogni istante il software che gira su questo software non avvantaggi nessuno. 
+La transazione è essa stessa legata in maniera stretta all'esecuzione di questo software, e se lo esegue con successo, il cambiamento di stato programmato nello smart contracts si applica, altrimenti si effettua un rollback e la transazione non viene messa nel blocco. 
 
-La blockchain si basa sul concetto di hash concatenati. C'è un aspetto importante da capire, per gli input e gli output, di tutte le transazioni e lo stato della blockchain, sono tutti pubblici, poiché vanno in broadcast, per cui non c'è alcun tipo di confidenzialità. Per cui tutti i nodi conoscono tutti. I dati personali devono essere gestiti in modo confidenziale, e questo approccio della blockchain non lo rispetta. Non si possono cancellare le transazioni vecchie, quindi neanche si può onorare il diritto alla cancellazione dei dati personali. 
-% Quindi c'è la possibilità della validità giuridica. %% TODO or smt
+Una concetto importante è che questo non è un vero contratto, è solamente un software eseguito dai nodi durante la fase di validazione. 
 
-Uno smart contracts è attaccato a questi UTXO per dire che questa quantità di criptovaluta 
+Supponendo esista un modo per programmare uno smart contracts, si potrebbe associare a questo un valore legale, ma l'accordo tra varie parti raramente si può basare sul codice dato che è di difficile comprensione. 
+L'approccio di chi supporta le blockchain afferma che il codice è legge, è valido nell'ambito della blockchain e viene eseguito così com'è scritto, ma questo non è sensato dal punto di vista legale. Supponendo esistano dei contratti legali, in qualche modo rappresentati in linguaggio naturale, questi possono essere supportati da smart contracts, e si suppone che chi ha programmato lo smart contracts rispetti quello che viene descritto nel contratto. 
 
-Il linguaggio è scritto in una specie di assembly, byte code, non Turing completo. 
+Quando qualcuno decide di avere, invece di un server centralizzato a cui fidarsi, una blockchain con gli smart contracts, deve effettuare dei compromessi.  
+Bisogna fidarsi del server centralizzato, programmato da un ente che deve garantire che il software non privilegi alcun utente. 
 
+La blockchain si basa sul concetto di hash concatenati. C'è un aspetto importante da capire, per gli input e gli output, di tutte le transazioni e lo stato della blockchain, sono tutti pubblici, poiché vanno in broadcast, per cui non c'è alcun tipo di confidenzialità. Per cui tutti i nodi conoscono tutti. I dati personali devono essere gestiti in modo confidenziale, e questo approccio della blockchain non lo rispetta. Non si possono cancellare le transazioni vecchie, quindi neanche si può onorare il diritto alla cancellazione dei dati personali, è possibile che siano contenuti dati di validità giuridica. 
 
+\subsubsection{Tipi}
+
+Su Bitcoin uno smart contracts è attaccato a questi UTXO per dire che questa quantità di criptovaluta può essere utilizzata, realizzando semplici predicati. 
 Questa semantica è un caso notevole degli smart contracts, come per i Bitcoin si può spendere un UTXO solo se si ha la chiave pubblica. Una volta speso, non può essere rispeso. 
 L'unico cambiamento di stato che può effettuare questo contratto è spendere o non spendere un UTXO. Ha un limite intrinseco, il linguaggio non prevede di scambiare o avere variabili. 
 
-Un'altra possibilità gli smart contracts possono essere memorizzati come byte code, espressi in qualche modo, come una specie di entità assestante con un suo conto corrente. Si dice che si tratta come un soggetto, e può avere degli output veri e propri che vengono inseriti e dati in output alla blockchain, oppure possono cambiare un proprio stato. 
+Un'altra possibilità consiste nel memorizzare gli smart contracts come byte code, espressi come una specie di entità assestante con un suo conto nella blockchain. Si dice che si tratta come un soggetto, e può avere degli output veri e propri che vengono inseriti nel ledger e dati in output alla blockchain, oppure possono cambiare un proprio stato. Questo primo approccio viene usato da Ethereum, EOS, Cardano e molti altri. 
 
 
-Certe volte invece di memorizzare il bytecode nella blockchain, per risparmiare spazio si memorizza solamente un suo hash crittografico. La transazione deve mettere a disposizione un codice, il cui hash crittografico è quello memorizzato in blockchain. 
-Il consenso deve offrire sia il bytecode, che il suo hash crittografico, il bytecode verrà poi eseguito dai vari nodi e poi dimenticato, poiché considera solamente l'hash. Inoltre, alla prossima transazione si invierà un nuovo bytecode, e dimenticato subito dopo l'esecuzione. 
-Questo conviene quando le transazioni sono poche, ed il codice è grande. Mentre se le transazioni sono tante ed il codice è piccolo, è conveniente inserirlo direttamente in blockchain. Questo è effettivamente codice usa e getta, e bisogna comunque inviarlo e calcolarne l'hash. 
-Una delle regole di consenso impone prima di verificare che la transazione sia valida rispetto all'hash crittografico, e poi viene eseguita con il codice fornito. 
+Alternativamente, si potrebbe salvare solamente l'hash del byte code risultante per salvare spazio. La transazione deve mettere a disposizione un codice, il cui hash crittografico è quello memorizzato in blockchain. 
+
+Il consenso deve offrire sia il bytecode, che il suo hash crittografico, il bytecode verrà poi eseguito dai vari nodi e poi dimenticato, poiché considera solamente l'hash. Inoltre, alla prossima transazione si invierà un nuovo bytecode, e dimenticato subito dopo l'esecuzione. Questo conviene quando le transazioni sono poche, ed il codice è grande. 
+
+Mentre se le transazioni sono tante ed il codice è piccolo, è conveniente inserirlo direttamente in blockchain. Questo è effettivamente codice usa e getta, e bisogna comunque inviarlo e calcolarne l'hash. 
+Una delle regole di consenso impone di verificare, prima che la transazione sia valida rispetto all'hash crittografico, e poi viene eseguita con il codice fornito. 
+
 Se ci sono sia tante transazioni che codice grande, in base al numero di transazioni si decide se inserirlo o no all'interno della blockchain. In termini di occupazione di memoria e di banda occupata si determina il compromesso più accettabile. Tendenzialmente lo spazio è più costoso che il tempo, per cui se non si ha bisogno di avere confidenzialità, ma solo integrità, invece di memorizzare un bytecode, si può inviare insieme ad ogni transazione, dato che la blockchain non conosce il codice, ma solo l'hash. 
 
 Nelle versioni successive di Algorand è stato affiancato da smart contract verificati tramite hash. 
@@ -2877,77 +2891,86 @@ C'è anche la possibilità di non solo memorizzare il bytecode, ma anche il codi
 
 Ci sono degli esperimenti dove non solo si memorizza il codice, ma anche una versione in linguaggi comprensibile da un umano. 
 
+\subsubsection{Problemi Generali}
 
-Il mondo degli smart contract è molto frammentato al livello tecnologico, si hanno un certo numero di problemi generali. Questi sono software generali usati dagli utenti, con riferimento ai DLT permissionless è tutto più critico questo aspetto della sicurezza. Non è molto verosimile nell'ambito di DLT permissioned, poiché tutti i soggetti e nodi sono identificati dalle loro chiavi pubbliche e private, quindi siccome tutti quanti devono cooperare c'è una necessità di collaborare in ambito di sfiducia. 
-%% TODO ultimo commento sulla fiducia/sfiducia non so a quale DLT s'è riferito
+Il mondo degli smart contract è molto frammentato al livello tecnologico, si hanno un certo numero di problemi generali. Questi sono software generali usati dagli utenti, con riferimento ai DLT permissionless è tutto più critico questo aspetto della sicurezza. 
+Non è molto verosimile nell'ambito di DLT permissioned, poiché tutti i soggetti e nodi sono identificati dalle loro chiavi pubbliche e private, quindi siccome tutti quanti devono cooperare c'è una necessità di collaborare in ambito di fiducia. 
 
-Un problema ricorrente è quello della fermata, la terminazione dell'algoritmo di consenso. Non è possibile determinare se un qualsiasi programma, in un'idioma Turing completo, vada a termine. 
+
+Un problema ricorrente è quello della fermata, la terminazione dell'algoritmo di consenso. Non è possibile determinare se un qualsiasi programma, in un paradigma Turing completo, termini. 
 Non tutti i programmi sono abbastanza semplici da poterlo determinare. 
 
 Un altro problema consiste in un consumo elevato di risorse dallo smart contracts. 
-
 Nelle DLT permissioned il problema è relativo, poiché i nodi possono essere messi in timeout, mentre nel DLT permissionless questo è un problema critico. 
+\begin{itemize}
+    \item Si può limitare l'espressività degli smart contracts, nelle DLT permissionless, questo è l'approccio di Bitcoin, che associa gli smart contracts ad un semplice linguaggio incompleto. 
+    \item Alternativamente si può richiedere un pagamento per l'utilizzo delle risorse. Si può determinare a chi va a carico la spesa di quella esecuzione, normalmente sono trasferite a chi crea il blocco, poiché chi crea il blocco è oneroso, e generalmente si ha un'infrastruttura, ed è più conveniente che venga eseguito su queste infrastrutture. 
+\end{itemize}
 
-Si può limitare l'espressività degli smart contracts, nelle DLT permissionless, questo è l'approccio di Bitcoin, che associa gli smart contracts ad un semplice linguaggio incompleto. 
-Alternativamente si può richiedere un pagamento per l'utilizzo delle risorse. Si può determinare a chi va a carico la spesa di quella esecuzione, normalmente sono trasferite a chi crea il blocco, poiché chi crea il blocco è oneroso, e generalmente si ha un'infrastruttura, ed è più conveniente che venga eseguito da queste infrastrutture. 
+\subsubsection{Modello Ethereum}
+
+Su Ethereum si hanno due tipi account, posseduti dagli utenti, \textit{Externally Owned Accounts}, EOA, che necessita di una chiave privata, ed è identificato da una chiave pubblica, posseduto dagli utenti. 
+Ed i \textit{contract} o \textit{smart accounts}, associati ad uno smart contracts, senza chiavi e solamente con un identificativo, che contiene anche lo stato dello smart contract. 
+
+L'esecuzione consuma quello che si chiama gas, pagato con la criptovaluta di Ethereum, ETH. L'esecuzione avviene sulle \textit{Ethereum Virtual Machine}, EVM, che eseguono bytecode, contenuto nello specifico smart account. Ogni istruzione consuma una certa quantità di gas. 
+
+Ogni contratto è associato ad un oggetto software, che rappresenta un'istanza di quello specifico smart contract, come un oggetto software in OOP. 
+Lo stato è mantenuto nel contract account ed è persistente nella blockchain. Inoltre, ogni smart contracts definisce un insieme di operazioni da invocare esternamente da una transazione o un'altro smart contract nella stessa transazione. 
+
+Un'operazione viene eseguita con una transazione, può modificar elo stato dell'oggetto, prendere parametri e restituire valori. Essenzialmente sono metodi dell'oggetto contratto. 
+
+%% TODO add img tabella riassuntiva account
+
+La transazione è sempre generata da un EOA, ma il contratto nella sua esecuzione può chiamare altri contratti e tutta questa esecuzione di codice avviene per la stessa transazione. 
 
 
-Il modello di Ethereum si hanno due account, posseduti dagli utenti, EOA, che necessita di una chiave privata, ed è identificato da una chiave pubblica. 
-Inoltre, ci sono gli smart accounts, associati ad uno smart contracts. 
-%% !! 
-L'esecuzione consuma quello che si chiama gas, FAIRY TAIL REFERENCEEE ci sono dei metodi, delle operazioni generati da utenti che fanno transazioni o da altri smart contract.
-ma che cos'è un'operazione' PUO CAMBIARE LO TATO DI UN oggetto, come un 
-%% @author shikooo8
+Una transazione Ethereum contiene:
+\begin{itemize}
+    \item L'indirizzo del mittente e destinatario
+    \item il valore di ETH da scambiare, dal conto del mittente a quello del destinatario 
+    \item Un campo dati
+    \item Un campo \textit{nonce} per diminuire attacchi di tipo replay, incrementato ad ogni passaggio, ed ogni transazione si accetta quello con nonce maggiore per evitare attacchi
+    \item Si indica un limite al gas da usare per questa esecuzione, dovrebbe essere abbastanza alto per permettere un'esecuzione normale, ma limitare il danno in caso l'esecuzione non termini. 
+    \item Si indica il prezzo del gas in termini di ETH per questa esecuzione. Il nodo ricevente potrebbe non scegliere mai la transazione se questo è troppo basso
+    \item Una massima tassa, ovvero il costo da pagare in ETH per il massimo gas, dato il prezzo nella transazione. Il valore effettivo dipende dal codice eseguito. Se una transazione raggiunge questo massimo effettua un rollback dello stato, ma la tassa viene comunque prelevata dal conto del mittente
+\end{itemize} 
 
-%% TODO cry
-
-%% TODO cry harder
-
-La transazione è sempre generata da un EOA, ma il contratto nella sua esecuzione può chiamare altri contratti e tutta questa esecuzione di codice, avviene tutta per la stessa transazione. 
-
-
-%% TODO add campi ETH
-
-Il campo nonce viene incrementato ad ogni passaggio, ed ogni transazione si accetta quello con nonce maggiore per evitare attacchi. 
-%% TODO add gas
-Se il numero di transazioni è molto alto, s eil numero di richieste è maggiore di quanto la blockchain può mandare, i nodi cominciano a fare cherry picking, si scelgono le ciliege, quelle più mature, quindi le transazioni con il prezzo del gas più alto. 
-La domanda fa aumentare il prezzo, aumenta immediatamente. 
+Se il numero di transazioni è molto alto, se il numero di richieste è maggiore di quanto la blockchain può mandare, i nodi cominciano a fare cherry picking, si scelgono le ciliege, quelle più mature, quindi le transazioni con il prezzo del gas più alto. La domanda fa aumentare il prezzo, aumenta immediatamente. 
 
 Se il prezzo del gas medio è maggiore di quanto accettabile, gli utenti non usano più la blockchain. 
+Ad un certo punto bisogna effettuare la stima del gas, per capire quali sono i costi medi.  
 
-Ad un certo punto bisogna effettuare la stima del gas, per capire quali sono i costi. 
+\subsubsection{Solidity}
 
-%% TODO add
-
-Anche l'esecuzione di questi altri contatti è pagato dal mittente. 
-
+I contratti vengono scritti in Solidity, un linguaggio di alto livello staticamente tipato, simile a Javascript e compilati a EVM bytecode. Per rilasciarlo si invia ad un indirizzo \texttt{0x0} contenente nel campo dati della transazione questo bytecode. Ethereum restituisce l'indirizzo corretto del contratto. 
 
 Un contratto non può essere cancellato, ma può auto-distruggersi, e deve necessariamente mandare il suo balance corrente ad un altro indirizzo, questa primitiva è resa disponibile da Ethereum stesso, e non può essere effettuato in maniera sistematica, ma solamente dal proprietario del contratto. 
 Si suppone non possa essere avviato da altri utenti. 
 
 Quindi nell'ambito dei contratti si crea un sistema che assomiglia ad un access control, non tutti possono chiamare tutte queste operazioni. 
 
-%% TODO codice
+Si può definire un contratto con il costrutto \texttt{contract} e si definiscono funzioni con \texttt{function}. 
+Si possono inserire variabili di stato, costruttori, ereditarietà, modificatori personalizzati, costrutti funzionali, eventi, ecc. 
 
 La primitiva \texttt{emit} invia un messaggio all'esterno, per informare di un evento. 
 Si presume che qualche altro pezzo di software all'esterno lavori con queste informazioni. 
-Tendenzialmente si inserisce in blockchain quello che necessariamente deve essere messo in blockchain, poiché il costo di esecuzione al suo interno è molto alto. 
+Tendenzialmente si inserisce in blockchain quello ciò che strettamente deve essere messo in blockchain, poiché il costo di esecuzione al suo interno è molto alto. 
 
 I fondi possono richiedere un'autenticazione da più fattori. 
 
-
-Si possono includere librerie nel codice stesso dello smart contract, o si possono chiamare direttamente dalla blockchain. 
+Si possono includere librerie nel codice stesso dello smart contract, o si possono chiamare direttamente dalla blockchain. L'esecuzione di codice esterno, potenzialmente non fidato, avviene nella stessa transazione pagata con il gas per quella transazione. 
 
 Remix è un emulatore, editore e debugger, utilizzabile per Ethereum, esiste anche una versione locale, senza metterli in blockchain. 
 
-C'è un famoso bug, poiché gli smart contracts sono open source, è possibile individuare ed usare vulnerabilità per dare il consenso a transazioni malevole. 
+Normalmente i contratti sono corti, ed essendo facili da scrivere, è difficili scrivere contratti in modo sicuro. 
+Poiché gli smart contracts sono open source, è possibile individuare ed usare vulnerabilità per dare il consenso a transazioni malevole. 
 
-Per cui è stato creato un consorzio di Ethereum, ed i nodi hanno effettuato il rollback di un attacco, ed una parte della comunità ha continuato a mandare avanti la blockchain con l'attacco, poiché è stato l'errore di configurazione ad averlo causato. 
+C'è stato un noto bug che ha permesso di rubare denaro da parte di conti, sfruttando una vulnerabilità nei contratti per poter accettare transazioni malevole. In risposta a questo attacco è stato creato un consorzio di Ethereum, ed i nodi hanno effettuato il rollback dell'attacco. Tuttavia, una parte della comunità ha continuato a mandare avanti la blockchain con l'attacco, poiché è stato l'errore di configurazione ad averlo causato. 
 Ad oggi sono presenti queste due versioni, Ethereum classic, che mantiene questo attacco, ed un'altra dov'è stato effettuato il rollback. 
 
 
 Eseguire uno smart contract su un nodo permissionless è costoso, e sono presenti dei meccanismi per ridurre il costo di queste operazioni. 
-Esistono tanti modi, alcuni ottimistici, e quindi semplici, altri basati su strumenti crittografici abbastanza complessi, e potrebbero coinvolgere blockchain addizionali, chiamate side-chain. 
+Esistono tanti modi, alcuni ottimistici, e quindi semplici, altri basati su strumenti crittografici abbastanza complessi, che potrebbero coinvolgere blockchain addizionali, chiamate side-chain. 
 
 
 %% TODO add tabella blockchains e vari consensi. 
