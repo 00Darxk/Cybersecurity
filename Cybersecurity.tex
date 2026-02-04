@@ -3421,7 +3421,7 @@ Uno degli obiettivi principali della governance è conformarsi alle normative, s
     \item Il \textit{Digital Operational Resilience Act}, DORA, direttiva europea 2022/2554, relativa alla resilienza digitale finanziaria, si applica al settore finanziario. La gestione del rischio ICT è obbligatoria. La responsabilità della governance è affidata alla dirigenza, le sanzioni per inadempimento variano da stato a stato. 
 \end{itemize}
 
-\subsubsection{GDDPR}
+\subsubsection{GDPR}
 
 Altre obbligazioni del GDPR sono:
 \begin{itemize}
@@ -3447,107 +3447,118 @@ La normativa è simile in scopo a NIS2, ma con l'obiettivo di proteggere la sicu
 
 \clearpage
 
-\section{SecOps}
+\section{Strumenti per il Rilevamento e Risposta: SecOps}
 
-Il SOC è il braccio operativo di CISO. 
-Il SOC è un team dedicato alla sicurezza, responsabile del monitoraggio, la rilevazione di attacchi o anomalie, la risposta ad incidenti, ed implementare ed aumentare la sicurezza. 
-Questo informa il CISO una sorta di metriche sugli incidenti ed i thread. 
+Il SOC, \textit{Security Operations Center}, è il braccio operativo del CISO. 
+Il SOC è un team dedicato alla sicurezza, responsabile del monitoraggio, la rilevazione di attacchi o anomalie, la risposta ad incidenti, implementazione di contromisure ed aumentare la sicurezza. Informa il CISO con una sorta di metriche sugli incidenti ed i thread. 
 
 
-Ha bisogno di rilevamento correlati tra varie sorgenti, la correlazione non è necessariamente indispensable, ma gli strumenti più recenti usano informazioni su attacchi noti per verificare effetti trasversali. 
+Ha bisogno di capacità di rilevamento correlate tra varie sorgenti, la correlazione non è necessariamente indispensable, ma gli strumenti più recenti usano informazioni su attacchi noti per verificare effetti trasversali. Gli strumenti utilizzano queste capacità per reagire più velocemente possibile ai problemi. 
+
 
 Ci sono due punti di vista per questi strumenti, centralizzati sugli endpoint o sull'organizzazione. 
+I primi devono rilevare e reagire localmente con un insieme di risorse e dati limitato, EDR e XDR. I secondi devono rilevare dati da molte fonti all'interno dell'organizzazione, per comprendere i macro-effetti e reagire, SIEM e SOAR. 
 
-%% TODO
 
-Questi due strumenti nascono in maniera separata, indipendentemente, ma hanno percorso un cammino di convergenza e molti strumenti in commercio hanno entrambi queste funzionalità. 
+Questi due tipi di strumenti nascono in maniera separata, indipendentemente, ma hanno percorso un cammino di convergenza e molti strumenti in commercio hanno entrambi queste funzionalità. 
 
 Gli EDR, \textit{Endpoint Detection Response}, sono la prima linea di difesa degli endpoint, in seguito è stata arricchita con molte funzionalità, che possono coinvolgere la rete e strumenti di risposta pro-attivi. 
 
+La storia dei SIEM, \textit{Security Information and Event Management} è diversa, inizialmente era solo un collettore di log centralizzato, sopratutto per realizzare ricerche e forensics. In seguito sono nati i SIEM, che cominciavano a correlare dati provenienti da vari log. Questo può essere molto utile per mostrare la conformità su tutta una serie di framework e normative. 
+Con l'era dei big data, questa grande mole di dati che viene collezionata dai SIEM viene memorizzata e processata con tecniche trattate nell'ambito dei big data. 
 
-La storia dei SIEM è diversa, inizialmente era solo collezione di log centralizzato, sopratutto per realizzare ricerche e forensics. In seguito sono nati i SIEM, che cominciavano a correlare dati provenienti da vari log. Questo poteva essere molto utile per mostrare la conformità su tutta una serie di framework e normative. 
-Con l'era dei big data, questa grande mole di dati che viene collezionata dai SIEM viene memorizzata e processata con tecniche note nell'ambito dei big data. 
+In seguito ci si è spostati verso il cloud con servizi e micro-servizi, e strumenti open-source per collezionare e cercare in modo scalabile dati. Anche al livello del management per presentare e mostrare questi dati, come strumenti di tipo ELK, per l'elaborazione e visualizzazione dei dati. 
 
-In seguito ci si è spostati verso il cloud con servizi, e strumenti open-source per collezionare e cercare in modo scalabile dati. Anche al livello del management per presentare e mostrare questi dati, come strumenti di tipo ELK, per l'elaborazione e visualizzazione dei dati. 
+Questa situazione evolve fino ad avere un ambiente sempre più capillare, con UEBA, \textit{User and Entity Behavior Analytics}, con una risposta che può decidere cosa fare, EDR, SIEM, che collaborano tra di loro. 
 
-Questa situazione evolve fino ad avere un ambiente sempre più capillare, con UEBA, \textit{User and Entity Behavior Analytics}, con una risposta che può decidere cosa fare, EBR, SIEM, che collaborano tra di loro. 
+\subsection{Anti-Virus}
 
+Gli strumenti principali sono gli anti-virus, effettuano uno scan periodico della memoria, e vengono aggiornati in modo centralizzato, con un server centrale a cui si riferiscono, a cui viene effettuato un push con i nuovi aggiornamenti. 
+I componenti di questo strumento sono un motore, che sostanzialmente realizza una scansione del filesystem e della memoria, producendo un database delle firme, fornite dal produttore. Ciò che viene rilevato come malevolo viene inserito in questo database delle firme note, aggiornandolo. 
 
-Gli strumenti principale sono gli anti-virus, effettuano uno scan periodico della memoria, ed un aggiornamento di tipo centralizzato, da cui viene effettuato un push con i nuovi aggiornamenti. 
-I componenti di questo strumento sono un motore, che sostanzialmente realizza una scansione del filesystem e della memoria, producendo un database delle firme, che viene dal produttore. E ciò che viene rilevato come malevolo viene inserito in questo database delle firme note, aggiornandolo. 
-
-Il database delle firme è molto particolare, sostanzialmente una rappresentazione sotto forma di un automa a stati finiti deterministici di una serie di espressioni regolari in or logico tra di loro, per effettuare una scansione della memoria lineare verificando un gran numero di firme, potendo scalare su questo numero. 
+Il database delle firme è molto particolare, sostanzialmente una rappresentazione sotto forma di un automa a stati finiti deterministici di una serie di espressioni regolari in or logico tra di loro. Permette di effettuare una scansione della memoria lineare verificando un gran numero di firme, potendo scalare efficientemente su questo numero. 
 Questa è una funzione molto utile, poiché sono molto elevate, e con strumenti di threat intelligence il loro numero è in costante aumento. 
 
 \subsection{EDR}
 
-Gli EDR, sono un'evoluzione degli anti-virus, con l'idea di un'evoluzione degli endpoint, e si pongono come obiettivo oltre al rilevamento anche effettuare delle risposte come isolare un processo, o l'host per evitare di propagare l'attacco. È compatibile con la threat intelligence per condividere le firme, a supporto delle analisi forensi, in grado di isolare un problema o malware non noto, per cui bisogna capire se si tratta effettivamente di un qualcosa di malevolo, in un processo chiamato threat hunting. 
+Gli EDR, sono un'evoluzione degli anti-virus, con l'idea di un'evoluzione degli endpoint, e si pongono come obiettivo oltre al rilevamento anche effettuare delle risposte come isolare un processo o l'host per evitare di propagare l'attacco. È compatibile con la threat intelligence per condividere le firme, a supporto delle analisi forensi, in grado di isolare un problema o malware non noto, per cui bisogna capire se si tratta effettivamente di un qualcosa di malevolo, in un processo chiamato threat hunting. 
+
+\begin{itemize}
+    \item Analizza i processi, la loro creazione e terminazione, gli argomenti passati, gli hash degli eseguibili, con la differenza che gli EDR possono operare non solo come scansione, ma possono anche attaccarsi al filesystem. 
+    \item Possono individuare i cambiamenti ai registri, con la threat intelligence possono analizzare una grande quantità di URL malevoli, controllando l'attività di rete, loggando eventuali query a questi siti. 
+    \item Analizzano l'attività di utenti, come login e logout, tentativi di privilege escalation. 
+    \item Analizzano l'esecuzione di codice in memoria, da librerie dinamiche, o attività di esecuzione in zone di memoria sospette, come per attacchi ROP. 
+    Potrebbe conoscere gli entrypoint leciti di una specifica libreria e controllare se c'è un salto illecito a questa libreria, sospendendo il processo, loggando e cercando al suo interno se sono presenti dei malware noti. 
+    \item Offrono il monitoraggio dei log, del sistema, ed i cambiamenti delle configurazioni di sistema, che gli EDR possono verificare ed inviare alert. 
+\end{itemize}
 
 
-Analizza i processi, la loro creazione e terminazione, gli argomenti passati, gli hash degli eseguibili, con la differenza che gli EDR possono operare non solo come scansione, ma possono operare anche attaccandosi al filesystem. 
-Possono individuare i cambiamenti ai registri, con la threat intelligence possono analizzare una grande quantità di URL malevoli, controllando l'attività di rete, loggando eventuali query a questi siti. 
-Analizzano l'attività di utenti, come login e logout, tentativi di privilege escalation. 
-Analizzano l'esecuzione di codice in memoria, da librerie dinamiche, o attività di esecuzione in zone di memoria sospette, come per attacchi ROP. Potrebbe conoscere gli entrypoint leciti di una specifica libreria e controllare se c'è un salto illecito a questa libreria, sospendendo il processo, loggando e cercando al suo interno se sono presenti dei malware noti. 
-Offrono il monitoraggio dei log, del sistema, ed i cambiamenti delle configurazioni di sistema, che gli EDR possono verificare ed inviare alert. 
-
-
-Rispetto ai signature database degli anti-virus, hanno bisogno informazioni sui malware molto più elaborate, non solo sulle firme, m anche grazie ad euristiche di attacco, TTP, modelli basati sull'intelligenza artificiale, IoC, \textit{Indicator of Compromise}. 
+Rispetto ai signature database degli anti-virus, hanno bisogno di informazioni sui malware molto più elaborate, non solo sulle firme, ma anche grazie ad euristiche di attacco, TTP, modelli basati sull'intelligenza artificiale, IoC, \textit{Indicator of Compromise}. 
 Insieme a questi si ha una serie di script automatici, da usare in risposta a rilevamenti di qualche tipo, programmabile o configurato dal produttore. 
 L'agente stesso può ricevere aggiornamenti, con nuove capacità di detection. 
 
 
-La console dell'EDR può essere centralizzata da cui poter 
+La console dell'EDR può essere centralizzata da cui poter accedere per configurare l'agente, controllare i database e configurare le policy, per tutti gli host connessi con l'EDR. 
+Un endpoint può essere isolato per evitare movimenti laterali, ma la console può essere comunque ammessa per analizzare le entry, può cancellare file o interrompere processi. Può effettuare il rollback delle modifiche, può iniziare la raccolta dei dati forensi, prima che un malware effettua le sue modifiche, inviandoli al SOC. 
 
-Un endpoint può essere isolato per evitare movimenti laterali, ma la console può essere ammessa per analizzare le entry, può cancellare file o interrompere processi. Può effettuare il rollback delle modifiche, può iniziare la raccolta dei dati forensi, prima che un malware effettua le sue modifiche, inviandoli al SOC. 
+La risposta può essere automatica, o manuale, tramite il SOC, avendo una lista di cose da voler effettuare in maniera automatica. 
 
-La risposta può essere automatica, o manuale, tramite il SOC, avendo una lista di cose da voler fare in maniera automatica. 
+\subsection{XDR}
 
-
-L'evoluzione dell'EDR è il XDR, \textit{eXtended Detection and Response}. La console vista all'EDR, come una macchina in una sala di controllo, locale all'organizzatone, con gli XDR è nel cloud. Infatti, gli XDR nascono per lavorare nel cloud, non è detto che sia disponibile localmente. Hanno capacità di correlare le informazioni provenienti da tanti endpoint, dai sistemi che maneggiano le identità degli utenti, possono prendere input da non soltanto gli endpoint, ma anche da altri strumenti, come i NIDS, DNS, possono contenere essi stessi strumenti di questo genere. 
+L'evoluzione dell'EDR è il XDR, \textit{eXtended Detection and Response}. La console vista all'EDR, è come una macchina in una sala di controllo, locale all'organizzatone, mentre per gli XDR è nel cloud. Infatti, gli XDR nascono per lavorare nel cloud, non è detto che sia disponibile localmente. 
+Hanno capacità di correlare le informazioni provenienti da tanti endpoint, dai sistemi che maneggiano le identità degli utenti, possono prendere input da non soltanto gli endpoint, ma anche da altri strumenti, come i NIDS, DNS, possono contenere essi stessi strumenti di questo genere. 
 Può avere al suo interno sistemi per la gestione sicura delle email, può avere degli strumenti per loggare l'attività del cloud, mostrando le attività e gli API chiamati, dato che l'utilizzo delle cloud è pervasivo in tutti gli ambienti. 
 
-La gestione degli accessi e le autenticazioni vengono a loro volta inviati alla cloud, e questo fa parte di quello che l'XDR considera il suo lavoro, se c'è un altro strumento esterno che fa collezione di log lo può inviare e collaborare tra di loro, come SIEM
+La gestione degli accessi e le autenticazioni vengono a loro volta inviati alla cloud, e questo fa parte di quello che l'XDR considera il suo lavoro, se c'è un altro strumento esterno che colleziona i log, li può inviare e collaborare tra di loro, come un SIEM. 
 Questo permette di riconoscere attacchi che provengono da sorgenti diverse, anche contemporaneamente in maniera integrata. 
 
 \subsection{SIEM}
 
-I SIEM nascono come log management, e collezione di tutta questa mole di dati, l'idea è di avere un rilevamento e risposta in tempo reale su questi dati. 
+I SIEM nascono come log management, e collezionare e correlare una grande mole di dati, l'idea è di avere un rilevamento e risposta in tempo reale su questi dati. 
 
-La scansione e la ricerca di anomalie poteva essere effettuata periodicamente come un anti-virus. Adesso le funzionalità si sono aggiornate. Principalmente si tratta di loggare gli eventi e correlarli tra di loro, ed inviando notifiche ed informazioni, per agevolare il lavoro sulla raccolta dei dati. Le architetture del SIEM sono piuttosto articolate. 
+La scansione e la ricerca di anomalie può essere effettuata periodicamente come un anti-virus. Adesso le funzionalità si sono aggiornate. Principalmente si tratta di loggare gli eventi e correlarli tra di loro, ed inviando notifiche ed informazioni, per agevolare il lavoro sulla raccolta dei dati. Le architetture del SIEM sono piuttosto articolate. 
 Il SIEM può basarsi su agenti presenti sugli endpoint, l'agente più banale può essere un syslog client, o più complicato, come IDS. 
-Queste informazioni possono essere collezionati o processati per renderli in forma normalizzata. Tutto questo può essere inserito come raw data in un data lake o processato ed arricchito con altre informazioni, avendo una struttura molto flessibile. È importante che questo core del SIEM sia molto scalabile, in grado di mantenere una grande quantità di dati, e con strumenti ad hoc non è possibile. 
+Queste informazioni possono essere collezionate o processate per renderli in forma normalizzata. Tutto questo può essere inserito come dati grezzi in un \textit{data lake} o processato ed arricchito con altre informazioni, avendo una struttura molto flessibile. È importante che questa parte centrale del SIEM sia molto scalabile, in grado di mantenere una grande quantità di dati, e con strumenti ad hoc non è possibile. 
 
 
-I dati che vengono da queste fonti esterne sono in qualche modo grezzi, legati all'IP o al nome della macchina. La fase di normalizzazione ed enrichment di questi dati introducono dati di contesto, che per chi utilizza il SIEM, come il SOC, può inserire per averli pronti associati ai dati per avere una visualizzazione più usabile. 
+I dati che vengono da queste fonti esterne sono in qualche modo grezzi, legati all'IP o al nome della macchina. La fase di normalizzazione ed arricchimento di questi dati introduce dati di contesto, che per chi utilizza il SIEM, come il SOC, può aiutare, avendoli pronti ed associati per avere una visualizzazione più usabile. 
 Possono essere relativi alla sua posizione o al comportamento della macchina. Se si hanno buoni dati si possono stabilire in modo efficiente i comportamenti. 
 
 Il CMBD, \textit{Configuration Management Database}, è uno strumento che permette di archiviare le configurazione dei sistemi e gestirli con versioning, spesso basati su sistemi di versioning come git. 
 
-Una volta che tutti questi dati sono all'interno del data lake scalabile ed indicizzato in maniera adeguata, dato che chi realizza il SIEM, sa bene come vanno utilizzati. 
-Tutto questo può andare ad un motore di detection con un atteggiamento rule based o basato su algoritmi di ML. 
-Ad input di questo componente di detection, vengono inseriti dati provenienti dal data lake, e dati arricchiti, con contesti aggiuntivi, subito prima del processamento, ma dopo averli estratti dal data lake. 
-La scelta su quale dei due effettuare prima dipende sia dall'arricchimento, da come questi dati variano nel tempo, ecc. 
-Un'informazione che nel momento in cui è stata raccolta non è considerata come malevola, nell'analisi può essere riconosciuta come malevola, o si conosce il comportamento con più precisione, quindi si arricchisce, avendo delle regole migliori. 
-L'output sono degli alert che possono essere inviati in molti modi, a SOAR, o salvati come incidente riconosciuto nel data lake. Questo può essere visualizzato da una dashboard, per il SOC. 
+Tutti questi dati vengono inseriti nel data lake scalabile ed indicizzato in maniera adeguata, poiché chi realizza il SIEM sa bene come vanno utilizzati. 
+
+
+Tutti questi dati possono andare ad un motore di detection con un atteggiamento rule based, configurato manualmente o automaticamente, o basato su algoritmi di ML. 
+Ad input di questo componente di detection, vengono inseriti dati provenienti dal data lake, e dati arricchiti con contesti aggiuntivi, dopo averli estratti dal data lake. 
+La scelta su quale dei due effettuare prima dipende sia dall'arricchimento, da come questi dati variano nel tempo, da come verranno usati, ecc.  
+Un'informazione che nel momento in cui è stata raccolta non è considerata come malevola, ma nelle successive analisi può essere riconosciuta come malevola, oppure si conosce il comportamento con più precisione, quindi si arricchisce, avendo delle regole migliori. 
+
+Gli output sono degli alert che possono essere inviati in molti modi, a SOAR, o salvati come incidente riconosciuto nel data lake. Questo può essere visualizzato da una dashboard, per il SOC. 
 
 \subsection{SOAR}
 
-Gli alert possono essere inviati ad un SOAR, \textit{Security Orchestration, Automation and Response}, questo è una piattaforma che si può connettere al SIEM, all'EDR, TIP, sistemi di ticketing esterno, firewalls, gateway, ecc. 
+Gli alert possono essere inviati ad un SOAR, \textit{Security Orchestration, Automation and Response}, questo è una piattaforma che si può connettere al SIEM, all'EDR, TIP, sistemi di ticketing esterno, firewalls, gateway, ecc., per favorire l'interoperabilità di questi strumenti. 
 
 Dall'esterno vengono dati che vengono gestiti insieme ad un CMBD, per arricchire e popolare il sistema di incident tracking, questo sistema tiene traccia di un incidente e interagisce con il SOC tramite la dashboard per applicare i cosiddetti playbook. Questi sono sostanzialmente degli script, in linguaggi più o meno proprietari o grafici, che il SOC decide di inserire nel sistema per avere una serie di attività di risposta pre-configurate che il SOAR può realizzare automaticamente. 
 
 Per le questioni relative ai sistemi di cybersecurity l'evoluzione del ticket dipende dal playbook effettuato dal SOAR. 
-Attualmente questi due mondi di SIEM e XDR convergono. Il SIEM evolve per includere il mondo SOAR, e colleziona sugli endpoint con degli agenti appositi, che colleziona dati che normalmente non verrebbero collezionati. 
+Attualmente questi due mondi di SIEM e XDR convergono. Il SIEM evolve per includere il mondo SOAR, e colleziona sugli endpoint con degli agenti appositi dati che normalmente non verrebbero collezionati. 
 Contemporaneamente l'XDR è un'evoluzione che può elaborare dati tipicamente del SIEM come log, tra più dispositivi. 
 
-Sistemi più sofisticati sono basati sul clout, real-time, anomaly-based (UEBA). 
+Sistemi più sofisticati sono basati sul cloud, real-time, anomaly-based (UEBA). 
 
-\subsection{Zero-Trust}
+\subsection{Zero Trust}
 
 La filosofia di zero trust, più moderno, ignora i concetti di perimetro fidato e non, considerando tutti gli endpoint non fidati. I due mondi sono complementari, lo zero trust è la prima linea di difesa, e dietro ci sono i SIEM e XDR. 
 Sono implementati da servizi che si occupano di autenticazione, logging o riconfigurazione. 
 
-OSSEC è piuttosto vecchio, che ha dato origine a Wazuh, entrambi open-source. 
+\subsection{Strumenti Open Source}
+
+Tra i più famosi strumenti open source si ha Wazuh, un SIEM/XDR, con molte capacità ed una vasta community, ed una sicurezza eccellente per gli endpoint. Tuttavia ha una capacità limitata di SOAR, e la configurazione è complessa per rilasci di grandi dimensioni. 
+UTMStack è un SIEM/XDR, più semplice rispetto a Wazuh, ma meno scalabile e con una community più piccola, ma con capacità di SOAR maggiori per versioni a pagamento. 
+OSSEC è piuttosto vecchio, che ha dato origine a Wazuh, un SIEM, con capacità di HIDS, semplice e leggero, ma con una visualizzazione limitata a cui mancano funzionalità da XDR. 
+Security Onion è un SIEM/NIDS per monitorare la rete ed agire come un IDS, per la sicurezza delle reti con strumenti efficaci, ma richiede una configurazione complessa ed è costoso dal punto di vista delle risorse. 
 
 \clearpage
 
