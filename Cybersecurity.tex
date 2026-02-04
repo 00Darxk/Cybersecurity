@@ -3107,7 +3107,7 @@ In Unix il comando \texttt{lsof} mostra un elenco di tutti i file aperti, equiva
 \subsection{Controllo di Integrità: MAC}
 
 Il modello Biba è molto famoso ed è usato da Windows per effettuare il controllo di integrità. Questo è pensato per garantire integrità e non confidenzialità, permettendo più livelli di integrità, dove i livelli bassi sono considerati meno sicuri. 
-Ci sono dei vincoli sui flussi di dati, che possono andare solamente dall'alto verso il basso, ``\textit{no read down, no write up}''. Blocca la diffusione di dati corrotti e la propagazione di malware verso l'alto, quindi verso livelli considerati più sicuri. La lettura è eseguita dal basso verso l'alto, se qualcuno legge qualcosa verso il basso si potrebbe essere infettati da un malware. 
+Ci sono dei vincoli sui flussi di dati, che possono andare solamente dall'alto verso il basso, ``\textit{no read down, no write up}''. Blocca la diffusione di dati corrotti e la propagazione di malware verso l'alto, quindi verso livelli considerati più sicuri, la propagazione passiva, e la scrittura verso l'alto, propagazione attiva. La lettura è eseguita dal basso verso l'alto, se qualcuno legge qualcosa verso il basso si potrebbe essere infettati da un malware. 
 Un soggetto ad un livello può leggere e scrivere sullo stesso livello, e solamente scrivere su oggetti di livello inferiore, e leggere da oggetti sul livello superiore. 
 
 %% TODO add img modello biba, flussi di dati
@@ -3139,12 +3139,12 @@ Una trustlet è appunto \textit{Credential Guard}.
 Il secondo utilizzo di VTL1 è l'\textit{HyperVisor-protected Code Integrity}, (HVCI), questo ha l'obiettivo di validare ogni pezzo di codice prima che venga eseguito dal kernel di VTL0. Sostanzialmente prima dell'esecuzione si verifica l'origine di questo codice e la sua integrità, che nessuno l'abbia manomesso. Realizzare questo per un kernel non è banalissimo. 
 Si effettua caching per efficienza, verificando la sicurezza con marcatura read-only o invalidando la cache se viene modificata la pagina. 
 
-Si introducono delle protezioni contro attacchi tramite \textit{Direct Memory Access}. È uno strumento estremamente sofisticato, questi vengono anche chiamati \textit{runtime attestation}. Questa è una pratica molto diffusa nel mondo enterprise. Se una macchina di un ospite deve accedere alla rete dell'azienda, prima si richieda un'attestazione di buona condotta, questa è una forma di runtime attestation, composto da check effettuati mentre il kernel è in esecuzione. 
+Si introducono delle protezioni contro attacchi di tipo \textit{Direct Memory Access}. È uno strumento estremamente sofisticato, questi vengono anche chiamati \textit{runtime attestation}. Questa è una pratica molto diffusa nel mondo enterprise. Se una macchina di un ospite deve accedere alla rete dell'azienda, prima si richieda un'attestazione di buona condotta, questa è una forma di runtime attestation, composto da check effettuati mentre il kernel è in esecuzione. 
 
 \subsection{Autenticazione: Winlogon}
 
 Altri componenti più standard di VTL1 sono l'autenticazione effettuata da uno strumento chiamato Winlogon, che lancia anche l'interfaccia utente, LogonUI, per il logon interattivo, non via rete. Intercetta la \textit{Security Attention Sequence}, \texttt{CTLR+ALT+DEL}, per gestire un Desktop sicuro. 
-Un altro strumento chiamato Lsass, \textit{Local Security Authority Subsystem}, viene usato per verificare le credenziali dell'utente ed ottenere l'access token. Se questi hanno un problema di sicurezza è un problema critico. 
+Un altro strumento chiamato Lsass, \textit{Local Security Authority subsystem}, viene usato per verificare le credenziali dell'utente ed ottenere l'access token. Se questi hanno un problema di sicurezza è un problema critico. 
 Dopo aver eseguito il logon, Lsass lancia il primo processo dell'utente con l'access token ottenuto. 
 
 Lsass è composta da tutta una serie di parti, che parla con i processi, con l'active directory, via rete e la \textit{Security Account Manager}, SAM, equivalente di shadow con gli utenti e gli hash delle password. 
@@ -3171,7 +3171,281 @@ Certe applicazioni devono essere compatibili con vecchie versioni, per cui attua
 
 \clearpage
 
+\section{Governance}
 
+
+Secondo lo standard ISO-27014 ``\textit{Governance of Information Security}'', la governance può essere definita come:
+\begin{quotation}
+    La governance nell'ambito della cybersecurity è l'insieme di controlli, valutazioni e direttive per allineare la sicurezza informatica di un'organizzazione con gli obiettivi di business, garantendo la contabilità e la gestione efficace dei rischi. 
+\end{quotation}
+
+Questo standard descrive formalmente i processi, gli elementi ed il ruolo della governance. 
+L'entità trattata dalla governance è l'organizzazione di cui si deve gestire la sicurezza delle informazioni. 
+Questa può interagire con fattori interni ed esterni. Quelli esterni vengono chiamati \textit{Risk}, l'ambiente su cui lavora l'entità, le regolazioni a cui deve conformarsi ed i rischi geopolitici. Sulla base di queste considerazioni si realizza una valutazione strategica dei rischi che offre un contesto per le decisioni da prendere. 
+I fattori interni, \textit{Entity Goals}, sono gli obiettivi di business, vincoli operazionali e priorità dell'organizzazione. Un altro fattore è allineare la strategia dell'organizzazione con l'ISMS. 
+
+\subsection{Elementi Strutturali}
+
+\subsubsection{Information Security Management System: ISMS}
+
+L'\textit{Information Security Management System}, ISMS, è definito dallo standard ISO-27001 come un sistema di gestione composto da un insieme di elementi interconnessi per creare, implementare, operare, monitorare, revisionare, mantenere e migliorare l'\textit{information security}. 
+Sono un insieme di policy, regole, procedure, processi e controlli, che un'organizzazione implementa per proteggere sistematicamente i suoi \textit{information asset}. 
+
+\subsubsection{Governing Body}
+
+Il \textit{Governing Body}, o l'organo, è l'autorità più alta in ambito di \textit{information security governance} all'interno dell'entità. 
+Garantisce che la sicurezza supporti gli obiettivi di business ed è responsabile per valutazione strategiche, direttive e la supervisione. 
+
+L'organo analizza i rischi e le prestazioni, i fattori interni ed esterni, e verifica se l'ISMS supporta gli obiettivi di business. 
+Dopo aver effettuato queste valutazioni, l'organo implementa una serie di direttive, per impostare le strategie e le policy di sicurezza, definire la propensione al rischio di vari elementi, ed allocare le risorse. 
+
+Dopo aver applicato queste direttive l'organo monitora e supervisiona la loro applicazione, ricevendo informazioni sulle prestazioni da parte del \textit{top management}. Gestisce audit, incidenti, KPI, ecc. 
+
+
+L'organo comunica con la parti interessate, gli investitori che offrono le aspettative per l'organizzazione, l'organizzazione comunica i risultati in modo trasparente, e garantisce la conformità e la fiducia tra le parti in modo continuo. 
+
+\subsubsection{Top Management}
+
+Il \textit{Top Management} implementa le strategie e policy decise dall'organo, supervisiona le operazioni e l'utilizzo di risorse dell'ISMS, ed informa gli organi superiori riguardo le prestazioni.  
+Il top management è composto da CEO, CFO, COO, \textit{CIO}, \textit{CISO}, DPO, ecc. 
+
+\subsection{Ruolo del Top Management per la Sicurezza}
+
+Le figure professionali che lavorano nel \textit{top management} nell'ambito della sicurezza sono:
+\begin{itemize}
+    \item Il CIO, \textit{Chief Information Officer}, responsabile della gestione ed evoluzione dei sistemi e dati, 
+    \item Il CISO, \textit{Chief Information Security Officer}, responsabile della protezione dei sistemi e dati
+    \item Il DPO, \textit{Data Protection Officer}, responsabile della protezione dei dati personali e la conformità con il GDPR 
+    \item Il CSO, \textit{Chief Security Officer}, responsabile della sicurezza fisica e delle persone, a volte può assumere anche il ruolo di CISO
+\end{itemize}
+
+
+La \textit{Security Posture}, è l'atteggiamento dell'organizzazione nei confronti della sicurezza, è lo stato collettivo delle capacità di sicurezza informatica dell'organizzazione e determina la sua prontezza nel rispondere e prevenire ai rischi di sicurezza. 
+\begin{itemize}
+    \item Policy e Procedure: regole documentate per la sicurezza, l'accesso, la gestione di dati, la risposta ad incidenti, ecc.
+    \item Controlli Tecnici: tutti i sistemi tecnologici come firewall, antivirus, IDS, crittografica, MFA, \textit{Multi-Factor Authentication} 
+    \item Pratiche Operazionali: monitoraggio, gestione degli aggiornamenti, backup, gestione delle vulnerabilità
+    \item Gestione dei Rischi: identificazione dei rischi, la loro propensione, la tolleranza e le strategie di mitigazione
+    \item Consapevolezza e Cultura: allenamento dei dipendenti, sensibilità alla sicurezza, conformità alle buone norme
+    \item Resilienza e Risposta agli Incidenti: capacità di rilevare, rispondere e recuperare l'operatività da incidenti informatici
+    \item Conformità e Governance: conformità a regolazioni, standard e buone norme industriali
+\end{itemize}
+
+\subsubsection{CISO}
+
+Il CISO definisce, gestisce e migliora l'atteggiamento alla sicurezza. 
+Si occupa di 
+\begin{itemize}
+    \item Strategia:
+    \begin{itemize}
+        \item Definire le strategie di sicurezza conformi con gli obiettivi di business
+        \item Adotta dei framework di governance, come ISO-27001, NIST CSF, CIS, ecc.
+        \item Promuove la sicurezza per migliorare il business
+    \end{itemize}
+    \item Gestione di rischi:
+    \begin{itemize}
+        \item Identifica, valuta e mitica rischi informatici
+        \item Usa metodologie standard, ISO-27005, NIST RMF
+        \item Definisce la propensione al rischio e la tolleranza
+    \end{itemize}
+    \item Conformità:
+    \begin{itemize}
+        \item Comprendere leggi e regolazioni come il GDPR, NIS2, ecc.
+        \item Garantisce la conformità o lo delega figure professionali specifiche
+        \item Gestisce gli audit interni ed esterni
+        \item Dimostra l'\textit{accountability}, tenendo traccia delle azioni prese
+        \item Dimostra la diligenza, tenendo traccia dei processi decisionali
+    \end{itemize}
+    \item Policy e Processi di Sicurezza:
+    \begin{itemize}
+        \item Stabilisce e mantiene policy di sicurezza cruciali
+        \item Garantisce l'integrazione con i processi aziendali
+        \item Revisiona ed aggiorna le policy periodicamente 
+    \end{itemize}
+    \item Organizzazione:
+    \begin{itemize}
+        \item Definisce le responsabilità dei vari ruoli come CISO, DPO, SOC, IT, ecc.
+        \item Promuove la responsabilità condivisa
+        \item Promuove la consapevolezza e la sensibilità per la sicurezza attraverso la formazione
+    \end{itemize}
+    \item Risposta ad Incidenti e Continuità di Business:
+    \begin{itemize}
+        \item Crea piani per la risposta ad incidenti, potenzialmente basandosi su standard
+        \item Pianifica e coordina i processi di \textit{disaster recovery} e \textit{business continuity}
+        \item Gestisce le crisi comunicative interne ed esterne
+    \end{itemize}
+    \item Monitoraggio e Metriche:
+    \begin{itemize}
+        \item Definisce e verifica i \textit{Key Performance Indicators}, KPI. Sono misure quantitative riguardo aspetti critici dell'organizzazione e delle sue prestazioni riguardo la sicurezza
+        \item Definisce e verifica i \textit{Key Risk Indicators}, KRI. Sono metriche che indicano il rischio dell'esposizione e propensione al rischio. Come \textit{Mean Time To Detection}, MTTD, \textit{Mean Time To Response}, MTTR, ecc.
+        \item Garantisce monitoraggio continuo
+        \item Fornisce una dashboard o report per la gestione
+    \end{itemize}
+    \item \textit{Supply Chain \& Third-Party Risk}:
+    \begin{itemize}
+        \item Valuta i fornitori ed i vendors utilizzati
+        \item Include clausole di sicurezza negli accordi e contratti
+        \item Mitiga il rischio di attacchi sulla \textit{supply chain}, ovvero attacchi che si propagano attraverso i servizi o software, infetti, offerti dai fornitori usati
+    \end{itemize}
+    \item Innovazione e Tecnologie Emergenti:
+    \begin{itemize}
+        \item Gestisce la governance nel cloud, multi-cloud e la DevSecOps
+        \item Gestisce la sicurezza di dispositivi \textit{Internet of Things}, IoT, e l'industria 4.0, \textit{Industrial Internet of Things}
+        \item Valuta la governance ed i rischi dell'IA
+    \end{itemize}
+\end{itemize}
+
+Il lavoro del CISO dipende dal tipo di organizzazione in cui lavora. Si dividono le organizzazioni in due tipi, quelle che utilizzano servizi di sicurezza informatica e quelle che offrono servizi di sicurezza informatica. 
+Le prime, tendenzialmente, non hanno esperti di sicurezza informatica, e non si tratta di un loro punto di business, ottengono servizi di sicurezza informatica da fonti esterne. 
+Le second hanno la sicurezza informatica come un punto critico della loro strategia di business, possiedono la conoscenza pratica e teorica riguardo la sicurezza, e vengono una vasta gamma di servizi di sicurezza informatica ad altre organizzazioni. 
+
+
+\begin{itemize}
+    \item Per organizzazioni che usano servizi di sicurezza, l'obiettivo del CISO è proteggere il core business. 
+    Deve convertire rischi informatici in rischi per il business e gestire la conformità a normative e standard. Inoltre, supervisiona e sceglie i fornitori esterni. Spesso il ruolo è assunto da una persona esterna, o parti-time, \textit{Virtual CISO}, con conoscenze sulla governance e capacità di gestione dei rischi
+    \item Per organizzazioni che offrono servizi di sicurezza, l'obiettivo del CISO è di offrire la sicurezza informatica come un prodotto o servizio. 
+    Deve garantire la sicurezza dei propri prodotti o servizi, aiutare nelle relazioni tra i clienti e le vendite. Inoltre, deve guidare la ricerca e lo sviluppo per pericoli emergenti.
+    Normalmente è una figura autoritativa e molto tecnica, e lavora insieme al CTO ed il team di sviluppo. 
+\end{itemize}
+
+I compiti del CISO possono essere agevolati dall'utilizzo di strumenti automatici o automatizzati, anche open source, per realizzare modelli per le relazioni tra le varie entità, processi ed elementi della governance e dell'organizzazione. 
+
+\subsubsection{DPO}
+
+\begin{itemize}
+    \item Il DPO è responsabile della protezione dei dati personali e quindi deve avere una conoscenza profonda delle normative vigenti, come il GDPR, e le leggi relative alla privacy
+    \item Ha il compito di mediare ed interagire con le autorità governative competenti, il ``Garante della Privacy'' in Italia 
+    \item Verificare che altri ruoli siano conformi alle obbligazioni aziendali, con un processo di auditing 
+    \item Deve valutare aspetti della privacy in progetti nuovi ed esistenti, promuovendo la protezione dei dati per design e di default
+    \item Mantiene aggiornato il registro dei trattamenti dei dati personali
+    \item Supervisiona l'eventuale esecuzione del DPIA, \textit{Data Protection Impact Assessment}, dall'articolo 35 del GDPR, per identificare e mitigare gestione di dati a rischio elevato
+    \item Deve gestire eventuali fughe di dati, \textit{Data Breach}, collaborando con il CISO/CIO nella risposta ad incidenti, documentando tutti gli incidenti e le azioni prese a riguardo, informando le autorità competenti
+\end{itemize}
+
+\subsection{Framework di Sicurezza Informatica}
+
+Un framework di sicurezza informatica è un insieme di linee guida, buone norme, standard e processi che aiutano l'organizzazione ed identificare e valutare rischi, proteggere infrastrutture e dati critici, rilevare rispondere e riprendersi da incidenti informatici ed allineare le attività di sicurezza con gli obiettivi di business. 
+
+Usare un framework facilita il lavoro di un'organizzazione che non deve realizzare da zero l'intero processo, utilizzando delle pratiche funzionanti, verificate e standardizzate, riducendo i costi. 
+
+\begin{itemize}
+    \item Viene suddiviso in categorie, funzioni o domini. 
+    \item Si concentra prima sulle minacce più importanti. 
+    \item \`{E} flessibile e scalabile, applicabile ad organizzazioni di varie dimensioni
+    \item Offre KPI e KRI per valutare e misurare la sua efficacia
+    \item Può riferirsi a standard e normative note, per integrarsi con esse
+\end{itemize}
+
+Permette di essere facilmente conformi a normative vigenti. Offre un linguaggio comune per le parti interessate ed i team favorendo la comunicazione, la revisione ed il miglioramento continuo. 
+
+Alcuni framework sono il NIST CSF, ampiamente usato, la serie di standard ISO/IEC-27000, certificati che si concentrano sull'ISMS, i controlli CIS, che favoriscono controlli tecnici, ed il COBIT, orientato alla governance per allineare il business con l'IT. 
+
+\subsubsection{NIST CSF}
+
+Il NIST CSF, \textit{CyberSecurity Framework}, redatto dal \textit{National Institute of Standards and Technology} e pubblicamente disponibile, è un framework ampiamente utilizzato ed adottabile incrementalmente, per rendersi specifico ad aziende e profili diversi. 
+\`{E} composto da sei funzioni principali, che si dividono in categorie e sotto-categorie, identificate da un ID. 
+NIST CSF 2.0 è diviso nelle funzioni:
+\begin{itemize}
+    \item Govern (GV): relativo al contesto organizzativo, le strategie per la gestione dei rischi, la suddivisione dei ruoli, responsabilità e autorità, le policy, la supervisione e la gestione dei rischi per la \textit{supply chain}. Le sue categorie sono identificate da GV.OC, GV.RM, GV.RR, GV.PO, GV.OV, GV.SC.
+    \item Identify (ID): relativo alla gestione dell'infrastruttura e le risorse, la valutazione dei rischi ed il miglioramento. Le sue categorie sono identificate da ID.AM, ID.RA, ID.IM. 
+    \item Protect (PR): relativo alla gestione delle identità, autenticazione ed access control, la formazione e la consapevolezza dei rischi, la sicurezza dei dati e delle piattaforme e la gestione delle tecnologie per un'infrastruttura resiliente. Le sue categorie sono PR.AA, PR.AT, PR.DS, PR.PS, PR.IR. 
+    \item Detect (DE): relativo al monitoraggio e l'analisi di eventi avversi. Le sue categorie sono DE.CM, DE.AE.
+    \item Respond (RS): relativo alla gestione, analisi, comunicazione e reporting, e mitigazione per incidenti. Le sue categorie sono RS.MA, RS.AN, RS.CO, RS.MI. 
+    \item Recover (RC): relativo all'esecuzione dei piani di incident recovery e comunicazione. Le sue categorie sono RC.RP, RC.CO.
+\end{itemize}
+Le ultime cinque si basano tutte su GV. 
+
+Per ogni categoria si individuano un certo numero di sotto-categorie numerate, che offrono delle possibili implementazioni. Si può consultare pubblicamente sul \href{https://csrc.nist.gov/Projects/cybersecurity-framework/Filters#/csf/filters}{sito del NIST}. 
+
+Un profilo NIST adottato da un'organizzazione consiste in un insieme di implementazioni dettagliate per ogni sotto-categoria di interesse, con una o più possibili alternative, ed una valutazione sulla loro importanza guidata dal rischio. 
+
+
+Il NIST SP 800-53 è indipendente dal NIST CSF, ed è un framework per la sicurezza obbligatorio per le amministrazioni federali negli stati uniti. Contiene circa 900 dei controlli tecnici e dettagliati, anch'esso pubblicamente disponibile \href{https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf}{sul sito del NIST}. 
+
+
+Ispirato al NIST CSF, e conforme alla normativa italiana è stato realizzato il ``Framework Nazionale per la Cybersecurity e la Data Protection''. 
+
+\subsubsection{Standard Serie ISO-27000: Definire un ISMS}
+
+Lo standard ISO-27000 descrive il vocabolario e generalmente cosa riguardano gli standard di questa categoria. Lo standard ISO-27001 descrive i requisiti certificabili dell'ISMS, mentre l'ISO-27002 in maniera simile al NIST, per l'obiettivo e l'astrazione, descrive le buone norme. 
+Altri standard della serie ISO-27000 si specializzano nell'auditing, la gestione dei rischi, l'utilizzo del cloud, la gestione di incidenti, la privacy, ecc. 
+Questi standard non sono disponibili pubblicamente. 
+
+
+Per realizzare ed operare un ISMS, lo standard prevede una serie di requisiti:
+\begin{itemize}
+    \item Definire la struttura della governance relativa alla sicurezza informatica:
+    \begin{itemize}
+        \item Definire i ruoli e le responsabilità
+        \item Definire le policy e gli obiettivi di sicurezza
+        \item Creare comitati e processi per l'\textit{escalation}
+    \end{itemize}
+    \item Capire il contesto dell'organizzazione:
+    \begin{itemize}
+        \item Analizzare il ruolo dell'organizzazione
+        \item Identificare i requisiti legali e regolatori
+        \item Identificare le parti interessate e le loro aspettative
+        \item Determinare in che modo gli asset devono essere protetti
+    \end{itemize}
+    \item Definire l'ambito dell'ISMS:
+    \begin{itemize}
+        \item Definire i confini e le applicazioni dell'ISMS
+        \item Decidere quali processi, zone di territorio, persone e tecnologie vanno incluse
+    \end{itemize}
+    \item Applicare una gestione dei rischi:
+    \begin{itemize}
+        \item Identificare gli asset, le minacce e le vulnerabilità
+        \item Valutare i rischi, come la relazione tra impatto e probabilità
+        \item Definire misure di trattamento dei rischi
+    \end{itemize}
+    \item Scegliere e implementare controlli di sicurezza, Annex A/ISO-27002
+    \item Documentare l'ISMS, con diversi documenti obbligatori
+    \item Attivare i processi di sicurezza operazionali, operando continuamente in modo concreto
+    \item Monitorare, misurare e migliorare continuamente, tramite metriche come KPI, KRI, audi interni e revisioni dell'amministrazione, applicando azioni correttive
+\end{itemize}
+
+\subsubsection{Benchmark CIS}
+
+La CIS, \textit{Center for Internet Security}, organizzazione no-profit, ha creato un insieme di buone norme, molto tecniche e dettagliate, mirate a sistemi operativi e software comuni. 
+Quest'insieme di policy può essere largamente automatizzato, per verificare e rimediare alla mancata conformità. 
+Può essere consultato pubblicamente su richiesta. Ogni entry contiene una descrizione della sua applicabilità ed una breve descrizione della policy. Viene descritto il motivo della sua presenza e l'impatto di una mancata applicazione. Descrive il processo di auditing ed implementazione in maniera dettagliata e tecnicamente. Contiene riferimenti a manuali tecnici o altri framework. 
+
+\subsection{Conformità alle Normative}
+
+Uno degli obiettivi principali della governance è conformarsi alle normative, standard o pratiche del settore. Tra le normative vigenti principali in Italia si ha:
+\begin{itemize}
+    \item Il \textit{General Data Protection Regulation}, GDPR, per la regolamentazione per la gestione e trattamento dei dati personali e la privacy. Regolamentato dall'Unione Europea 2016/679. Si applica in tutti i settori ed ha l'obiettivo di proteggere i dati personali, essenzialmente una gestione del rischio ICT obbligatorio. 
+    La responsabilità della governance ricade sul titolare del trattamento. Gli incidenti sono la violazione dei dati personali. Le violazioni vengono sanzionate fino a 20 milioni di euro o il 4\% del fatturato dell'azienda, in base a quale dei due è maggiore. 
+    \item La \textit{Network and Information Security Directive 2}, NIS2, direttiva dell'Unione Europea 2022/2555, è relativa alla sicurezza delle reti e i sistemi critici. Quindi si applica solo sui settori critici generali, descrive una gestione dei rischi ICT obbligatoria. La responsabilità della governance ricade sulla dirigenza. I test di resilienza sono raccomandati, la valutazione dei fornitori ICT è obbligatoria. Le violazioni sono sanzionate fino a 10 milioni o il 2\% del fatturato annuale dell'azienda. 
+    \item Il ``Perimetro di Sicurezza Nazionale Cibernetica'', PSNC, dal decreto legge 105/2019, è relativo all'ambito della sicurezza nazionale, su entità di interesse nazionale. La gestione dei rischi ICT è obbligatoria, la responsabilità della governance ricade sulla dirigenza. La valutazione e verifica dei fornitori ICT è obbligatoria, con sanzioni fino a 1.8 milioni, per un massimo di tre volte, reclusione e interdizione. 
+    \item Il \textit{Digital Operational Resilience Act}, DORA, direttiva europea 2022/2554, relativa alla resilienza digitale finanziaria, si applica al settore finanziario. La gestione del rischio ICT è obbligatoria. La responsabilità della governance è affidata alla dirigenza, le sanzioni per inadempimento variano da stato a stato. 
+\end{itemize}
+
+\subsubsection{GDDPR}
+
+Altre obbligazioni del GDPR sono:
+\begin{itemize}
+    \item \textit{Accountability}: bisogna dimostrare la conformità alla normativa e documentare ogni azione presa a riguardo
+    \item \textit{Record of Processing Activities} Art. 30: deve mantenere un registro aggiornato sulle attività di processamento dei dati: i motivi, le categorie dei dati, i soggetti, i destinatari, il periodo di mantenimento e le contromisure di sicurezza
+    \item \textit{Privacy by Design and by Default} Art. 25: deve integrare meccanismi di protezione dei dati dal design dei sistemi e processi, e salvare e processare solo il minimo necessario di dati
+    \item \textit{Transparency and Consent} Art. 12-14, 7: deve informare in modo accessibile e trasparente i termini della gestione della privacy ed ottenere dai suoi soggetti consenso esplicito
+    \item \textit{Data Subject Rights} Art. 15-22: deve fornire ai suoi soggetti dei diritti sui loro dati, come l'accesso, la modifica, il diritto alla loro cancellazione, la loro limitazione, negazione al trattamento dei propri dati ed il divieto sull'uso di strumenti automatizzati senza il consenso
+    \item \textit{Data Protection Impact Assessment}, DPIA, Art. 35: necessario per gestire dati che possono comportare un rischio elevato. Comprende l'analisi del rischio, la mitigazione, la valutazione e se necessario, comporta la consultazione con l'autorità per la protezione dei dati, il ``Garante della Privacy'' in Italia.
+    \item \textit{Data Protection Officer Appointment}, Art. 37: è obbligatorio assumere un DPO per organizzazioni e amministrazioni pubbliche, o entità che devono processare grande quantità di dati o monitorare sistematicamente persone
+\end {itemize}
+
+\subsubsection{NIS2}
+
+Riguardo l'Unione Europea, riguarda i settori critici generali per la società o economia, come l'energia, il trasporto, le banche e le infrastrutture finanziarie critiche, i mercati capitali e l'infrastruttura di pagamento, la salute, l'acqua potabile, le infrastrutture digitali e le pubbliche amministrazioni. 
+Altri settori economici importanti, ma non necessariamente critici per la sicurezza nazionale sono il settore agricolo e l'alimentazione, l'industria chimica, lo smaltimento dei rifiuti, i provider di servizi digitali non classificati come critici. 
+
+Vengono incluse aziende ed organizzazioni medio-grandi europea o che operano nell'Unione Europea nei settori importanti o essenziali nell'Unione Europea. Generalmente organizzazioni piccole vengono escluse. 
+
+\subsubsection{PSNC}
+
+La normativa è simile in scopo a NIS2, ma con l'obiettivo di proteggere la sicurezza informatica nazionale italiana, ed è più stringente di NIS2, per cui se un'organizzazione ricade in PSNC, non deve essere anche conforme a NIS2. 
+
+\clearpage
 
 \section{SecOps}
 

@@ -21,6 +21,10 @@ Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento
  - [secureflag](https://secureflag.com) sistema on-line di e-learning per secure programming. Utilizzabile con le credenziali di ateneo;
  - [BufferOverflowExploit](https://github.com/ziofab/BufferOverflowExploit);
  - [Remix](https://remix.ethereum.org/) emulatore e debuggare per Solidity, Ethereum;
+ - [NIST CSF 2.0 Reference Tool](https://csrc.nist.gov/Projects/cybersecurity-framework/Filters#/csf/filters): strumento online per navigare il framework NIST CSF 2.0;
+ - [NIST SP 800-53](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf): framework obbligatorio per le amministrazioni federali statunitensi;
+ - [CISO Assistant](https://github.com/intuitem/ciso-assistant-community): strumento di supporto al CISO;
+ - [OpenGRC](https://github.com/LeeMangold/OpenGRC/): strumento di supporto al CISO, open source con alcune restrizioni;
  - [MITRE ATT&CK](https://mitre-attack.github.io/attack-navigator): strumento on-line per visualizzare matrici ATT&CK ed annotarle;
  - [Sito del corso](https://cysec.pizzonia.it/cysec2526/), con i lucidi delle lezioni, esercizi, esoneri ed esami passati.
 
