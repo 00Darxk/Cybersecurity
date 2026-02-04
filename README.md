@@ -20,6 +20,7 @@ Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento
  - [Cyberchef](https://gchq.github.io/CyberChef/) servizio web per codificare, decodificare, comprimere ed analizzare dati;
  - [secureflag](https://secureflag.com) sistema on-line di e-learning per secure programming. Utilizzabile con le credenziali di ateneo;
  - [BufferOverflowExploit](https://github.com/ziofab/BufferOverflowExploit);
+ - [Remix](https://remix.ethereum.org/) emulatore e debuggare per Solidity, Ethereum;
  - [MITRE ATT&CK](https://mitre-attack.github.io/attack-navigator): strumento on-line per visualizzare matrici ATT&CK ed annotarle;
  - [Sito del corso](https://cysec.pizzonia.it/cysec2526/), con i lucidi delle lezioni, esercizi, esoneri ed esami passati.
 
