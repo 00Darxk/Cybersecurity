@@ -2979,99 +2979,199 @@ Esistono tanti modi, alcuni ottimistici, e quindi semplici, altri basati su stru
 
 \section{Sicurezza Sistemi Windows}
 
-% parte di system security
-% più complicata di unix per vari motivi
+Windows ha un'architettura particolare, un po' più moderna e complicata rispetto a Linux, nasce come un reference monitor, la versione NT. Ha al suo interno anche un MAC, ed utilizza la virtualizzazione come strumento di sicurezza e nel kernel stesso. 
 
-Windows ha un'architettura particolare, un po' più moderna rispetto a Linux, nasce come un reference monitor, la versione NT. Ha al suo interno anche un MAC, ed utilizza la virtualizzazione come strumento di sicurezza e nel kernel stesso. 
+\subsection{Architettura}
+
+L'architettura Windows è complessa e stratificata. 
+\begin{itemize}
+    \item In kernel mode si trova allo strato più basso l'\textit{Hardware Abstraction Layer}, HAL, che si occupa di gestire le differenza tra schede madri ed astrarre l'hardware sottostante. 
+    \item Sopra questo livello di astrazione lavora il kernel di Windows, i filesystem ed i driver per i dispositivi connessi, mentre i driver grafici lavorano affianco e sopra l'HAL. 
+    Il kernel si occupa di schedulare i processi e thread, sincronizzare i sistemi multi-processo e gestire gli interrupt, ed in minima parte per l'I/O, che viene gestito al livello superiore. 
+    \item Sopra al kernel lavora l'\textit{executive}, basato sul kernel, che gestisce \textit{executive objects}, tramite l'\textit{Object Manager} e la sicurezza tramite il \textit{Security Reference Monitor}, SRM. Inoltre, gestisce la memoria, i processi ed i thread, la maggior parte dell'I/O, le connessioni di rete e la comunicazione inter-processo, con altri sotto-sistemi. 
+\end{itemize}
+
+Sopra questo executive vengono strutturate interfacce, invocabili in kernel mode, queste vengono utilizzate per effettuare realizzare chiamate di sistema. 
+
+In user space, i processi, servizi, applicazioni o sotto-sistemi che hanno bisogno di effettuare chiamate di sistema si appoggiano tutti sullo stesso DLL, \texttt{ntdll.dll}, evoluzione di NT, sempre in user space. 
+Questo DLL è scaricato sempre allo stesso punto, ed ha molte più funzionalità delle syscall di Unix. Offre un API molto più ampio che si appoggia sulle interfacce definire in kernel space.  
+
+\subsection{Risorse, Oggetti ed Handle}
+
+Nel mondo Unix tutto è un file e può essere rappresentato mediante un file, anche il kernel comunica informazioni in user space usando processi fittizi. 
+Nel mondo Windows questo viene realizzato tramite il concetto di \textit{executive object}, oggetti che vivono nel kernel, e sono l'astrazione delle risorse, dal punto di vista dei processi. 
+Questi possono essere menzionati come parametri delle syscall, tramite ``maniglie'' o \textit{handle}, passandoli a delle API. Quindi i processi usano gli executive object tramite i loro handle. 
+Per ciascun processo c'è una tabella di tutti gli handle a cui quel processo può accedere. Questo processo è un soggetto dal punto di vista della sicurezza, e ci si pone il problema se un certo soggetto può effettuare una certa azione su un oggetto, tramite il suo handle. 
+L'object manager gestisce per ciascun processo la sua \textit{process handle table}.  
 
 
-%% TODO 10/12/25
-
-Questo DLL è scaricato sempre allo stesso punto, ed ha molte più funzionalità delle syscall di Unix. Offre un API molto più ampio. 
-
-
-Nel mondo Unix tutto è un file e può essere rappresentato mediante un file, anche il kernel comunica informazioni in user space usando processi fittizi. Nel mondo Windows questo viene realizzato tramite il concetto di object, oggetti che vivono nel kernel, ma che sono menzionabili come parametri delle syscall, tramite ``maniglie'' o \textit{handle}, passandoli a delle API. Per ciascun processo c'è una tabella di tutti gli handle che quel processo può accedere. Questo processo è un soggetto dal unto di vista della sicurezza, e ci si pone il problema se un certo soggetto può effettuare una certa azione su un oggetto. 
-
-
-Un processo per usare degli oggetti ottiene degli handle con parametri di winapi. Dal punto di vista dell'user space questo concetto è tutto opaco, è un oggetto che viene restituito e può essere solamente passato ad altri oggetti. 
-
+Un processo per usare degli oggetti ottiene degli handle con parametri di WinAPI. Può ottenere un handle creando un oggetto dall'API, o richiede di aprire un oggetto che già esiste. 
+Dal punto di vista dell'user space questo concetto è tutto opaco, è un oggetto che viene restituito e può essere solamente passato ad altri oggetti. 
+Si ottiene un handle \texttt{HFILE} con \texttt{OpenFile}, e si può accedere ad un file fornendo il suo handle \texttt{hFile} tramite la chiamata API \texttt{ReadFile}. 
 La chiusura di un file viene effettuata dalla chiamata a \texttt{CloseHandle}, non come l'apertura da \texttt{OpenFile}. 
-I processi e thread sono rappresentati come executive objects, con una serie di oggetti che rappresentano la memoria, i file aperti, lo stato del processo, ecc. Un file mapping in memoria avrà un suo oggetto che descrive cosa c'è in memoria. 
-Un access token da permessi a chi lo detiene. 
-%% TODO 
+
+Ci sono vari tipi di executive object:
+\begin{itemize}
+    \item I processi e thread sono rappresentati come executive objects, con una serie di oggetti che rappresentano la memoria, i file aperti, lo stato del processo, ecc
+    \item Un \textit{Job} è una collezione di processi
+    \item Un \textit{File} è un file aperto o un dispositivo di I/O
+    \item Un \textit{File Mapping} è un oggetto che descrive il contenuto di una regione di memoria mappata ad un file
+    \item Un \textit{Access Token} da permessi a chi lo detiene
+    \item Un \textit{Event} è un oggetto che contiene informazioni usate per notificare processi 
+    \item Un \textit{Semaphore} o \textit{Mutex} è un oggetto per serializzare l'accesso a risorse, generalmente condivise
+    \item Un \textit{timer} è un oggetto che notifica un processo ad intervalli regolari
+    \item Una \textit{Key} è una chiave di registro
+    \item Un \textit{Desktop} è una superficie logica contenente elementi dell'interfaccia grafica
+    \item Una \textit{Clipboard} è una repository temporanea per altri oggetti
+    \item Una \textit{WindowStation} è un oggetto contenente un insieme di Desktop, ed una Clipboard ed altri oggetti utente
+    \item Un \textit{Symbolic Link} è un riferimento ad un altro oggetto tramite il quale può essere usato
+\end{itemize}
+
 Ognuno di questi oggetti avrà una sua istanza, accessibile da un sistema di controllo di accesso. Per tutto ciò che non è dipendente dall'operazione questo processo è condiviso tra tutti i processi. 
 
-L'utente comune vede che quando si ha un file aperto su disco, cambiare i permessi è effettuato dal controllo di accesso discrezionale, DAC. Il controllo MAC si usa per verificare l'integrità di un file. Questi controlli di accesso si effettuano alla richiesta dell'handle. 
+L'utente comune vede che quando si ha un file aperto su disco, cambiare i permessi è effettuato dal controllo di accesso discrezionale, DAC. Il controllo MAC si usa per verificare l'integrità di un file. Questi controlli di accesso si effettuano alla richiesta dell'handle, quindi non si possono cambiare i permessi mentre un handle è aperto, solo prima o dopo averlo aperto o chiuso. Questo permette una verifica molto più efficiente. 
 
-Il SRM è parte dell'executive ed è il reference monitor come descritto precedentemente, realizzato da Windows. Nasce dal fatto che il sistema è certificabile per l'ambiente militare. È formato da una porzione del kernel chiamato \texttt{seAccessCheck}. L'access check verifica che l'intenzione di effettuare un'operazione è permessa, se l'accesso è concordato si memorizza nella process handle table. Una volta aperto un file, i permessi non possono essere modificati sugli handle già aperti. 
+\subsection{Elementi per la Sicurezza}
 
-Il SRM ha come input il soggetto, l'\texttt{AccessToken} del processo, in particolare il SID. L'oggetto è la risorsa a cui accede, descritto dal suo security descriptor, DACL e l'integrity level. L'operazione richiesta è l'\texttt{AccessMask}, descrive le operazioni volute da effettuare. 
-Produce in output un handle per la risorsa aperta. 
+\subsubsection{Security Reference Monitor}
 
-Il \textit{Security ID} (SID) è un codice univoco per i soggetti in Windows, di lunghezza variabile. 
-L'access mask è una parola a 32 bit che identifica un insieme di diritti voluti. 
+Il SRM è parte dell'executive ed è il reference monitor come descritto precedentemente, realizzato da Windows. Nasce dal fatto che il sistema è certificabile per l'ambiente militare. 
+È formato da una porzione del kernel chiamato \texttt{seAccessCheck}. L'access check verifica che l'intenzione di effettuare un'operazione è permessa, se l'accesso è concordato si memorizza nella process handle table. Questo viene chiamato dall'object manager all'apertura o creazione di un handle. 
+Una volta aperto un file, i permessi associati a quell'handle non possono essere modificati fino alla sua chiusura. Alterazioni dei diritti non hanno effetto su handle già aperti. 
 
-Il security descriptor contiene sostanzialmente le Discretionary Access Control List, DACL, sequenze di access control entry, sono simili alle policy di un firewall. Sono ordinate e sono composte da coppie, una identifica un soggetto e l'altra l'operazione, in seguito si specifica se è ammessa o non ammessa. 
-I System ACL, SACL, hanno indicano quali accessi vanno loggati, per Windows non vale ciò che vale per il mondo Unix, dato che le syscall non vengono loggate, dato che devono essere molto veloci. Normalmente non si loggano, e se vogliono essere loggate bisogna installare strumenti appositi nel Kernel. Su Windows sono già presenti questi sistemi, di default sono spenti, a volte può capitare di avere esigenze di sapere chi legge un certo file, usando questo supporto apposito SACL, si può configurare facilmente loggando le operazioni effettuate su quel file. Normalmente non viene usato per una questione di efficienza, ma è presente. 
+Il SRM ha come input:
+\begin{itemize}
+    \item Il soggetto, l'\texttt{AccessToken} del processo, in particolare il SID, \textit{Security ID}
+    \item L'oggetto è la risorsa a cui accede, descritto dal suo security descriptor, DACL e l'integrity level 
+    \item L'operazione richiesta è l'\texttt{AccessMask}, descrive le operazioni volute da effettuare 
+\end{itemize}
+Produce in output un handle per la risorsa aperta, se ha esito positivo, altrimenti fallisce e l'object manager rifiuta l'assegnazione dell'handle. 
+
+\subsubsection{Strutture Dati}
+
+Il \textit{Security ID} (SID) è un codice univoco per i soggetti o gruppi, insiemi di soggetti, in Windows, di lunghezza variabile, concatenando vari codici e sotto-codici numerici, rappresentato da una stringa. 
+
+L'\textit{Access Mask} è una parola a 32 bit che identifica un insieme di diritti voluti. La semantica specifica per i bit cambia a seconda del tipo di oggetto a cui si riferisce e viene assegnata ad un handle in caso il suo accesso sia consentito. 
+
+Il \textit{Security Descriptor} è contenuto in ogni executive object, contiene il suo livello di integrità, usato dal MAC e le access control list usate dal DAC. 
+\begin{itemize}
+    \item Contiene la \textit{Discretionary Access Control List}, DACL, sequenze di \textit{Access Control Entry} ACE, simili alle policy di un firewall. 
+    \item Contiene le \textit{System ACL}, SACL, indicano quali accessi vanno registrati, per Windows non vale ciò che vale per il mondo Unix, dove le syscall non vengono loggate per aumentare la velocità. Normalmente non si loggano, e se vogliono essere loggate bisogna installare strumenti appositi nel Kernel. Su Windows sono già presenti questi strumenti, di default sono spenti, a volte può capitare di avere esigenze di sapere chi legge un certo file. Questo supporto SACL è presente di default su ogni executive object, si può configurare facilmente loggando le operazioni effettuate su quell'oggetto. Normalmente non viene usato per una questione di efficienza, ma è comunque presente. 
+\end{itemize}
+
+L'\textit{Access Control Entry} (ACE), è un tripla, un valore booleano che indica se l'azione è permessa o meno, l'identificativo del soggetto, SID, ed un Access Mask, l'operazione relativa, inoltre, può contenere ulteriori flag. Si comporta essenzialmente come una regola di un firewall, e sono ordinate nel DACL. 
 
 
-L'\textit{Access Control Entry} (ACE), è un tripla %% TODO 
+L'\textit{Access Token} o \textit{Security Context} è una struttura dati molto complessa, ed è esso stesso un oggetto, avrà un suo ACL. Al suo interno ci sono dei SID che appartengono alla chiamata del reference monitor. Contiene le credenziali associate ad un oggetto, verificate dal SRM per gestire gli accessi. 
+I livelli di integrità sono codificati da SID particolari inseriti tra i gruppi nell'access token, che rappresentano diversi livelli:
+\begin{itemize}
+    \item Basso: \texttt{S-1-16-0x1000}
+    \item Medio: \texttt{S-1-16-0x2000}
+    \item Alto: \texttt{S-1-16-0x3000}
+\end{itemize}
 
-L'access token è una struttura dati molto complessa, ed è esso stesso un oggetto, avrà un suo ACL. Al suo interno ci sono dei SID che appartengono alla chiamata del reference monitor. 
+Contiene i privilegi, e permette di effettuare operazioni che non sono relative ad alcun oggetto, dove non esiste un reference monitor, quindi la verifica delle syscall è indipendente. Essendo un oggetto un processo non può modificarlo arbitrariamente, si può indicare tramite l'access list cosa si può effettuare su questo oggetto access token, questo dipende dall'API reso disponibile da Windows. La modifica a questo oggetto viene filtrata da un controllo d'accesso. Questo corrisponde ad una parte di configurazione che si chiama \textit{Local Security Policy}, per indicare i permessi dei singoli utenti e gruppi. 
 
-Per i livelli di integrità si usano dei SID particolari, che rappresentano diversi livelli. 
+\subsection{Algoritmo di Controllo di Accesso: DAC}
+
+L'input è l'access mask richiesta \texttt{am} e l'access token \texttt{at} del soggetto $s$, e l'oggetto \texttt{o}. Dall'oggetto a cui si vuole accedere si ottiene la lista di ACE \texttt{o.securityDescriptor.DACL}. 
+Le ACE sono esaminate nell'ordine in cui appaiono nel DACL. 
+
+Per ciascuna ACE, se il SID indicato è uno di quelli che sono nominati nell'access token \texttt{at}, allora la sua regola ha effetto. 
+Per ognuna di queste ACE si calcola l'and bit a bit tra la maschera dell'ACE e la maschera richiesta \texttt{ACE.mask \&\& am}. 
+\begin{itemize}
+    \item Se è un ACE di divieto e l'and è diverso da zero, significa che il soggetto, $s$ ha richiesto un accesso con dei permessi, codificati da \texttt{am}, non consentiti, quindi la chiamata fallisce. 
+    \item Se è un ACE di permesso, allora tutti i bit risultati dall'and si accumulano e si segnano come \textit{allowed} o permessi. 
+    \item Se ad un certo punto tutti i bit della sua \texttt{am} sono \textit{allowed} allora esce con successo, altrimenti continua alla prossima ACE. 
+    \item Se arriva alla fine e non tutti i bit sono stati permessi, allora la chiamata fallisce, con un rifiuto di default. 
+\end{itemize}
+
+Certi SID possono essere abilitati, disabilitati, deny-only o restricted. Esiste il concetto di ereditarietà in NTFS, filesystem Windows, per propagare una certa proprietà a tutti i file sottostanti. Una certa ACE può avere una flag \textit{inherit-only} solo per questi tipi di file. 
+Inoltre, si possono impostare i permessi del proprietario, \textit{owner rights}, per impedirgli di modificare i permessi. 
 
 
-Ignorando i livelli di integrità che sono relativi al mandato di access control, ci si concentra sul DAC. L'input è l'access mask richiesta, l'access token e l'oggetto. Possono essere specificati eventuali ACL o ACE. 
-Gli ACE sono esaminate nell'ordine in cui appaiono nel DACL. Per ciascuna ACE, se il SID è uno di quelli che sono nominati nell'access token, allora la sua regola ha effetto. Se un ACE deny e la maschera dell'ACE messa in and bit a bit con la maschera richiesta è diverso da zero, significa che l'utente ha richiesto un accesso tra quelli negati da questa ACE e quindi fallisce, poiché è presente un ACE deny implicita. 
-È irrilevante da quello che è stato eseguito prima. 
-Se l'access mask richiesta è permessa, allora si accumulano i bit dell'access mask. Se tutti i bit dell'access mask sono \textit{allowed}, allora si permette, altrimenti fallisce subito. Se si arriva alla fine della lista che erano richiesti, se non si è stati abilitati esplicitamene a tutto ciò che è richiesto, allora si fallisce. Appena si trova un deny si fallisce, al primo allow, bisogna avere un allow su tutti i bit dell'access mask richiesti. 
 
+Si considera un processo $p$ che vuole ottenere un handle per un oggetto \texttt{o}:
+\begin{enumerate}
+    \item Il processo effettua la syscall all'\textit{Object Manager}, passando il suo \textit{Access Token} \texttt{at}, richiedendo una certa \textit{Access Mask} \texttt{am}
+    \item L'\textit{Object Manager} invoca \texttt{seAccessCheck} dell'SRM, passando \texttt{am}, \texttt{at} e \texttt{o} 
+    \item Il \textit{Security Reference Monitor} prende la lista di ACE dall'oggetto \texttt{o}, \texttt{o.securityDescriptor.DACL}, il SID da \texttt{at} e verifica per ciascuna ACE se l'\texttt{am} è consentita
+    \item Se il risultato è positivo l'SRM restituisce una conferma all'\textit{Object Manager}, altrimenti fallisce la syscall
+    \item Questo inserisce l'handle per \texttt{o} e l'\textit{Access Mask} \texttt{am} nella \textit{Process Handle Table} del processo $p$, e restituisce l'handle al processo
+\end{enumerate}
 
-Certi SID possono essere abilitati, disabilitati, deny-only o restricted. Esiste il concetto di ereditarietà in NFTS per propagare una certa proprietà a tutti i file sottostanti. 
+%% TODO add img modello oggetti di dominio 
 
-L'object manager gestisce tutte le process handle table, le entry sono coppie di handle e maschere. Questa entry si crea soltanto se il SRM da il permesso. L'object manager gestisce una serie di oggetti, ognuno ha un security descriptor, con un integrity level, ed una ACL, questa contiene varie ACE. 
-Sostanzialmente il SRM si prende l'access mask %% TODO ??
+In Unix il comando \texttt{lsof} mostra un elenco di tutti i file aperti, equivalente di tutti gli handle gestiti dall'object manager. Esiste uno strumento analogo nella suite di software Windows per effettuare la stessa operazione. 
 
-In Unix il comando \texttt{lsof} mostra un elenco di tutti i file aperti, equivalente di tutti gli handle gestiti dall'object manager. Esiste uno strumento analogo nella suite di software per effettuare la stessa operazione. 
+\subsection{Controllo di Integrità: MAC}
 
-Il modello Biba è molto famoso ed è usato fa Windows per effettuare l'access control. Questo è pensato per garantire integrità e non confidenzialità, garantisce più livelli di integrità. Ci sono dei vincoli sui flussi di dati, che possono andare solamente dall'alto verso il basso. Blocca la diffusione di dati corrotti e la propagazione di malware o dati corrotti. La lettura è eseguita dall'alto verso oggetti bassi, se qualcuno legge qualcosa verso il basso si potrebbe essere infettati da un malware. 
+Il modello Biba è molto famoso ed è usato da Windows per effettuare il controllo di integrità. Questo è pensato per garantire integrità e non confidenzialità, permettendo più livelli di integrità, dove i livelli bassi sono considerati meno sicuri. 
+Ci sono dei vincoli sui flussi di dati, che possono andare solamente dall'alto verso il basso, ``\textit{no read down, no write up}''. Blocca la diffusione di dati corrotti e la propagazione di malware verso l'alto, quindi verso livelli considerati più sicuri. La lettura è eseguita dal basso verso l'alto, se qualcuno legge qualcosa verso il basso si potrebbe essere infettati da un malware. 
+Un soggetto ad un livello può leggere e scrivere sullo stesso livello, e solamente scrivere su oggetti di livello inferiore, e leggere da oggetti sul livello superiore. 
 
-Può essere forzato a livello di sistema operativo, e vincola il processo a non poter scrivere su certe zone, non poter creare certi processi, per non diffondere malware. Alcuni livelli di integrità impediscono il caching per evitare la diffusione di file. 
+%% TODO add img modello biba, flussi di dati
 
-In certe situazioni un software può decidere di creare un processo a livello di integrità più basso, poiché sa che deve interagire con input non fidati. I processi ad integrità più bassa non possono leggere processi ad integrità media, quindi è presente anche confidenzialità, poiché questi possono essere dei password manager. È un metodo ibrido, ma non blocca la comunicazione tra processi usando strumenti interni del sistema operativo, equivalenti dei socket nel mondo Unix, non si basano su TCP, ma sono dei buffer di memoria. 
+Può essere forzato a livello di sistema operativo, e vincola il processo a non poter scrivere su certe zone, non poter creare certi processi, per non diffondere dati possibilmente corrotti o malevoli. Alcuni livelli di integrità impediscono il caching per evitare la diffusione di file. 
 
-L'access token è esso stesso un oggetto ed un processo non può modificarlo arbitrariamente, si può indicare tramite l'access list, cosa si può effettuare su questo access token, questo dipende dall'API reso disponibile da Windows. La modifica a questo oggetto viene filtrata da un controllo d'accesso esso stesso. Questo corrisponde ad una parte di configurazione che si chiama \textit{local security policy}, per indicare i permessi dei singoli utenti e gruppi. 
+In certe situazioni un software può decidere di creare un processo a livello di integrità più basso, poiché sa che deve interagire con input non fidati. I processi ad integrità più bassa non possono leggere processi ad integrità media, quindi è presente anche confidenzialità, poiché questi possono essere dei password manager. È un metodo ibrido, rappresenta una variante del modello Biba, limita solamente le scritture, non blocca la comunicazione tra processi usando strumenti interni del sistema operativo, equivalenti dei socket Unix, tramite file, pipe o LPC. 
+Garantisce un minimo di confidenzialità, per processi e thread, non potendo leggere ai livelli superiori. 
 
-Con Windows 10 si è introdotto un ulteriore strumento di sicurezza basato sulla virtualizzazione. Esistono vari tipi di strumenti di visualizzazione, tutti i sistemi da Windows 10 possono girare su un hypervisor di tipo uno. Questo è attivo di default in versioni enterprise ed educational. 
-Questo hypervisor, Hyper-V, di Microsoft può essere utilizzato anche configurando Windows per offrire uno strato di protezione aggiuntivo. A questo punto l'hardware abstraction level si regge sopra una virtualizzazione, che presente un livello di kernel ancora più di base. 
+%% TODO add img modello biba per windows
 
-Questa sicurezza basata sulla virtualizzazione viene usata in sistemi come Windows, con una superficie di attacco molto vasta. 
+\subsection{Sicurezza Basata sulla Virtualizzazione: Hyper-V}
 
-Certi file anche se il processo li vede in un modo è abbastanza artificioso per un malware arrivare fino al livello kernel. Il kernel si dovrebbe solamente occupare delle applicazioni standard ed i segreti sono mantenuti da un'altra parte, questo viene implementato dal concetto di virtual trust level. Avendo l'hypervisor si possono avere due sistemi operativi, uno è Windows standard, il cosiddetto VTL0, poi si ha un VTL1, un mini-Windows indipendente ed isolato, considerato molto sicuro. VTL1 ha al suo interno un secure kernel, ed una user mode del tutto isolata, IUM, su cui vengono eseguite poche applicazioni che interagiscono con il secure kernel. Questi due mondi si possono parlare, se VTL0 è compromesso VTL1 se ne potrebbe accorgere, mentre non implica che è facile compromettere VTL1. 
-VTL0 prende degli input da VTL1, e se ci sono dei bug potrebbe essere un problema. L'uso tipico di VTL1 è la credential guarda, un repository di credenziali, per mantenere sicure le credenziali. 
-I processi che girano sull'IUM sono chiamati trustlet, ed hanno accesso a VTL0 e se contengono una vulnerabilità possono essere infettati anche loro. Normalmente non è un'applicazione che si installa o si sviluppa ed usa facilmente. Una trustlet è appunto \textit{Credential Guard}. Ne sono state trovate alcune di vulnerabilità in questo ambiente, ma è comunque un ambiente protetto. 
-Questo è presente anche dentro Android, usato per mantenere credenziali che non si vuole siano accessibili da altro software. È un concetto usato non solo da Microsoft. 
+Con Windows 10 si è introdotto un ulteriore strumento di sicurezza basato sulla virtualizzazione. Esistono vari tipi di strumenti di virtualizzazione, tutti i sistemi da Windows 10 possono girare su un hypervisor di tipo uno. Questo è attivo di default in versioni enterprise ed educational. 
+Questo hypervisor, Hyper-V, di Microsoft può essere utilizzato anche configurando Windows per offrire uno strato di protezione aggiuntivo. Tramite questo l'HAL si regge sopra una virtualizzazione, che presente un livello di kernel ancora più di base. 
+
+Questa sicurezza basata sulla virtualizzazione viene usata in sistemi complessi come Windows, con una superficie di attacco molto vasta. 
+
+\subsubsection{Virtual Trust Level}
+
+Certi file anche se il processo li vede in un modo è abbastanza artificioso per un malware arrivare fino al livello kernel. Il kernel si dovrebbe solamente occupare delle applicazioni standard ed i segreti sono mantenuti da un'altra parte, questo viene implementato dal concetto di \textit{Virtual Trust Level}. 
+Avendo l'hypervisor si possono avere due sistemi operativi, uno è Windows standard, il cosiddetto VTL0, poi si ha un VTL1, un mini-Windows indipendente ed isolato, considerato molto sicuro. VTL1 ha al suo interno un \textit{Secure Kernel}, ed una user mode del tutto isolata da quella dell'utente in VLT0, \textit{Isolated User Mode} (IUM), su cui vengono eseguite poche applicazioni che interagiscono con il secure kernel. 
+Questi due mondi si possono parlare, se VTL0 è compromesso VTL1 se ne potrebbe accorgere ed impedire l'accesso a VTL1, tuttavia non preclude la compromissione di VTL1. 
+VTL0 prende degli input da VTL1, e se ci sono dei bug potrebbe essere un problema. L'uso tipico di VTL1 è di \textit{Credential Guarda}, un repository di credenziali e segreti per mantenerli sicuri. 
+I processi che girano sull'IUM sono chiamati \textit{trustlet}, ed hanno accesso a VTL0. Se contengono una vulnerabilità possono essere infettati anche loro, sono state trovate vulnerabilità di questo tipo che potrebbero mettere a rischio le credenziali contenute in \textit{Credential Guard}, ma è comunque un ambiente protetto. Normalmente non è un'applicazione che si installa o si sviluppa ed usa facilmente. 
+Una trustlet è appunto \textit{Credential Guard}. 
+È un concetto usato non solo da Microsoft, è presente anche su Android, usato per mantenere credenziali che non si vuole siano accessibili da altro software.  
 
 Il secondo utilizzo di VTL1 è l'\textit{HyperVisor-protected Code Integrity}, (HVCI), questo ha l'obiettivo di validare ogni pezzo di codice prima che venga eseguito dal kernel di VTL0. Sostanzialmente prima dell'esecuzione si verifica l'origine di questo codice e la sua integrità, che nessuno l'abbia manomesso. Realizzare questo per un kernel non è banalissimo. 
-Si effettua caching per efficienza, o marcatura read-only o cache invalida se viene modificata la pagina. 
-Si introducono delle protezioni contro attacchi tramite Direct Memory Access. È uno strumento estremamente sofisticato, questi vengono anche chiamati \textit{runtime attestation}. Questa è una pratica molto diffusa nel mondo enterprise. Se una macchina di un ospite deve accedere alla rete dell'azienda, prima si richieda un'attestazione di buona condotta, questa è una forma di runtime attestation, composto da check effettuati mentre il kernel è in esecuzione. 
+Si effettua caching per efficienza, verificando la sicurezza con marcatura read-only o invalidando la cache se viene modificata la pagina. 
 
-Altri componenti più standard di VTL1 sono l'autenticazione effettuata da uno strumento chiamato Winlogon, che lancia anche l'interfaccia utente. Un altro strumento chiamato Lsass per verificare le credenziali ed ottenere l'access token. Se questi hanno un problema di sicurezza è un problema critico. Lsass è composta da tutta una serie di parti, che parla con i processi, con l'active directory, SAM, equivalente di shadow con gli utenti e gli hash delle password. 
+Si introducono delle protezioni contro attacchi tramite \textit{Direct Memory Access}. È uno strumento estremamente sofisticato, questi vengono anche chiamati \textit{runtime attestation}. Questa è una pratica molto diffusa nel mondo enterprise. Se una macchina di un ospite deve accedere alla rete dell'azienda, prima si richieda un'attestazione di buona condotta, questa è una forma di runtime attestation, composto da check effettuati mentre il kernel è in esecuzione. 
 
+\subsection{Autenticazione: Winlogon}
 
-\textit{Local Security Authority Subsystem} contiene dei pacchetti per l'autenticazione con gli stessi obiettivi di PAM, anche per la LogonUI sono possibili dei provider per avere vari tipi di autenticazione lato utente e lato di chi tiene le informazioni degli utenti. Anche LSAiso è una trustlet, una parte di VTL1 che tiene certi segreti, poco sicuri, quindi o in chiaro o crittograficamente poco sicuri, questa è la funzionalità che viene poi venduta come credential guard, o almeno una di quelle vendute. 
+Altri componenti più standard di VTL1 sono l'autenticazione effettuata da uno strumento chiamato Winlogon, che lancia anche l'interfaccia utente, LogonUI, per il logon interattivo, non via rete. Intercetta la \textit{Security Attention Sequence}, \texttt{CTLR+ALT+DEL}, per gestire un Desktop sicuro. 
+Un altro strumento chiamato Lsass, \textit{Local Security Authority Subsystem}, viene usato per verificare le credenziali dell'utente ed ottenere l'access token. Se questi hanno un problema di sicurezza è un problema critico. 
+Dopo aver eseguito il logon, Lsass lancia il primo processo dell'utente con l'access token ottenuto. 
 
+Lsass è composta da tutta una serie di parti, che parla con i processi, con l'active directory, via rete e la \textit{Security Account Manager}, SAM, equivalente di shadow con gli utenti e gli hash delle password. 
+Lsass contiene dei pacchetti per l'autenticazione con gli stessi obiettivi di PAM, anche per la LogonUI sono possibili dei provider per avere vari tipi di autenticazione lato utente e lato server, per chi detiene le informazioni degli utenti. 
+LSAiso è una trustlet, una parte di VTL1 che tiene certi segreti o in chiaro, con protocolli che richiedono password in chiaro come \textit{Token Granting Ticket} ed \textit{Active Directory}, o crittograficamente poco sicuri, hash NTLM, questa è la funzionalità che viene poi venduta come credential guard, o almeno una di quelle vendute. 
 
-In Windows certi processi possono richiedere l'elevazione dei permessi, circa come un sudo, e deve essere autorizzata dall'utente, e questo processo di elevation avviene tramite un User Account Control, che richiede la password sostanzialmente. Alcuni utenti possono salire di permessi con il solo consenso dell'utente senza l'inserimento della password, per evitare che gli utenti utilizzino gli account di amministratore, per una maggiore usabilità. 
+\subsubsection{User Account Control}
 
-Windows ha una serie di patch ed il sistema riconosce dal comportamento del processo deve richiedere la password all'utente per poter continuare, con approcci di tipo euristico, poiché le nuove patch sono più restrittive. 
-Il nuovo approccio basato su MSIX e UWP, il primo è un formato di pacchettizzazione di applicazioni che girano dentro container. L'idea di Microsoft è avere un'applicazione che possa girare su molti dispositivi diversi, in questi casi l'user account control non interviene quasi mai. Questi sono pensati per fare in modo che il sistema non venga quasi mai modificato. Da un lato le applicazioni UWP girano dentro container, dall'altro MSIX hanno un meccanismo di firma, e se è fidata non si chiede una password. Per fidata si intende da Microsoft o da un delegato di cui Microsoft si fida, tramite qualche procedura di certificazione di software. Per cui l'elevation è sempre meno utilizzata a favore di questi pacchetti, dato che non modificano il sistema. 
+In Windows certi processi possono richiedere l'elevazione dei permessi, circa come un \texttt{sudo}, e deve essere autorizzata dall'utente, e questo processo di \textit{elevation} avviene tramite un \textit{User Account Control}, che richiede la password sostanzialmente. Questo permette di seguire processi con un livello di integrità alto e privilegi di amministratore. 
+
+Alcuni utenti possono salire di permessi con il solo consenso dell'utente senza l'inserimento della password, per evitare che gli utenti utilizzino gli account di amministratore, per una maggiore usabilità. 
+Si imposta il livello di integrità dell'amministratore a medio, \textit{Filtered Access Token} e con il meccanismo di \textit{Admin Approval Mode}, si permette ad un utente di eseguire un processo con privilegi di amministratore con il solo consenso. 
+
+Windows ha una serie di patch ed il sistema riconosce dal comportamento del processo se deve richiedere la password all'utente per poter continuare, con approcci di tipo euristico, poiché le nuove patch sono più restrittive. 
+
+\subsubsection{MSIX e UWP}
+
+Il nuovo approccio basato su MSIX e UWP, il primo è un formato di pacchettizzazione moderno per applicazioni Windows, il secondo \textit{Universal Windows Platform} è un formato di applicazioni che girano in container. L'idea di Microsoft è avere un'applicazione che possa girare su molti dispositivi diversi, in questi casi l'UAC non interviene quasi mai. Questi sono pensati per garantire che il sistema non venga quasi mai modificato. 
+Da un lato le applicazioni UWP girano dentro container, dall'altro con MSIX hanno un meccanismo di firma, e se è fidata non si chiede una password. 
+Per fidata si intende firmata da Microsoft o da un delegato di cui Microsoft si fida, tramite qualche procedura di certificazione di software. Per cui l'elevation è sempre meno utilizzata a favore di questi formati, dato che non modificano il sistema. 
 
 
 Certe applicazioni devono essere compatibili con vecchie versioni, per cui attualmente non girerebbero su Windows, vengono integrate usando una parte virtualizzata del registro e del filesystem per isolarle in un ambiente a loro utile. 
 
 \clearpage
+
+
 
 \section{SecOps}
 
