@@ -3560,67 +3560,99 @@ UTMStack è un SIEM/XDR, più semplice rispetto a Wazuh, ma meno scalabile e con
 OSSEC è piuttosto vecchio, che ha dato origine a Wazuh, un SIEM, con capacità di HIDS, semplice e leggero, ma con una visualizzazione limitata a cui mancano funzionalità da XDR. 
 Security Onion è un SIEM/NIDS per monitorare la rete ed agire come un IDS, per la sicurezza delle reti con strumenti efficaci, ma richiede una configurazione complessa ed è costoso dal punto di vista delle risorse. 
 
+\subsubsection{Wazuh}
+
+Wazuh fornisce una serie di agenti di raccolta dei log, di risposta e rilevamento. Sulla dashboard sono elencati i vari agenti, e varie categorie come endpoint security, threat intelligence, ecc. Offre una serie di framework come DSS per la compliance dei dati per le carte di credito, possono essere installati una serie di moduli aggiuntivi. C'è anche una sezione relativa alla cloud, potendosi attaccare ad API di AWS, Azure, ecc. 
+
+Si può effettuare l'auditing, nel configuration assessment, tuttavia, non realizza hardening, si può usare per dimostrare di rispettare certe normative. 
+
+Selezionando un agente, si mostra il sommario del sistema, il numero di eventi nel tempo, nel vulnerability detection vengono elencate le CVE associate alla vulnerabilità. Non viene mostrata direttamente la descrizione, ma sono facilmente ottenibili dal database offerto da MITRE con una ricerca manuale, oppure dal sito di Wazuh associato sulla pagina di inventario della vulnerabilità. 
+Si possono comprendere facilmente cercando per le CWE specifiche alla CVE corrispondente. 
+Wazuh mostra i file o eseguibili connessi a questa vulnerabilità, in maniera molto semplice. 
+
+Sempre dalla dashboard si può visualizzare l'inventario di tutti gli eventi e vulnerabilità individuate. Può analizzare gli eventi quasi in tempo reale. 
+
+
+Il configuration assessment è ampiamente automatizzabile, effettuando un certo numero di test, mostrando se sono passati, falliti o non applicabili. Ciascuno di questi ha un suo identificatore, mostra una descrizione, una possibile risoluzione e la compliance a varie normative o standard. 
+Mostra una serie di gruppi di regole, per i controllo relativi alla compliance del GDPR, nella dashboard apposita, può quindi automatizzare il lavoro da compilare per queste normative. 
+
 \clearpage
 
-\section{Cyber Threat Intelligence}
+\section{Cyber Threat Intelligence: CTI}
 
-L'idea della \textit{Cyber Threat Intelligence}, è che prima si hanno le informazioni fornite al SOC, prima riescono ad operare. Queste informazioni sono molto varie e tante, e possono venire da molte fonti, quindi sono di difficile gestione. 
+L'idea della \textit{Cyber Threat Intelligence}, CTI, è che prima si hanno le informazioni fornite al SOC, prima riescono ad operare. Queste informazioni sono molto varie e tante, e possono venire da molte fonti, quindi sono di difficile gestione. 
 
-Ci sono vari tipi di dati, il primo più importante è l'\textit{Indicator of Compromise}, (IoT), di vario tipo, domini, email IP, hash, stringhe, pathname, ecc. Sono dati grezzi, con commenti opzionali, in grande quantità. 
-Possono essere notizie, su un nuovo tipo di attacco, un gruppo che sta effettuando una certa campagna, sfruttando vulnerabilità specifiche, su determinati software. Queste possono avvenire sul surface web normale o anche sul dark web, con competenze adeguate. 
+Ci sono vari tipi di dati, il primo più importante è l'\textit{Indicator of Compromise}, (IoT), sono prove di una fuga di dati o falla nella sicurezza. 
+\begin{itemize}
+    \item Sono di vario tipo, domini, email IP, hash, stringhe, pathname, ecc. Sono dati grezzi, con commenti opzionali, in grande quantità. 
+    \item Possono essere notizie, su un nuovo tipo di attacco, un gruppo hacker che sta effettuando una certa campagna, sfruttando vulnerabilità specifiche su determinati software. Queste notizie possono essere raccolte sul surface web normale o anche sul dark web, con competenze adeguate. 
+    \item Sono pattern di attacco, come TTP, o MITRE ATT\&CK. 
+    \item Ci sono altri dati sulla base di organizzazioni, se sta effettuando certe campagne, se è noto un certo malware. 
+\end{itemize}
 
-Ci sono pattern di attacco, come TTP, o MITTRE ATT\&CK. 
+Tutti questi dati devono essere messi in relazione tra di loro, e queste relazioni devono essere comunicate con strumenti appositi. 
+Le fonti da cui provengono questi dati possono essere pubbliche, o private, solo per certi soggetti, come consorzi industriali o enti pubblici. Un SOC governativo potrebbe dare dati di threat intelligence a pubbliche amministrazioni centrali, o fonti interne. 
 
+Questi dati possono essere completi o parziali, le informazioni su un certo attacco vengono accumulate nel tempo, quindi all'inizio sono parziali ed inaccurate. Quando un XDR rileva di aver trovato dei file che corrispondono a qualche IoC, non è detto sia un falso positivo. 
 
-Ci sono altri dati sulla base di organizzazioni, se sta effettuando certe campagne, se è noto un certo malware. Tutti questi dati possono essere pensati in relazione tra di loro. Tutti questi dati devono essere messi in relazione tra di loro, e queste relazioni devono essere comunicate con strumenti appositi. 
-Le fonti da cui vengono questi dati possono essere pubbliche, o private, solo per certi soggetti, come consorzi industriali o enti pubblici. Un SOC governativo potrebbe dare dati di threat intelligence a pubbliche amministrazioni centrali. 
-Possono essere fonti interne. 
+\subsection{Linguaggi e Standard per Trasmettere Dati}
 
-Questi dati possono essere completi o parziali, le informazioni su un certo attacco vengono accumulate nel tempo, quindi all'inizio sono parziali ed inaccurate. Quando un XDR rileva di aver trovato dei file che matchano un qualche IoC, non è detto sia un falso positivo. 
+Esistono una serie di linguaggi e standard per rappresentare e trasmettere questi dati, regole Sigma, Yara, STIX, TAXII. 
 
-Esistono una serie di linguaggi e standard per rappresentare e trasmettere questi dati. 
-
-%% TODO add esempio wannacry per linguaggi:
-
-\subsection{Regole Sigma}
+\subsubsection{Regole Sigma}
 
 Le regole sigma sono un linguaggio per poter scambiare regole di rilevamento per strumenti automatizzati, come dei SIEM, queste sono regole per i log. Può essere espressa in yaml, un linguaggio con una sintassi differente da JSON, migliore per la leggibilità e scrittura manuale, mantenendo le stesse strutture di JSON, un po' ispirato a python, dato che l'indentazione è semantica. 
 
-In realtà è un'estensione di JSON, quindi si può inserire un pezzo di JSON al suo interno. 
+In realtà è un'estensione di JSON, quindi si può inserire un pezzo di JSON al suo interno, ma non viceversa. 
 
 Queste regole possono essere usate per configurare un SIEM, indipendentemente dal tipo di strumento, esistono strumenti per convertire le regole sigma nei linguaggi specifici del SIEM. 
 
 
 Tipicamente le regole sigma vengono fornite, nei servizi di sicurezza. 
-I tag forniti in una regola sigma, sono di vario tipo, se sono del tipo \texttt{attack.<nome>} fanno parte di un tipo di attacco, possono essere del tipo \texttt{t...}, identificando l'attacco o la versione specifica dell'attacco. 
+Sono presenti vari campi
+\begin{itemize}
+    \item Un titolo
+    \item Un id univoco
+    \item Uno status per la regola 
+    \item Una breve descrizione
+    \item Riferimenti bibliografici
+    \item L'autore
+    \item La data di creazione
+    \item La data di ultima modifica
+    \item I tag forniti sono di vario tipo, se sono del tipo \texttt{attack.<nome>} fanno parte di un tipo di attacco, il nome può essere del tipo \texttt{t...}, identificando l'attacco o la versione specifica dell'attacco
+    \item Si può indicare la provenienza del log
+    \item Con \texttt{detection} si possono indicare parole chiave per identificare file compromessi o indicare comandi per verificare la presenza di questi file
+    \item Si pul indicare il campo di applicazione, il livello e la possibilità che si tratti di un falso positivo. 
+\end{itemize}
 
-\subsection{Yara}
+\subsubsection{Yara}
 
 Yara è unno strumento per creare regole per identificare malware o file sospetti, si possono inserire stringhe o espressioni regolari. Può viaggiare come parte di un formato chiamato STIX/TAXII. 
 
-Una regola Yara contiene dei metadati, una lista di stringhe o espressioni regolari da matchare, ed una serie di condizioni da verificare per dover inviare la notifica, queste condizioni possono essere messe in or o and logico. 
+Una regola Yara contiene dei metadati, una lista di stringhe o espressioni regolari da confrontare, ed una serie di condizioni da verificare per dover inviare la notifica, queste condizioni possono essere messe in or o and logico. 
 Può verificare se un processo eseguibile usa un certo DLL, si usa la libreria \texttt{pe}, dal formato Windows degli eseguibili, \textit{Portable Executable} per verificare queste condizioni. 
 
-\subsection{STIX}
+\subsubsection{STIX}
 
-È un linguaggio strutturato per analizzare e condividere dati, machine e human readable, anche se raramente viene letto e modificato manualmente. Esprime molti di questi concetti di cyber threat intelligence e relazione tra di loro. 
+STIX è un linguaggio strutturato per analizzare e condividere dati, machine-readable e human-readable, anche se raramente viene letto e modificato manualmente. Esprime molti di questi concetti di cyber threat intelligence e relazione tra di loro. 
 
-Questo è uno standard JSON-only, contiene oggetti nel STIX Domain Objects (SDO), permette di esprimere pattern di attacco, il fatto che esiste una certa campagna con una certa distruzione, l'identità dei soggetti attaccanti o vittime, IoC, un malware, metadati che risultano da qualche tipo di analisi del malware stesso, o dati osservati non necessariamente malevoli, certi threat actor, strumenti e vulnerabilità note, ecc. 
+Questo è uno standard JSON-only, contiene oggetti nel \textit{STIX Domain Objects} (SDO), permette di esprimere pattern di attacco, il fatto che esiste una certa campagna con una certa distruzione, l'identità dei soggetti attaccanti o vittime, IoC, un malware, metadati che risultano da qualche tipo di analisi del malware stesso, o dati osservati non necessariamente malevoli, certi threat actor, strumenti e vulnerabilità note, ecc. 
 
 Questi possono essere in relazioni di molti tipi, specificate nella regola yara. 
 Ci sono dei vincoli ovvi, ma che non sono descritti da standard. 
 
+\subsubsection{TAXII}
 
-\subsection{TAXII}
+TAXII è un protocollo di trasporto, per comunicare in modo standardizzato informazioni da STIX, tra client e server, che possono richiedere e rispondere, o sotto forma di publisher-subscriber. 
 
-TAXII è un protocollo di trasporto, per comunicare in modo standardizzato informazioni da STIX, tra client e server, che possono richiedere e rispondere, o sotto forma di publisher subscriber. 
+Sono presenti una serie di piattaforme e software open source per pubblicare o ricevere dati di questo tipo. Tra le più famose sono OpenCTI. 
+Non tutti questi feed sono pubblici, alcuni sono privati secondo la classificazione iniziale. Questi arrivano in real-time, collezionano analizzano e rispondono a certi eventi. 
 
-Sono presenti una serie di piattaforme e software open source per pubblicare o ricevere dati di questo tipo. Le più famose sono OpenCTI. 
-Non tutti questi feed sono pubblici, alcuni sono privati secondo la classificazione iniziale. 
+Utilizza API REST con endpoint HTTPS per ricevere e inviare dati STIX, nella sua versione moderna, che si allinea con STIX 2.x.
 
-Questi arrivano in real-time, collezionano analizzano e rispondono a certi eventi. 
+\subsection{Standard per le Vulnerabilità}
 
-\subsection{MITRE ATT\&CK}
+\subsubsection{MITRE ATT\&CK: CVE e TTP}
 
 MITRE è un'organizzazione abbastanza famosa, ha introdotta l'idea di CVE database, il formato standard di memorizzazione di dati sulle vulnerabilità, STIX e TAXII. 
 
@@ -3633,20 +3665,22 @@ Altri concetti importanti sono i gruppi, ovvero i threat actor, classificati con
 Per ciascuna tattica ci sono una serie di possibili tecniche, visualizzati su una matrice ATT\&CK. MITRE ha standardizzato tre matrici, per il mondo enterprise, mobile ed i sistemi di controllo industriali, poiché le tattiche e le tecniche cambiano tra questi mondi. 
 
 
-
 L'obiettivo di queste matrici non è di costruire un framework, ma uno strumento per assistere nel rilevamento e l'analytics, threat intelligence, per emulare attacchi e valutare i sistemi. 
 
 Questo è orientato a capire attacchi avanzati comme \textit{Advanced Persistent Threats}, (APT). 
 
-\subsection{CAPEC}
+\subsubsection{CAPEC}
 
-I CAPEC sono classificazioni di pattern di attacchi noti e comuni, pubblicamente disponibili. Questi non si riferiscono ad una specifica vulnerabilità, ma sono tecnica come design pattern per attacchi. 
+I CAPEC sono classificazioni di pattern di attacchi noti e comuni, pubblicamente disponibili. Questi non si riferiscono ad una specifica vulnerabilità, ma sono descritti come design pattern per attacchi. 
 
 CAPEC si incentra sulla sicurezza applicativa, spesso associato ad una CWE, \textit{Common Weakness Enumeration}, offerta da MITRE, che rappresenta il modo in cui si implementa la tattica di CAPEC. La weakness è un tipo di vulnerabilità, il CAPEC è un modo di sfruttare una vulnerabilità ed un TTP se invece fanno parte del comportamento dell'avversario. 
 
-\subsection{CWE}
+\subsubsection{CWE}
 
-La CWE è una sorta di astrazione rispetto a duna CVE, è un'istanza di una specifica CVE, ed una CAPEC è una tecnica astratta che utilizza queste CWE. 
+La CWE è una sorta di astrazione rispetto ad una CVE, è una lista di debolezze e caratteristiche tipiche di software o hardware che può diventare una vulnerabilità. 
+
+Per cui un CVE è un'istanza concreta di una minaccia, espressa da una CWE, descrive come una debolezza del software o hardware viene realmente usata per realizzare una vulnerabilità. Un CWE è l'astrazione di una CVE. 
+Nello stesso contesto una CAPEC è una tecnica astratta che abusa di questa CWE per ottenere un certo risultato malevolo. Una TTP rappresenta come un certo threat actor usa un attack pattern CAPEC concretamente, con una descrizione dettagliata per riprodurlo, strumenti ed indicazioni di successo. 
 
 \subsection{Attack Trees}
 
@@ -3654,22 +3688,8 @@ Gli attack trees sono delle configurazioni visuali o concettuali per poter visua
 L'idea è che questo albero possa mostrare tutti i cammini potenziali che un attaccante può prendere per raggiungere un certo obiettivo. 
 
 Non esiste una versione standard, un certo numero di varianti permette di inserire nell'albero anche delle difese che si vogliono inserire. 
-L'idea è che questi possono essere utilizzati nell'analisi del rischio, più è facile arrivare ad un certo obiettivo, più è elevato il rischio. Gli attacchi possono essere etichettati con un certo numero di informazioni di threat intelligence. 
-
-\subsection{Wazuh}
-
-Wazuh fornisce una serie di agenti di raccolta dei log, di risposta e rilevamento. Sulla dashboard sono elencati i vari agenti, e varie categorie come endpoint security, threat intelligence, ecc. Offre una serie di framework come DSS per la compliance dei dati per le carte di credito, possono essere installati una serie di moduli aggiuntivi. C'è anche una sezione relativa alla cloud, potendosi attaccare ad API di AWS, Azure, ecc. 
-
-Si può effettuare l'auditing, nel configuration assessment, tuttavia, non realizza hardening, si può usare per dimostrare di rispettare certe normative. 
-
-Selezionando un agente, si mostra il sommario del sistema, il numero di eventi nel tempo, nel vulnerability detection vengono elencate le CVE associate alla vulnerabilità. Non viene mostrata direttamente la descrizione, ma sono facilmente ottenibili dal database offerto da MITRE con una ricerca manuale, oppure dal sito di Wazuh associato sulla pagina di inventario della vulnerabilità
-Si possono comprendere facilmente cercando per le CWE specifiche alla CVE corrispondente. 
-Wazuh mostra i file o eseguibili connessi a questa vulnerabilità, in maniera molto semplice. 
-
-Sempre dalla dashboard si può visualizzare l'inventario di tutti gli eventi e vulnerabilità individuate. Può analizzare gli eventi quasi in tempo reale. 
-
-
-Il configuration assessment è ampiamente automatizzabile, effettuando un certo numero di test, mostrando se sono passati, falliti o non applicabili. Ciascuno di questi ha un suo identificatore, mostra una descrizione, una possibile risoluzione e la compliance a varie normative o standard. 
-Mostra una serie di gruppi di regole, per i controllo relativi alla compliance del GDPR, nella dashboard apposita, può quindi automatizzare il lavoro da compilare per queste normative. 
+L'idea è che questi possono essere utilizzati nell'analisi del rischio, più è facile arrivare ad un certo obiettivo, più è elevato il rischio. I nodi possono essere etichettati con un certo numero di informazioni di threat intelligence, come TTP, CWE, CVE, CAPEC. 
+Si possono rappresentare dei noti con STIX, anche se non è presente un formato standard per rappresentare operatori logici. 
+I nodi si possono etichettare con informazioni contestuali come l'impatto, la frequenza, il costo, e strategie di mitigazione e controllo implementate. 
 
 \end{document}
