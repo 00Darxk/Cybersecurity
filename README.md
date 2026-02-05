@@ -25,6 +25,8 @@ Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento
  - [NIST SP 800-53](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf): framework obbligatorio per le amministrazioni federali statunitensi;
  - [CISO Assistant](https://github.com/intuitem/ciso-assistant-community): strumento di supporto al CISO;
  - [OpenGRC](https://github.com/LeeMangold/OpenGRC/): strumento di supporto al CISO, open source con alcune restrizioni;
+ - [STIX Visualization](http://oasis-open.github.io/cti-stix-visualization/): strumento online per visualizzare regole STIX;
+ - [Documentazione](https://oasis-open.github.io/cti-documentation/) su STIX/TAXII;
  - [MITRE ATT&CK](https://mitre-attack.github.io/attack-navigator): strumento on-line per visualizzare matrici ATT&CK ed annotarle;
  - [Sito del corso](https://cysec.pizzonia.it/cysec2526/), con i lucidi delle lezioni, esercizi, esoneri ed esami passati.
 
