@@ -1181,11 +1181,11 @@ La soluzione potrebbe essere di avere siti replicati dove spostare i servizi, se
 
 %% !! PRINCIPI DI PROGETTO DI POLITICHE E MECCANISMI DI SICUREZZA
 
-Nell'ambito della cybersecurity si hanno delle linee guida di progetto, non si scrive software, ma si tratta di scegliere i pezzi e configurarli. Tuttavia alle volte,si hanno necessità di creare software. 
+Nell'ambito della cybersecurity si hanno delle linee guida di progetto, non si scrive software, ma si tratta di scegliere i pezzi e configurarli. Tuttavia alle volte, si hanno necessità di creare software. 
 È buona norma che ciò che si realizza si adegui a certi principi. 
 
 
-Quando uno di questi principi viene volato, bisogna individuarlo, poiché può rappresentare un problema. 
+Quando uno di questi principi viene violato, bisogna individuarlo, poiché può rappresentare un problema. 
 
 
 Il primo principio è la minimalità dei diritti. Ad un soggetto non devono essere assegnati diritti a cui non servono per eseguire i suoi compiti. 
@@ -1234,7 +1234,7 @@ Certe risorse che sembrano condivise, soo in realtà separate tramite la virtual
 Sta nella fase di analisi del rischio capire la rottura. 
 L'isolamento può essere utilizzato per vari motivi, per proteggere dei soggetti la cui funzionalità è critica. 
 
-Si può isolare per contenere i datti di soggetti vulnerabili, per proteggere gli altri utenti. 
+Si può isolare per contenere i dati di soggetti vulnerabili, per proteggere gli altri utenti. 
 Un altro tipo di isolamento riguarda la divisione di soggetti con responsabilità diverse, come l'amministrazione e le utenze normali. 
 
 
@@ -1292,7 +1292,7 @@ Molti di questi sistemi vengono utilizzati senza che l'utente se ne accorga.
 Sistemi diversi hanno interessi diversi, alcuni potrebbero trarre vantaggio dal cooperare, ed altri dal non cooperare tra di loro. Spesso c'è anche la necessità di cooperare su certe risorse, mentre gli utenti non cooperano. 
 Si entra nel dettaglio di uno dei modi per implementare il principio di confinamento. Alcuni di questi modelli sono particolarmente importanti, poiché adottati dalla maggior parte dei sistemi moderni. 
 
-I modelli devono definire politiche di sicurezza ed imporre le politiche di sicurezza, delle configurazioni e degli approcci progettuali relativi a queste politiche. Quindi hanno uno scopo teorico ed applicativo. 
+I modelli devono definire ed imporre le politiche di sicurezza, delle configurazioni e degli approcci progettuali relativi a queste politiche. Quindi hanno uno scopo teorico ed applicativo. 
 
 Per confinare bisogna distinguere gli utenti, i soggetti, identificare l'operazione richiesta dal soggetto, l'oggetto su cui opera e poi prendere una decisione su ammettere o negare l'operazione. Opzionalmente si possono loggare queste operazioni. 
 
@@ -1306,7 +1306,7 @@ Non necessariamente AAA si abbina ai protocolli, ma hanno un processo molto simi
 
 Il concetto di accounting non è molto rilevante nella sicurezza, al contrario delle prime due, quali l'autenticazione e l'autorizzazione. La traduzione diretta è contabilità, nell'ambito dei servizi di connettività, all'epoca erano del tipo dial-up ed ADSL, si è reso necessario l'utilizzo di questo tipo di sistemi, si parla di accounting considerando altri termini quali \textit{Auditing} o \textit{Accountability}, in qualche modo legati all'accounting, in pratica si tratta di logging. 
 
-Nel mondo delle telecomunicazioni si parla di accounting per stabilire il costo da attribuire all'utente. L'autenticazione è la base da cio so accetta l'autenticazione dell'utente, tendenzialmente umano, può essere identificato da username e password, o da dati biometrici, o chiavi fisiche o crittografiche. 
+Nel mondo delle telecomunicazioni si parla di accounting per stabilire il costo da attribuire all'utente. L’autenticazione è il processo alla base della verifica dell’identità dell’utente, tendenzialmente umano, che può essere identificato da username e password, da dati biometrici, chiavi fisiche o crittografiche. 
 Quando l'utente viene autenticato viene rappresentato nel sistema da un identificatore, è fondamentale per poter distinguere gli utenti, poiché ogni sua azione è collegata al suo UID. Ogni eventuale autorizzazione prende come input questo UID. Non necessariamente tutti gli utenti hanno un identificatore. Su un web server ci sono utenti non autenticati, spesso si attribuisce un identificatore temporaneo a questi utenti, tipicamente per applicare pubblicità mirata. 
 Gli utenti senza utenza, nel ruolo guest, hanno tutti gli stessi diritti, e meno rispetto ad un utente autenticato. Spesso nei sistemi moderni si trovano utenti guest. 
 
