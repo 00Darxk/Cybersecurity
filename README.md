@@ -2,7 +2,7 @@
 Appunti tratti dal corso di Cybersecurity, Anno Accademico 2025/26, Dipartimento di Ingegneria Civile, Informatica e delle Tecnologie Aeronautiche.  
 
 ## Contenuti:
- - [Esercizi](Esercizi/) svolti durante le lezioni;
+ - [Esercizi](Esercizi/): alcuni degli esercizi svolti durante le lezioni;
  - [Appunti](Cybersecurity.pdf) delle lezioni, tenute l'anno accademico 2025/26 dal professore Maurizio Pizzonia;
 
 ## Contenuti del Corso
