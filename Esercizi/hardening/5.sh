@@ -5,10 +5,12 @@ if [ -z "${PORT}" ]; then
     PORT=1337
 fi
 
-cat - > /etc/systemd/system/ex5.service << EOF
+sudo apt install -y netcat-traditional
+
+sudo tee /etc/systemd/system/ex5.service > /dev/null << EOF
 [Service]
-ExecStart=/usr/bin/nc -lvp $PORT -c "/bin/bash -i"
+ExecStart=/usr/bin/nc.traditional -lvp $PORT -c "/bin/bash -i"
 EOF
 
-systemctl daemon-reload
-systemctl enable ex5
+sudo systemctl daemon-reload
+sudo systemctl start ex5
